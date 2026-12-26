@@ -75,7 +75,8 @@ export function Combobox({
     const { Image, useT } = useYunUI();
     const t = useT("common.combobox");
     const resolvedPlaceholder = placeholder || t("placeholder");
-    const resolvedCreatableText = creatableText || t("creatableText", { value: "" });
+    // the placeholder is handed back as itself: a host's translator would otherwise fill it with nothing
+    const resolvedCreatableText = creatableText || t("creatableText", { value: "{value}" });
     const [isOpen, setIsOpen] = useState(false);
     const [inputValue, setInputValue] = useState(value || "");
     const [highlighted, setHighlighted] = useState(-1);

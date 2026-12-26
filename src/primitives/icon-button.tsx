@@ -16,11 +16,11 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
      */
     pressed?: boolean;
     /**
-     * `md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
+     * `md` (default) is 36 px. `lg` is 44 px, the size a finger needs. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
      * box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
      */
-    size?: "xs" | "sm" | "md";
+    size?: "xs" | "sm" | "md" | "lg";
     /** `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. @defaultValue "default" */
     tone?: "default" | "onDark";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
@@ -28,6 +28,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
+    lg: "h-11 w-11 rounded-full [&_svg]:size-4",
     md: "h-9 w-9 rounded-full [&_svg]:size-4",
     sm: "h-7 w-7 rounded-full [&_svg]:size-3.5",
     xs: "h-[11px] w-[11px] rounded-sm hit-area",

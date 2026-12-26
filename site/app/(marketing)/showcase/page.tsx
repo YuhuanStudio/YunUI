@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, type ReactNode } from "react";
 import { AgentWorkspaceDemo } from "@/components/docs/agent-workspace";
 import { ChatFlowDemo, ConversationListDemo } from "@/components/docs/chat-flow-demos";
 import { AgentScreenDemo, InsightCardsDemo, WorkflowDemo } from "@/components/docs/watch-demos";
-import { AgentPlanProposalDemo, LapsedRequestsDemo } from "@/components/docs/gap-agent-demos";
+import { AgentPlanProposalDemo, AutomationWritingDemo, LapsedRequestsDemo, RecommendationCardDemo } from "@/components/docs/gap-agent-demos";
 import { CopyButtonDemo, CopyFieldDemo, UnsavedBarDemo, ConfirmHostDemo, OverflowTabsDemo, ClosableTabsDemo, TagsInputDemo, RelativeTimeDemo, InputSlotsDemo, WaveformDemo, UploadQueueDemo, JsonInputDemo } from "@/components/docs/gap-demos";
 import { DataTableDemo } from "@/components/docs/data-table-demos";
 import { useTranslations } from "next-intl";
@@ -2288,6 +2288,8 @@ export default function Showcase() {
         <Demo title="Around the messages" description="The new turn comes to the top, a queue while it replies, long pastes, quoting and earlier messages."><ChatFlowDemo /></Demo>
         <Demo title="ConversationList" description="By day, searched, pinned, renamed and taken back."><ConversationListDemo /></Demo>
         <Demo title="AgentPlan" description="Proposed, edited, then run."><AgentPlanProposalDemo /></Demo>
+        <Demo title="AutomationSentence" description="Written, with the ending offered."><AutomationWritingDemo /></Demo>
+        <Demo title="RecommendationCard"><RecommendationCardDemo /></Demo>
         <Demo title="Lapsed requests" description="Expired, timed out and failed."><LapsedRequestsDemo /></Demo>
       </Section>
     </div>

@@ -40,7 +40,7 @@ describe("Alert actions, meta and dismiss (Banner)", () => {
         expect(screen.queryByRole("alert")).toBeNull();
         expect(screen.queryByRole("status")).toBeNull();
         rerender(<Banner tone="critical" title="Down" role="status" dismissible />);
-        expect(screen.getByRole("status").className).toContain("surface-error");
+        expect(screen.getByRole("status").className).toContain("surface-error"); // the faint tint an error keeps
         expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
     });
 });

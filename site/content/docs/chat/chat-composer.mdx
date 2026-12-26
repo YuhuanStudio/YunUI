@@ -119,6 +119,14 @@ With `sendWhileLoading`, Enter (and a send button beside Stop) calls `onSend` wh
 - `quote={{ text, onRemove }}`: the passage being answered.
 - `modelAnchorRef`: set to the model button, for a panel of your own standing on it.
 
+## The + menu and the send button
+
+A tool takes a `description`, and `addItems` puts your own rows at the end of the menu (`{ id, label, icon, description, onSelect }`, or `{ id, node }`). The send and stop button has a tooltip with its key: `labels.sendShortcut` (default ↵) and `labels.stopShortcut`.
+
+<ComponentPreview title="The + menu and the send button">
+  <ComposerAddMenuDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ChatComposer" />

@@ -6,6 +6,7 @@ import { useSlidingPill } from "../lib/use-sliding-pill";
 import { useTabRow } from "../lib/use-tab-row";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { useYunUI } from "../adapters/context";
+import { afterClose } from "../lib/after-close";
 
 export interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
@@ -31,9 +32,10 @@ interface NavTabsProps {
     /**
      * Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the
      * mouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button
-     * mode `onChange(next)` is called for that already.
+     * mode `onChange(next)` is called for that, after `onClose`. Return `false`, or a promise of `false`, to keep the
+     * tab ("save first?"): then nothing changes.
      */
-    onClose?: (key: string, next: string | undefined) => void;
+    onClose?: (key: string, next: string | undefined) => void | boolean | Promise<boolean | void>;
     /** Name of a close button. @defaultValue "Close {tab}" */
     closeLabel?: (tab: string) => string;
 }
@@ -54,6 +56,10 @@ export function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel, 
     useTabRow(containerRef, ".nav-tab", ".nav-tab.active", [activeKey, tabs.length]);
     /** A close that had the focus: where it goes once the tab is gone. */
     const after = useRef<{ key: string; next: string | undefined } | null>(null);
+    /** Tabs whose `onClose` has not answered yet: they are not asked twice. */
+    const asking = useRef(new Set<string>());
+    const chosen = useRef(activeKey);
+    chosen.current = activeKey;
     useIsomorphicLayoutEffect(() => {
         const pending = after.current;
         if (!pending || tabs.some((tab) => tab.key === pending.key)) return;
@@ -63,12 +69,25 @@ export function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel, 
     }, [tabs]);
 
     const close = (key: string) => {
+        if (asking.current.has(key)) return;
         const at = tabs.findIndex((tab) => tab.key === key);
         // as a browser does: the one that moves into its place, else the one before
         const next = (tabs[at + 1] ?? tabs[at - 1])?.key;
         after.current = containerRef.current?.contains(document.activeElement) ? { key, next } : null;
-        if (key === activeKey && next !== undefined && !tabs[at]?.href) onChange?.(next);
-        onClose?.(key, next);
+        const href = tabs[at]?.href;
+        asking.current.add(key);
+        afterClose(
+            onClose?.(key, next),
+            () => {
+                asking.current.delete(key);
+                // still the chosen one: the host, or the user while it was asked, may have gone elsewhere
+                if (chosen.current === key && next !== undefined && !href) onChange?.(next);
+            },
+            () => {
+                asking.current.delete(key);
+                after.current = null;
+            },
+        );
     };
 
     return (

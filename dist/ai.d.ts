@@ -1,16 +1,16 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { $ as StreamingSource, E as ChatSourcesLabels, K as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, v as ChatMarkerProps, m as ChatComposerProps, z as ChatMessageListProps, x as ChatMessageListHandle } from './chat-sources-citRAIiV.js';
+import { a0 as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, X as ReplyNoticeProps, P as MessageEditorLabels, U as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-CvmrhA6C.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
-export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
+export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-BBElRhs-.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-import { P as PickerOption } from './picker-CxbPJmA2.js';
+import { P as PickerOption } from './picker-BKwWSQBJ.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
@@ -575,12 +575,12 @@ interface AgentPlanProps {
     status?: AgentPlanRunStatus;
     /** Puts Stop at the end of the header while the plan runs or waits. */
     onStop?: () => void;
-    /** Puts Run plan at the end of the header while `status` is "proposed". */
+    /** Puts Run plan under the steps while `status` is "proposed". */
     onRun?: () => void;
     /** Puts Run again there once the plan is stopped, finished or failed. */
     onRunAgain?: () => void;
     /**
-     * Puts Edit there while the plan is proposed or stopped: steps not yet run can be renamed, added, removed and
+     * Puts Edit under the steps of a proposed plan (at the end of the header of a stopped one): steps not yet run can be renamed, added, removed and
      * dragged into another order. A step whose `label` is not a string can be moved and removed only.
      */
     onItemsChange?: (items: AgentPlanItem[]) => void;
@@ -655,6 +655,10 @@ interface ArtifactChange {
     onOpen?: () => void;
     /** Whether its lines are drawn at first. Default: when it is the only file, or the whole change is short (60 lines). */
     defaultOpen?: boolean;
+    /** Controls of this file's own, at the end of its row (open, undo…). */
+    actions?: React.ReactNode;
+    /** Said when the row is pointed at or focused: the full path, why it changed. */
+    hint?: React.ReactNode;
 }
 interface ArtifactCardProps {
     title: React.ReactNode;
@@ -676,6 +680,7 @@ interface ArtifactCardProps {
         removed?: string;
         showAll?: (lines: number) => string;
         moreFiles?: (files: number) => string;
+        fewerFiles?: string;
     };
     /** The leading mark (an icon); a document icon by default. */
     icon?: React.ReactNode;
@@ -1020,6 +1025,11 @@ interface DiffTableRow {
 interface DiffTableLabels {
     title?: ReactNode;
     hint?: ReactNode;
+    /** The word before a row that would be taken away. Default "Remove". */
+    remove?: string;
+    /** And before one that would be added. Default "Add". */
+    add?: string;
+    /** Naming any column draws the rows as a table with these heads, in place of the sentences. */
     primaryColumn?: ReactNode;
     categoryColumn?: ReactNode;
     secondaryColumn?: ReactNode;
@@ -1309,8 +1319,10 @@ interface ConnectRequestLabels {
     fold?: string;
     /** The folded line. */
     pill?: (count: number) => string;
-    /** Name of a waiting request's edge. */
+    /** Name of the way to the next request. */
     show?: (title: string) => string;
+    /** How many more wait, as words; pressing them brings the next forward. */
+    more?: (count: number) => string;
 }
 interface ConnectRequestProps {
     /** The first is in front unless `activeId` says otherwise; the rest wait behind it. */
@@ -1329,7 +1341,7 @@ interface ConnectRequestProps {
     className?: string;
 }
 /**
- * The agent asks for the one connection that would let it do more. Several wait as a stack; all of it folds to a pill.
+ * The agent asks for the one connection that would let it do more. Where several wait it says how many; all of it folds to a pill.
  * Presentational: the host owns the requests and their state, and does the connecting.
  * Adapts Beautiful UI's `AgentAsk.tsx` (commit d89776f, MIT).
  */
@@ -1338,10 +1350,10 @@ declare function ConnectRequest({ requests, activeId, onActiveChange, onConnect,
 interface AutomationSlot {
     /** Reported to `onChange`. */
     id: string;
-    /** What this part is ("Trigger", "Time"): names the control. */
+    /** What this part is ("Trigger", "Time"): names the control and heads its list. */
     label: string;
     value: string;
-    /** A glyph in the capsule. */
+    /** Not drawn since a value is words in the sentence; kept for hosts that pass it. */
     icon?: ReactNode;
 }
 type AutomationPart = string | (AutomationSlot & {
@@ -1353,16 +1365,70 @@ type AutomationPart = string | (AutomationSlot & {
 }) | (AutomationSlot & {
     kind: "time";
 });
+type AutomationChoice = Extract<AutomationPart, {
+    options: PickerOption[];
+}>;
+/** One ending on offer while the sentence is written. */
+interface AutomationSuggestion {
+    /** The end of the text that it finishes ("when a fo" is finished from "a fo"). */
+    typed: string;
+    /** The value it becomes. Its `value` names the option whose label finishes the text. */
+    part: AutomationChoice;
+    /** Words written before the value (", then "), offered with it. `typed` is then the start of `lead` plus label. */
+    lead?: string;
+}
+/** When a phrase can be finished, and into what. */
+interface AutomationRule {
+    /** Becomes the value's `id`. */
+    id: string;
+    /** What this part is ("Trigger"): names the value and heads the list. */
+    label: string;
+    options: PickerOption[];
+    /** Not drawn; kept for hosts that pass it. */
+    icon?: ReactNode;
+    /** What must stand before the phrase, as `/when\s+$/i`. Without it the phrase may start anywhere. */
+    after?: RegExp;
+    /** Characters typed before it offers. @defaultValue 1 */
+    minLength?: number;
+    /** The words that lead into it (", then "). With it, the rule offers itself when its turn comes. */
+    prompt?: string;
+    /** The sentence is not complete without it. @defaultValue true */
+    required?: boolean;
+    /** Said under the sentence while it is missing: "Say what should happen". */
+    missing?: string;
+}
 interface AutomationSentenceLabels {
     on?: string;
     off?: string;
     /** Name of the switch. */
     toggle?: string;
+    /** Name of the field the sentence is written in. */
+    input?: string;
+    /** In the empty field. */
+    placeholder?: string;
+    /** Name of the list. */
+    suggestions?: string;
+    /** Said to a screen reader when an ending is offered. */
+    offered?: (ending: string) => string;
+    /** In a value's list. */
+    remove?: string;
+    /** While a required part is missing and its rule says nothing of its own. */
+    incomplete?: string;
 }
 interface AutomationSentenceProps {
     /** Words and variable parts, in reading order. Spaces belong to the words. */
-    parts: readonly AutomationPart[];
+    parts?: readonly AutomationPart[];
+    /** Uncontrolled: what the sentence starts as. */
+    defaultParts?: readonly AutomationPart[];
     onChange?: (id: string, value: string) => void;
+    /** The whole sentence, after words are typed, a value is added, changed or removed. */
+    onPartsChange?: (parts: AutomationPart[]) => void;
+    /** Given (or `suggest`), the sentence can be written. */
+    rules?: readonly AutomationRule[];
+    /** Endings for the text so far, in place of `rules`. Called while the field has focus. */
+    suggest?: (text: string) => readonly AutomationSuggestion[];
+    /** Whether the rule says enough to run: until then there is no switch. Default: every required rule has its value. */
+    complete?: boolean;
     title?: ReactNode;
     enabled?: boolean;
     /** Shows the on/off switch in the foot. */
@@ -1374,10 +1440,61 @@ interface AutomationSentenceProps {
     className?: string;
 }
 /**
- * A rule written as a sentence: its variable parts are capsules to pick or type in, with on/off and the last run below.
- * Presentational: the host owns the values. Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).
+ * A rule written as a sentence. What may vary is words on a light ground: press to choose, or type over them; on/off
+ * and the last run are below. With `rules` or `suggest` the sentence is also written: the likely next words wait in
+ * faint ink, and taking them only darkens them where they stand. Presentational: the host owns the values.
+ * Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).
  */
-declare function AutomationSentence({ parts, onChange, title, enabled, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps): React.JSX.Element;
+declare function AutomationSentence({ parts: given, defaultParts, onChange, onPartsChange, rules, suggest, complete: told, title, enabled, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps): React.JSX.Element;
+
+type RecommendationConfidence = "high" | "medium" | "low" | "none";
+interface Recommendation {
+    id: string;
+    /** The suggestion, as a sentence. */
+    title: ReactNode;
+    /** Why the agent suggests it. */
+    reason?: ReactNode;
+    /** How sure the agent is, said in words after the reason. */
+    confidence?: RecommendationConfidence;
+    /** The words of the action. Default "Accept". */
+    actionLabel?: string;
+    /** And once done. Default "Accepted". */
+    doneLabel?: string;
+    /** Its line among the other options; `title` when not given. */
+    summary?: ReactNode;
+}
+interface RecommendationCardLabels {
+    accept?: string;
+    accepted?: string;
+    /** Heading over the other options. */
+    otherOptions?: string;
+    confidence?: Partial<Record<RecommendationConfidence, string>>;
+}
+interface RecommendationCardProps {
+    /** The suggestion and its alternatives. The chosen one is shown; the others stand below it as lines to press. */
+    options: readonly Recommendation[];
+    /** What the card is asking: "Restock before the weekend?". */
+    title?: ReactNode;
+    selectedId?: string;
+    /** @defaultValue the first option */
+    defaultSelectedId?: string;
+    onSelectedChange?: (id: string) => void;
+    /** The option that has been done, or `null`. Uncontrolled, a press does it. */
+    acceptedId?: string | null;
+    onAccept?: (id: string) => void;
+    /** The host is doing it. */
+    busy?: boolean;
+    /** Why it could not be done; the action stays for another try. */
+    error?: ReactNode;
+    labels?: RecommendationCardLabels;
+    className?: string;
+}
+/**
+ * A suggestion with its reason and how sure the agent is, the action, and the other options as plain lines; pressing
+ * one makes it the suggestion. Presentational: the host owns the options and does the work.
+ * Adapts Beautiful UI's `RecommendationCard.tsx` (commit d89776f, MIT).
+ */
+declare function RecommendationCard({ options, title, selectedId, defaultSelectedId, onSelectedChange, acceptedId, onAccept, busy, error, labels, className }: RecommendationCardProps): React.JSX.Element | null;
 
 type CredentialSetupStatus = "idle" | "connecting" | "connected" | "failed";
 interface CredentialField {
@@ -1712,6 +1829,8 @@ interface UsageLabels {
     context?: string;
     /** Beside the percent. Default "475K of 1M". */
     of?: (used: string, limit: string) => string;
+    /** Where the size of the window is not known. */
+    unknownLimit?: string;
     /** Default "492K left". */
     left?: (tokens: string) => string;
     /** Accessible name of the meter button and the field. Default "Context: 47% used". */
@@ -1755,8 +1874,8 @@ interface UsageFormatters {
 interface ContextBreakdownProps extends Pick<UsageFormatters, "formatTokens" | "formatPercent"> {
     /** Tokens in the window now. */
     used: number;
-    /** Size of the window. */
-    limit: number;
+    /** Size of the window. Left out (or 0) where it is not known: the count is shown, and no share of anything. */
+    limit?: number;
     segments: readonly ContextSegment[];
     labels?: UsageLabels;
     className?: string;
@@ -1893,4 +2012,4 @@ interface AgentScreenProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" 
  */
 declare function AgentScreen({ status, title, address, src, mediaType, children, aspectRatio, pointer, controlledBy, onTakeOver, onHandBack, recording, recordingStartedAt, onRecordingChange, onRetry, message, actions, open, defaultOpen, onOpenChange, labels, className, ...props }: AgentScreenProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentAnswer, AgentAnswerAttributes, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentAnswer, AgentAnswerAttributes, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, type AutomationRule, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type AutomationSuggestion, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type Recommendation, RecommendationCard, type RecommendationCardLabels, type RecommendationCardProps, type RecommendationConfidence, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

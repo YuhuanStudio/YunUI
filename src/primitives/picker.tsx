@@ -1,12 +1,12 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { FieldContext, useFieldControl } from "../lib/field-context";
 import { cn } from "../lib/cn";
 import { sameNode } from "../lib/unchanged";
-import { Chevron, IconAction, panelClass, TextAction, searchFieldClass, searchRowClass } from "./parts";
+import { Chevron, IconAction, panelClass, TextAction, fieldTriggerClass, searchFieldClass, searchRowClass } from "./parts";
 import { SpinnerGlyph } from "./spinner";
 import { TagChip, TagField, TagReasons } from "./tag-field";
 import { LIST_SPLIT, takeTags, type Refused, type TagCheck } from "../lib/tag-entry";
@@ -142,6 +142,10 @@ interface PickerBaseProps {
     align?: "start" | "end";
     /** A button in the field that empties it. */
     clearable?: boolean;
+    /** The shut field also says the chosen option's `description`, after its name. One value only. */
+    showDescription?: boolean;
+    /** A tooltip on the shut field: `true` for the chosen option's name and description, or words of the host's. One value only. */
+    tooltip?: boolean | ReactNode;
     disabled?: boolean;
     labels?: PickerLabels;
     /** Accessible name of the field when no visible label is tied to it. */
@@ -190,6 +194,7 @@ export interface PickerMultipleProps extends PickerBaseProps {
 
 export type PickerProps = PickerSingleProps | PickerMultipleProps;
 
+const PickerTip = lazy(() => import("./picker-tip"));
 const NONE: PickerOption[] = [];
 
 /** The id of a row, from its value: any string is a legal value, not every string is a legal id. */
@@ -241,6 +246,8 @@ function ListPicker(props: PickerProps) {
         size = "md",
         align = "start",
         clearable = false,
+        showDescription = false,
+        tooltip = false,
         disabled = false,
         labels,
         id,
@@ -551,10 +558,7 @@ function ListPicker(props: PickerProps) {
         "aria-controls": isOpen ? listId : undefined,
     };
     const field = cn(
-        "flex w-full items-center gap-2 text-left transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)",
-        size === "sm" ? "h-7 rounded-full px-3 text-xs" : "h-9 rounded-full px-3.5 text-sm",
-        variant === "field" ? "border border-border bg-card hover:border-edge" : "hover:bg-hover",
-        isOpen && (variant === "field" ? "border-edge" : "bg-hover"),
+        fieldTriggerClass(size, variant, isOpen),
         inField?.invalid && "border border-(--error) hover:border-(--error)",
         disabled && "pointer-events-none opacity-50",
     );
@@ -568,6 +572,8 @@ function ListPicker(props: PickerProps) {
         "aria-owns": inDocument.length || custom ? [...inDocument.map((o) => rowId(o.value)), ...(custom ? [`${uid}-custom`] : [])].join(" ") : `${uid}-empty`,
     };
     const chevron = <Chevron open={isOpen} />;
+    const tipText = tooltip === true ? single?.description : tooltip;
+    const tip = tooltip === true ? (single && <>{single.label}{single.description != null && <span className="block opacity-80">{single.description}</span>}</>) : tooltip;
 
     // How many chips the field holds at CHIP_FLOOR or wider; the rest are counted in "+N". 0 width = not measured.
     const chipsRef = useRef<HTMLSpanElement>(null);
@@ -631,11 +637,24 @@ function ListPicker(props: PickerProps) {
                 props.trigger({ ref: (node) => { triggerRef.current = node as HTMLButtonElement | null; }, open: isOpen, disabled, onClick: toggle, "aria-haspopup": "listbox", "aria-expanded": isOpen, "aria-controls": isOpen ? listId : undefined })
             ) : (
                 <>
-                    <button ref={triggerRef} id={triggerId} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${single.label}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, canClear && "pr-9")}>
+                    <button ref={triggerRef} id={triggerId} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${single.label}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} aria-description={tooltip && typeof tipText === "string" ? tipText : undefined} className={cn(field, focusRing, canClear && "pr-9")}>
                         {single?.icon && <Mark>{single.icon}</Mark>}
-                        <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
+                        {showDescription && single?.description != null ? (
+                            // the name keeps its room; what follows takes what is left and never widens the field (contain)
+                            <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                                <span className="max-w-full shrink-0 truncate font-medium">{single.label}</span>
+                                <span data-yunui="picker-description" className="min-w-0 flex-1 truncate text-muted-foreground" style={{ contain: "inline-size" }}>{single.description}</span>
+                            </span>
+                        ) : (
+                            <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
+                        )}
                         {!canClear && chevron}
                     </button>
+                    {tooltip && tip ? (
+                        <Suspense fallback={null}>
+                            <PickerTip anchor={triggerRef} content={tip} open={isOpen} />
+                        </Suspense>
+                    ) : null}
                     {canClear && !disabled && (
                         <IconAction label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
                             <X size={13} aria-hidden />

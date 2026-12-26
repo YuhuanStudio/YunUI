@@ -145,7 +145,8 @@ export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProp
 export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanRunStatus, type AgentPlanLabels } from "./agent-plan";
 export { AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState } from "./agent-avatar";
 export { ConnectRequest, type ConnectRequestProps, type ConnectRequestItem, type ConnectRequestState, type ConnectRequestLabels } from "./connect-request";
-export { AutomationSentence, type AutomationSentenceProps, type AutomationPart, type AutomationSentenceLabels } from "./automation-sentence";
+export { AutomationSentence, type AutomationSentenceProps, type AutomationPart, type AutomationSentenceLabels, type AutomationRule, type AutomationSuggestion } from "./automation-sentence";
+export { RecommendationCard, type RecommendationCardProps, type Recommendation, type RecommendationConfidence, type RecommendationCardLabels } from "./recommendation-card";
 export { CredentialSetup, type CredentialSetupProps, type CredentialField, type CredentialSetupStatus, type CredentialSetupLabels } from "./credential-setup";
 // Learning components: for hosts that teach. Nothing general depends on them.
 export { MistakeCard, QuizCard, type MistakeCardProps, type MistakeCardLabels, type QuizAnswer, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem } from "./quiz-card";

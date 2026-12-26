@@ -39,7 +39,7 @@ export type MediaStatus = "pending" | "processing" | "completed" | "failed";
 export interface MediaResult {
   /** Stable id (used as React key and passed back to callbacks). */
   id: string;
-  /** Source URL of the finished media (may be a signed URL that can expire). */
+  /** Source URL of the finished media (may be a signed URL that can expire). With `loadSrc` it may be "". */
   url: string;
   /** How to render the media. Defaults to `"image"`. */
   kind?: "image" | "video" | "audio";
@@ -115,6 +115,13 @@ export interface MediaGalleryProps {
   onSelectionChange?: (ids: string[]) => void;
   /** The host's buttons for the selection ("Delete", "Download"), in the header while something is selected. */
   selectionActions?: (ids: string[]) => ReactNode;
+  /**
+   * The address of an item, asked for only when its tile nears the view (and by the viewer for the pictures it
+   * shows). Its room is held meanwhile. Pictures with a plain `url` are fetched by the browser as they near it.
+   */
+  loadSrc?: (item: MediaResult) => string | Promise<string>;
+  /** `false` takes the grid and list switch away. @defaultValue true */
+  viewToggle?: boolean;
   /** Headings by the day of `item.date`, in the order the items come. */
   groupByDate?: boolean;
   /** Optional heading rendered above the gallery. */
@@ -165,6 +172,42 @@ function isUrlExpired(url: string): boolean {
     return true;
   }
   return false;
+}
+
+/** The item with the address `loadSrc` gives for it, asked once its tile is near; "failed" when it refuses. */
+function useLateSrc(item: MediaResult, loadSrc: MediaGalleryProps["loadSrc"]) {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const [answer, setAnswer] = useState<{ id: string; url?: string }>();
+  const wanted = !!loadSrc && (item.status ?? "completed") === "completed";
+  // the host's function may be new on each render: the one of the moment is asked
+  const latest = useRef({ item, loadSrc });
+  useLayoutEffect(() => { latest.current = { item, loadSrc }; });
+  useEffect(() => {
+    if (!wanted || !node) return;
+    let live = true;
+    const load = () => {
+      const { item: now, loadSrc: ask } = latest.current;
+      Promise.resolve()
+        .then(() => ask!(now))
+        .then((url) => live && setAnswer({ id: now.id, url }), () => live && setAnswer({ id: now.id }));
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { live = false; };
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: "200px" });
+    observer.observe(node);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [wanted, node, item.id, item.url]);
+  const mine = answer?.id === item.id ? answer : undefined;
+  return { hold: setNode, url: wanted ? mine?.url : item.url, refused: wanted && !!mine && mine.url === undefined };
 }
 
 function MediaBody({
@@ -298,6 +341,7 @@ interface MediaCardProps {
   view: "grid" | "list";
   api: CardApi;
   can: { download: boolean; remove: boolean; retry: boolean; favorite: boolean };
+  loadSrc?: MediaGalleryProps["loadSrc"];
   /** The host's buttons for this item. */
   own?: ReactNode;
   /** Undefined without selecting. */
@@ -308,19 +352,23 @@ interface MediaCardProps {
 }
 
 // selecting one of a thousand redraws one card: `api`, `can` and `labels` stay as they are
-const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, selected, selecting, labels }: MediaCardProps) {
+const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, own, selected, selecting, labels, loadSrc }: MediaCardProps) {
+  const late = useLateSrc(given, loadSrc);
+  const item = loadSrc ? { ...given, url: late.url ?? "" } : given;
+  const waiting = !!loadSrc && !late.url && !late.refused && (given.status ?? "completed") === "completed";
   const status = item.status ?? "completed";
   const kind = item.kind ?? "image";
   const isProcessing = status === "pending" || status === "processing";
   // Which source did not load: a new url gets its own try.
   const [brokenUrl, setBrokenUrl] = useState<string>();
   const isExpired = useMemo(() => {
-    if (!item.url || item.url.startsWith("data:") || item.url.startsWith("blob:")) return false;
+    // an address just asked for is not one that has run out
+    if (loadSrc || !item.url || item.url.startsWith("data:") || item.url.startsWith("blob:")) return false;
     return isUrlExpired(item.url);
-  }, [item.url]);
+  }, [item.url, !!loadSrc]);
   const failure =
     status === "failed" ? labels.failed
-    : !isProcessing && (isExpired || brokenUrl === item.url) ? labels.expired
+    : !isProcessing && (isExpired || late.refused || (item.url !== "" && brokenUrl === item.url)) ? labels.expired
     : undefined;
   const isDone = status === "completed" && !failure;
   // Audio/video have their own transport controls, so a click-to-preview
@@ -394,7 +442,8 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
   // the box keeps its own `onClick`: the press is read around it, where Shift can be seen
   const box = selectable && (
     <span className="flex" onClick={(e) => { e.stopPropagation(); api.select(item.id, e.shiftKey); }}>
-      <Checkbox aria-label={`${labels.select}: ${typeof item.prompt === "string" ? item.prompt : index + 1}`} checked={selected} />
+      {/* design-ok: black and white on a picture, not on the theme. One mark, the box: on a picture it has a white rim between two dark hairlines, to be read on any of them, and the picture inside until ticked */}
+      <Checkbox aria-label={`${labels.select}: ${typeof item.prompt === "string" ? item.prompt : index + 1}`} checked={selected} className={view === "grid" && item.kind !== "audio" ? cn("border-white! shadow-[0_0_0_1px_rgb(0_0_0/0.28),inset_0_0_0_1px_rgb(0_0_0/0.12)]!", !selected && "bg-black/15!") : undefined} />
     </span>
   );
 
@@ -418,7 +467,7 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
   // (a small thumbnail box would squish the AudioPlayer), in both grid and list.
   if (kind === "audio") {
     return (
-      <div data-yunui="media-item" data-selected={selected || undefined} className={view === "list" ? "space-y-2 rounded-xl p-2" : "space-y-2 rounded-2xl border border-border bg-card p-3"}>
+      <div ref={late.hold} data-yunui="media-item" data-selected={selected || undefined} className={view === "list" ? "space-y-2 rounded-xl p-2" : "space-y-2 rounded-2xl border border-border bg-card p-3"}>
         <div className="flex items-start gap-3">
           {box && <span className="flex h-5 items-center">{box}</span>}
           <div className="min-w-0 flex-1">{text}</div>
@@ -429,13 +478,13 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
         ) : failure ? (
           <StateMessage status="error" size="line" title={item.error ? `${failure}: ${item.error}` : failure} action={retry || undefined} />
         ) : (
-          <AudioPlayer src={item.url} className="w-full" />
+          waiting ? <div data-yunui="media-waiting" className="skeleton h-9 rounded-full" /> : <AudioPlayer src={item.url} className="w-full" />
         )}
       </div>
     );
   }
 
-  const body = (small?: boolean) => (
+  const body = (small?: boolean) => waiting ? <div data-yunui="media-waiting" className="skeleton absolute inset-0" /> : (
     <MediaBody
       key={item.url}
       item={item}
@@ -460,7 +509,7 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
 
   if (view === "list") {
     return (
-      <div data-yunui="media-item" data-selected={selected || undefined} className="flex items-center gap-3 rounded-xl p-2 transition-colors duration-(--dur-fast) hover:bg-hover">
+      <div ref={late.hold} data-yunui="media-item" data-selected={selected || undefined} className="flex items-center gap-3 rounded-xl p-2 transition-colors duration-(--dur-fast) hover:bg-hover">
         {box}
         <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-muted">
           {body(true)}
@@ -482,6 +531,7 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
 
   return (
     <div
+      ref={late.hold}
       data-yunui="media-item"
       data-selected={selected || undefined}
       className="group min-w-0 animate-enter"
@@ -491,9 +541,8 @@ const MediaCard = memo(function MediaCard({ item, index, view, api, can, own, se
       <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-muted">
         {body()}
         {press}
-        {selected && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-inset ring-foreground" />}
         {box && (
-          <span className={cn("absolute left-2 top-2 flex rounded-md bg-background", !selecting && reveal)}>{box}</span>
+          <span className={cn("absolute left-2 top-2 flex", !selecting && reveal)}>{box}</span>
         )}
         {bar && <div className={cn(chip, "right-2 top-2", reveal)}>{!heartApart && heart(true)}{buttons(true)}</div>}
         {heartApart && can.favorite && isDone && <div className={cn(chip, "bottom-2 right-2", !item.favorite && reveal)}>{heart(true)}</div>}
@@ -534,6 +583,8 @@ export function MediaGallery({
   onSelectionChange,
   selectionActions,
   groupByDate,
+  loadSrc,
+  viewToggle = true,
   title,
   empty,
   labels,
@@ -542,16 +593,19 @@ export function MediaGallery({
   const [internalView, setInternalView] = useState<"grid" | "list">("grid");
   const view = viewMode ?? internalView;
   const setView = onViewModeChange ?? setInternalView;
-  const showToggle = Boolean(onViewModeChange) || items.length > 0;
-  // one object while the host passes the same words, so no card is redrawn for it
+  const showToggle = viewToggle && (Boolean(onViewModeChange) || items.length > 0);
+  const l = { ...DEFAULT_LABELS, ...labels };
+  // The cards read only the words that are strings: one object for them while those stay the same, so no card is
+  // redrawn for a new `labels={{…}}`. The functions are called here, with this render's `l`.
   const words = useRef<Required<MediaGalleryLabels>>(null);
-  const merged = { ...DEFAULT_LABELS, ...labels };
-  if (!words.current || (Object.keys(merged) as (keyof MediaGalleryLabels)[]).some((key) => String(words.current![key]) !== String(merged[key]))) words.current = merged;
-  const l = words.current;
+  if (!words.current || (Object.keys(l) as (keyof MediaGalleryLabels)[]).some((key) => typeof l[key] === "string" && words.current![key] !== l[key])) words.current = l;
+  const cardWords = words.current;
 
   const selectable = selectedIds !== undefined || defaultSelectedIds !== undefined || onSelectionChange !== undefined;
   const [ownSelected, setOwnSelected] = useState<readonly string[]>(defaultSelectedIds ?? []);
-  const chosen = selectedIds ?? ownSelected;
+  // a host that takes the selection props away leaves selecting altogether
+  const chosen = useMemo(() => (selectable ? selectedIds ?? ownSelected : []), [selectable, selectedIds, ownSelected]);
+  if (!selectable && ownSelected.length) setOwnSelected([]);
   const chosenSet = useMemo(() => new Set(chosen), [chosen]);
   const select = (next: string[]) => {
     setOwnSelected(next);
@@ -610,7 +664,7 @@ export function MediaGallery({
   return (
     <div className={className}>
       <ImageLightbox
-        src={lightbox?.url}
+        {...(loadSrc && lightbox ? { items: [{ src: lightbox.url, alt: typeof lightbox.prompt === "string" ? lightbox.prompt : "" }], loadSrc: () => loadSrc(lightbox) } : { src: lightbox?.url })}
         alt={typeof lightbox?.prompt === "string" ? lightbox.prompt : ""}
         isOpen={lightbox !== null}
         onClose={() => setLightbox(null)}
@@ -657,7 +711,8 @@ export function MediaGallery({
                   own={itemActions?.(item, view)}
                   selected={selectable ? chosenSet.has(item.id) : undefined}
                   selecting={chosen.length > 0}
-                  labels={l}
+                  labels={cardWords}
+                  loadSrc={loadSrc}
                 />
               ))}
             </div>

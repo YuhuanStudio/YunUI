@@ -52,7 +52,7 @@ export type InspectorRowProps = Omit<FieldProps, "layout">;
 /** A label and, at the far end, its control. It is a `Field`, so the two are tied. */
 export function InspectorRow({ className, children, ...props }: InspectorRowProps) {
     return (
-        <Field {...props} layout="row" className={cn("col-span-full [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:min-h-7", className)}>
+        <Field {...props} layout="row" className={cn("col-span-full [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:py-1", className)}>
             {typeof children === "function" ? (control) => <div className="w-32 shrink-0">{children(control)}</div> : <div className="flex w-32 shrink-0 justify-end">{children}</div>}
         </Field>
     );

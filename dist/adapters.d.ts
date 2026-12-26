@@ -58,9 +58,14 @@ declare const YunUIContext: React.Context<YunUIAdapters>;
 interface YunUIProviderProps {
     /** Partial overrides; unspecified adapters fall back to defaults. */
     adapters?: Partial<YunUIAdapters>;
+    /**
+     * The app's own "less motion" setting. `true` stills YunUI's movement, made by scripts and by CSS, on the whole page;
+     * otherwise the reader's system setting decides.
+     */
+    reducedMotion?: boolean;
     children: React.ReactNode;
 }
-declare function YunUIProvider({ adapters, children }: YunUIProviderProps): React.JSX.Element;
+declare function YunUIProvider({ adapters, reducedMotion, children }: YunUIProviderProps): React.JSX.Element;
 declare function useYunUI(): YunUIAdapters;
 
 export { type TranslateFactory, type TranslateFn, type YunUIAdapters, YunUIContext, type YunUIImageProps, type YunUILinkProps, YunUIProvider, type YunUIRouter, useYunUI };

@@ -1,0 +1,30 @@
+Agent 提出的一項建議與理由，把握程度以文字寫在理由之後。主要操作原地變為已完成狀態；其他選項在下方一行一個，按下即成為目前建議。
+
+## 匯入
+
+```tsx
+import { RecommendationCard } from "@yuhuanowo/yunui/ai";
+
+<RecommendationCard
+  title="Move the nightly export?"
+  options={[
+    { id: "early", title: "Run it at 02:00.", reason: "It overlaps the backup.", confidence: "high" },
+    { id: "wait", title: "Look again in a week.", confidence: "low" },
+  ]}
+  onAccept={run}
+/>
+```
+
+## 範例
+
+<ComponentPreview title="RecommendationCard">
+  <RecommendationCardDemo />
+</ComponentPreview>
+
+## 何時使用
+
+適合一個可以接受或替換的建議操作。`confidence` 為 `high`、`medium`、`low` 或 `none`。可用 `selectedId`、`acceptedId` 受控；`busy` 與 `error` 表示執行中或被拒絕（此時請讓 `acceptedId` 受控）。如果是請求執行工具的許可，請用 [AgentTimeline](/docs/ai/agent-timeline) 的核准。
+
+## 屬性
+
+<PropsTable name="RecommendationCard" />

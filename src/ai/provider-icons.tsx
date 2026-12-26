@@ -99,46 +99,98 @@ const developerIconMap: Record<string, string> = {
     nousresearch: "nousresearch.webp",
 };
 
-const modelDeveloperPatterns: readonly (readonly [RegExp, string])[] = [
+// Names of one word stand between separators (`\b` would let "k3" match in "k3s", and digits join the word before).
+const word = (names: string) => new RegExp(`(?<![a-z0-9])(?:${names})(?![a-z])`);
+
+// The first match in a name decides, so "deepseek-r1-distill-qwen" is DeepSeek's. Where two start at the same place the
+// earlier line wins. `inside` lines name the maker of a model built on another's: they win wherever they stand.
+const modelDeveloperPatterns: readonly (readonly [RegExp, string, "inside"?])[] = [
+    [/nemotron/, "nvidia", "inside"],
+    [word("hermes|nous-?hermes"), "nousresearch", "inside"],
+    [word("bge"), "baai", "inside"],
+    [/text-embedding-(?:0|gecko)|embeddinggemma/, "gemini", "inside"],
     [/claude|anthropic/, "claude"],
-    [/gemini/, "gemini"],
+    [word("(?:opus|sonnet|haiku|fable)-?\\d"), "claude"],
+    [/gemini|nano-?banana/, "gemini"],
+    [word("veo|imagen|lyria"), "gemini"],
     [/gemma/, "gemma"],
-    [/palm|bison/, "palm"],
-    [/gpt|openai|davinci|chatgpt|text-embedding|dall-?e|whisper|codex|o[134]-/, "openai"],
-    [/glm|chatglm|zhipu|z\.?ai/, "zai"],
+    [/palmyra/, "writer"],
+    [word("palm|chat-?bison|text-?bison"), "palm"],
+    [/gpt|openai|davinci|text-embedding|dall-?e|whisper|codex/, "openai"],
+    [word("o[134]"), "openai"],
+    [/glm|zhipu|z\.?ai(?![a-z])/, "zai"],
     [/minimax|hailuo|abab/, "minimax"],
-    [/qwen|qwq|dashscope|alibaba|tongyi|z-?image/, "qwen"],
-    [/bytedance|byte-dance|lance|depth-anything|seedream|seed-/, "bytedance"],
+    [/qwen|qwq|qvq|dashscope|alibaba|tongyi|z-?image/, "qwen"],
+    [word("wan(?:x|-?\\d)?"), "qwen"],
+    [/bytedance|byte-dance|depth-anything|seedream|seedance|seed-/, "bytedance"],
+    [word("lance"), "bytedance"],
     [/deepseek/, "deepseek"],
+    [word("muse"), "muse"],
     [/llama|meta-/, "meta"],
-    [/mistral|mixtral|codestral|pixtral|magistral|ministral/, "mistral"],
-    [/grok|x-?ai/, "xai"],
+    [/mistral|mixtral|codestral|pixtral|magistral|ministral|devstral|voxtral|leanstral/, "mistral"],
+    [/grok|(?<![a-z])x-?ai(?![a-z])/, "xai"],
     [/moonshot|kimi/, "moonshot"],
+    [word("k[23]"), "moonshot"],
     [/doubao/, "doubao"],
     [/hunyuan/, "hunyuan"],
+    [word("hy-?(?:\\d|mt|image|video|flash)"), "hunyuan"],
     [/ernie|wenxin|baidu/, "wenxin"],
     [/step-|stepfun/, "stepfun"],
-    [/yi-|zero-one|01-ai/, "yi"],
-    [/command|cohere/, "cohere"],
-    [/phi-\d|microsoft/, "microsoft"],
-    [/nemotron|nvidia/, "nvidia"],
+    [/(?<![a-z])yi-|zero-one|01-ai/, "yi"],
+    [/cohere/, "cohere"],
+    [word("command"), "cohere"],
+    [/microsoft/, "microsoft"],
+    [word("phi-?\\d"), "microsoft"],
+    [/nvidia/, "nvidia"],
     [/internlm|internvl/, "internlm"],
     [/flux/, "flux"],
+    [/granite/, "ibm"],
+    [/pangu/, "pangu"],
+    [/amazon|(?<![a-z])nova-(?:\d|lite|pro|micro|premier|sonic|canvas|reel|omni|act)/, "nova"],
+    [/inkling|thinking-?machines/, "thinkingmachines"],
+    [word("sonar"), "perplexity"],
+    [word("solar"), "upstage"],
+    [word("reka"), "reka"],
+    [word("lfm-?\\d*"), "liquid"],
+    [word("mercury"), "inception"],
+    [word("kling"), "kling"],
+    [/sakana/, "sakana"],
+    [word("fugu"), "sakana"],
+    [word("aion"), "aionlabs"],
+    [/molmo|olmo/, "ai2"],
+    [/mythomax/, "gryphe"],
+    [word("intellect"), "primeintellect"],
 ];
+
+/** The developer whose name comes first in `text`. */
+function firstDeveloper(text: string): string | null {
+    let found: { at: number; id: string } | null = null;
+    for (const [pattern, id, where] of modelDeveloperPatterns) {
+        const at = pattern.exec(text)?.index;
+        if (at === undefined) continue;
+        if (where) return id;
+        if (!found || at < found.at) found = { at, id };
+    }
+    return found?.id ?? null;
+}
 
 /**
  * Resolve a model family to the developer id understood by ModelIcon.
  * Accepts any provider-qualified ids, display names, or owner fields so host
- * apps do not need to maintain parallel model-family regex tables.
+ * apps do not need to maintain parallel model-family regex tables. A model's own
+ * name ("inkling-2" in "cerebras/inkling-2") counts before the path in front of it.
  */
 export function getModelDeveloperId(
     ...identifiers: Array<string | null | undefined>
 ): string {
-    const haystack = identifiers.filter(Boolean).join(" ").toLowerCase();
-    for (const [pattern, developer] of modelDeveloperPatterns) {
-        if (pattern.test(haystack)) return developer;
+    const given = identifiers.filter((value): value is string => Boolean(value));
+    for (const value of given) {
+        const id = firstDeveloper((value.split("/").filter(Boolean).at(-1) ?? value).toLowerCase());
+        if (id) return id;
     }
-    const first = identifiers.find((value): value is string => Boolean(value));
+    const id = firstDeveloper(given.join(" ").toLowerCase());
+    if (id) return id;
+    const first = given[0];
     if (!first) return "";
     const parts = first.split("/").filter(Boolean);
     return parts.at(-1) || first;
@@ -320,6 +372,18 @@ const providerIconMap: Record<string, string> = {
     tencentcloudti: "tencent-cloud-ti.webp",
     neteaseyoudao: "netease-youdao.svg",
     aionly: "aiOnly.webp",
+
+    // Drawn from the brand's own mark; not in the lobe set.
+    modal: "modal.webp",
+    ovh: "ovhcloud.webp",
+    ovhcloud: "ovhcloud.webp",
+    neon: "neon.webp",
+    hostinger: "hostinger.webp",
+    helicone: "helicone.webp",
+    requesty: "requesty.webp",
+    thinkingmachines: "thinkingmachines.webp",
+    kilo: "kilocode.webp",
+    databricks: "dbrx.webp",
 };
 
 // Distinct built-in provider icons for an icon picker. Deduped by file so each
@@ -358,6 +422,15 @@ export function getIconPath(providerId: string | null | undefined): string | nul
     // providers (e.g. opencode) work without touching providerIconMap.
     if (PROVIDER_ICON_SLUGS.has(normalized)) {
         return `/icons/providers/${normalized}.webp`;
+    }
+
+    // A brand with a plan, a region or a product after it: "tencent-token-plan", "huawei-maas", "novita-ai".
+    const parts = (providerId ?? "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    for (let n = parts.length - 1; n > 0; n--) {
+        const brand = parts.slice(0, n).join("");
+        if (brand.length < 4) break;
+        if (providerIconMap[brand]) return `/icons/providers/${providerIconMap[brand]}`;
+        if (PROVIDER_ICON_SLUGS.has(brand)) return `/icons/providers/${brand}.webp`;
     }
 
     // Partial match on whole name tokens, as for developers.

@@ -1713,6 +1713,12 @@ select.input option,
   color: var(--text-primary);
   background: var(--color-hover);
 }
+/* Where one fill slides from row to row (Sidebar) it is the chosen row's ground: a hover fill under it would light the
+   new row before the slide has come, and darken it after. */
+.yunui-slider-pill.is-nav-bg ~ .nav-item.active:hover,
+.yunui-slider-pill.is-nav-bg ~ * .nav-item.active:hover {
+  background: transparent;
+}
 }
 
 .nav-item:focus-visible {
@@ -1722,7 +1728,7 @@ select.input option,
 }
 
 @media (hover: hover) {
-.nav-item:hover > .nav-state-indicator {
+.nav-item:hover > .nav-state-indicator:not([data-active="true"]) {
   transform: translateY(-50%) translateX(0);
   opacity: var(--line-faint);
 }
@@ -2015,6 +2021,15 @@ select.input option,
 .nav-tab.active::after {
   width: 40%;
   opacity: 1;
+}
+
+/* Quiet ink inside a chosen tab (a count beside its name) stands on a raised or filled ground, where the page's
+   quiet grey falls to 3.9:1. It takes the next step up there. */
+.nav-tab.active,
+.yunui-tab-trigger[data-state="active"],
+[data-yunui="segmented-select"] button[aria-pressed="true"] {
+  --text-tertiary: var(--text-secondary);
+  --color-muted-foreground: var(--text-secondary);
 }
 
 /* A row of tabs cut off at an edge (`useTabRow` says which) fades out there: more is that way. */
@@ -4264,4 +4279,25 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   --brand-solid-medium: color-mix(in srgb, var(--text-primary) 86%, var(--bg-base));
   --brand-on-solid-strong: var(--bg-base);
   --brand-ink: var(--text-primary);
+}
+
+/* DisclosureCards that stand next to each other are rows of one thing: one card, no wrapper needed. One alone keeps its
+   own look. A host's `gap` keeps them apart; its `space-y-*` is taken back. */
+[data-yunui="disclosure-card"]:has(+ [data-yunui="disclosure-card"]) {
+  margin-block-end: 0 !important;
+  padding-block-end: 0;
+  border-block-end-width: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+[data-yunui="disclosure-card"] + [data-yunui="disclosure-card"] {
+  margin-block-start: 0 !important;
+  padding-block-start: 2px;
+  border-block-start-width: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+/* what stood open above keeps its body off the next row */
+[data-yunui="disclosure-card"][data-state="open"] + [data-yunui="disclosure-card"] {
+  padding-block-start: 6px;
 }

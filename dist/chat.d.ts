@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerConnector, c as ChatComposerConnectorLabels, d as ChatComposerConnectors, e as ChatComposerEffort, f as ChatComposerLabels, g as ChatComposerLongPaste, h as ChatComposerMenuItem, i as ChatComposerMenuLabels, j as ChatComposerModel, k as ChatComposerModes, l as ChatComposerPaste, m as ChatComposerProps, n as ChatComposerQueue, o as ChatComposerQueueItem, p as ChatComposerQueueLabels, q as ChatComposerQuote, r as ChatComposerTool, s as ChatMarker, t as ChatMarkerKind, u as ChatMarkerLabels, v as ChatMarkerProps, w as ChatMessageList, x as ChatMessageListHandle, y as ChatMessageListLabels, z as ChatMessageListProps, A as ChatSelection, B as ChatSelectionAction, D as ChatSources, E as ChatSourcesLabels, F as ChatSourcesProps, J as JumpToLatest, G as JumpToLatestProps, M as MessageActions, H as MessageActionsItem, I as MessageActionsLabels, K as MessageActionsProps, L as MessageEditButton, N as MessageEditor, O as MessageEditorLabels, P as MessageEditorProps, Q as MessageRating, R as MessageVersions, S as MessageVersionsLabels, T as MessageVersionsProps, U as ReplyNotice, V as ReplyNoticeLabels, W as ReplyNoticeProps, X as ReplyNoticeReason, Y as SourceFavicon, Z as SourceFaviconProps, _ as StreamingAction, $ as StreamingSource, a0 as StreamingText, a1 as StreamingTextLabels, a2 as StreamingTextProps, a3 as StreamingTextState, a4 as StreamingToken, a5 as citationHref, a6 as parseCitationHref } from './chat-sources-citRAIiV.js';
+export { C as ChatComposer, a as ChatComposerAddItem, b as ChatComposerCommand, c as ChatComposerConnector, d as ChatComposerConnectorLabels, e as ChatComposerConnectors, f as ChatComposerEffort, g as ChatComposerLabels, h as ChatComposerLongPaste, i as ChatComposerMenuItem, j as ChatComposerMenuLabels, k as ChatComposerModel, l as ChatComposerModes, m as ChatComposerPaste, n as ChatComposerProps, o as ChatComposerQueue, p as ChatComposerQueueItem, q as ChatComposerQueueLabels, r as ChatComposerQuote, s as ChatComposerTool, t as ChatMarker, u as ChatMarkerKind, v as ChatMarkerLabels, w as ChatMarkerProps, x as ChatMessageList, y as ChatMessageListHandle, z as ChatMessageListLabels, A as ChatMessageListProps, B as ChatSelection, D as ChatSelectionAction, E as ChatSources, F as ChatSourcesLabels, G as ChatSourcesProps, J as JumpToLatest, H as JumpToLatestProps, M as MessageActions, I as MessageActionsItem, K as MessageActionsLabels, L as MessageActionsProps, N as MessageEditButton, O as MessageEditor, P as MessageEditorLabels, Q as MessageEditorProps, R as MessageRating, S as MessageVersions, T as MessageVersionsLabels, U as MessageVersionsProps, V as ReplyNotice, W as ReplyNoticeLabels, X as ReplyNoticeProps, Y as ReplyNoticeReason, Z as SourceFavicon, _ as SourceFaviconProps, $ as StreamingAction, a0 as StreamingSource, a1 as StreamingText, a2 as StreamingTextLabels, a3 as StreamingTextProps, a4 as StreamingTextState, a5 as StreamingToken, a6 as citationHref, a7 as parseCitationHref } from './chat-sources-CvmrhA6C.js';
 export { f as formatCostUsd, a as formatTokenCount } from './format-DtzacNxY.js';
 import './use-reorder-bCD8_3mE.js';
 
@@ -162,7 +162,7 @@ interface GenerationStatsProps {
     /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
     estimated?: boolean;
     /**
-     * `chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by "·" on the message's
+     * `chips` (default): the model as a copyable id and one quiet reading per metric. `inline`: muted text split by "·" on the message's
      * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
      */
     variant?: "chips" | "inline";
@@ -196,7 +196,7 @@ interface GenerationStatsProps {
 declare const LIVE_READING_INTERVAL_MS = 240;
 /**
  * The readings of an assistant turn — token counts, throughput, latency, and
- * optionally cache, model, first-token time and cost. The model is a `Badge`;
+ * optionally cache, model, first-token time and cost. The model is an `IDBadge` (press to copy);
  * the readings are quiet words beside it. With `compact` it collapses into one info button with a tooltip.
  * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
  * Presentational and data-driven; pass labels for i18n (defaults are English).

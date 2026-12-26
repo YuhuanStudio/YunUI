@@ -1,8 +1,8 @@
 import * as React$1 from 'react';
 import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, TimeHTMLAttributes, TextareaHTMLAttributes, ReactElement, RefObject } from 'react';
 import { ClassValue } from 'clsx';
-import { W as WeekStart, C as CopyButtonLabels } from './pager-BQ9oZ_Zu.js';
-export { c as CopyButton, d as CopyButtonProps, e as Field, f as FieldControlProps, g as FieldLabels, F as FieldProps, I as IconTile, b as IconTileProps, h as Pager, a as PagerLabels, P as PagerProps } from './pager-BQ9oZ_Zu.js';
+import { W as WeekStart, C as CopyButtonLabels } from './pager-DNLbDZ01.js';
+export { c as CopyButton, d as CopyButtonProps, e as Field, f as FieldControlProps, g as FieldLabels, F as FieldProps, I as IconTile, b as IconTileProps, h as Pager, a as PagerLabels, P as PagerProps } from './pager-DNLbDZ01.js';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import * as SliderPrimitive from '@radix-ui/react-slider';
@@ -13,7 +13,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
-export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-CxbPJmA2.js';
+export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-BKwWSQBJ.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
@@ -213,8 +213,8 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
      * @defaultValue "default"
      */
     variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
-    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
-    size?: "xs" | "sm" | "md" | "lg" | "icon";
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, `icon` (square 36×36) or `icon-lg` (44×44, for a finger). */
+    size?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-lg";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
     /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
@@ -416,9 +416,11 @@ interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title
     dismissLabel?: string;
     /** The body follows the title on the same line, in muted ink (under it on a phone). */
     titleInline?: boolean;
+    /** The word for the kind, heard by screen readers before the message (colour does not say it). */
+    kindLabel?: string;
 }
-/** Inline callout for info / success / warning / error messages. */
-declare function Alert({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, children, ...props }: AlertProps): React$1.JSX.Element;
+/** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
+declare function Alert({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, kindLabel, children, ...props }: AlertProps): React$1.JSX.Element;
 
 interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     /** Show a remove (×) button and call this when it's pressed. */
@@ -613,9 +615,10 @@ declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.Tab
 declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
     /**
      * Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the
-     * mouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`.
+     * mouse. The host removes the tab; if it was the chosen one, its neighbour is chosen after `onClose`. Return
+     * `false`, or a promise of `false`, to keep it ("save first?"): then nothing changes. Not with `asChild`.
      */
-    onClose?: () => void;
+    onClose?: () => void | boolean | Promise<boolean | void>;
     /** Name of the button that closes the chosen tab for screen readers. @defaultValue "Close {tab}" */
     closeLabel?: string;
 } & React$1.RefAttributes<HTMLButtonElement>>;
@@ -731,11 +734,11 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
      */
     pressed?: boolean;
     /**
-     * `md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
+     * `md` (default) is 36 px. `lg` is 44 px, the size a finger needs. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
      * box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
      */
-    size?: "xs" | "sm" | "md";
+    size?: "xs" | "sm" | "md" | "lg";
     /** `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. @defaultValue "default" */
     tone?: "default" | "onDark";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
@@ -774,15 +777,18 @@ declare const DropdownMenuGroup: React$1.ForwardRefExoticComponent<DropdownMenuP
 /** Portals menu content into the document body. */
 declare function DropdownMenuPortal(props: React$1.ComponentProps<typeof DropdownMenuPrimitive.Portal>): React$1.JSX.Element | null;
 /** Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent). */
-declare const DropdownMenuSub: React$1.FC<DropdownMenuPrimitive.DropdownMenuSubProps>;
+declare function DropdownMenuSub({ open: openProp, defaultOpen, onOpenChange, ...props }: React$1.ComponentProps<typeof DropdownMenuPrimitive.Sub>): React$1.JSX.Element;
 /** Groups DropdownMenuRadioItems into a single-choice set. */
 declare const DropdownMenuRadioGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuRadioGroupProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Item that opens a nested submenu. `inset` adds left padding to line up with rows that have an icon. */
 declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubTriggerProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     inset?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
-/** The panel for a nested submenu. */
-declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** The panel for a nested submenu. Where there is no room beside its menu it takes the menu's place. */
+declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Name of the row that goes back, when the submenu stands in its menu's place. @defaultValue "Back" */
+    backLabel?: string;
+} & React$1.RefAttributes<HTMLDivElement>>;
 /** Animated dropdown menu panel holding the items, portalled unless `portal` is false. */
 declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     /**
@@ -2080,9 +2086,10 @@ interface NavTabsProps {
     /**
      * Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the
      * mouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button
-     * mode `onChange(next)` is called for that already.
+     * mode `onChange(next)` is called for that, after `onClose`. Return `false`, or a promise of `false`, to keep the
+     * tab ("save first?"): then nothing changes.
      */
-    onClose?: (key: string, next: string | undefined) => void;
+    onClose?: (key: string, next: string | undefined) => void | boolean | Promise<boolean | void>;
     /** Name of a close button. @defaultValue "Close {tab}" */
     closeLabel?: (tab: string) => string;
 }
@@ -3230,8 +3237,8 @@ interface SortableListProps<T> extends Omit<React$1.HTMLAttributes<HTMLUListElem
     /** False pins a row: it cannot be picked up and no row passes it. */
     canMove?: (item: T) => boolean;
     renderItem: (item: T, index: number) => React$1.ReactNode;
-    /** `rows`: quiet rows. `cards`: each row in its own border. @defaultValue "rows" */
-    variant?: "rows" | "cards";
+    /** `card`: the rows in one card. `plain`: the rows alone, for a card of the host's own. @defaultValue "card" */
+    variant?: "card" | "plain";
     disabled?: boolean;
     labels?: SortableListLabels;
 }

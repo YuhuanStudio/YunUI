@@ -39,6 +39,27 @@ test("a sent message stands at the top, and follow-ups wait in a queue", async (
   await expect(queue.getByRole("listitem")).toHaveCount(1);
 });
 
+test("a reply that grows does not pull back whoever reads further up", async ({ page }) => {
+  const demo = await open(page);
+  const list = demo.locator("[data-scroll-container]");
+  await prompt(demo).fill("What about the slipway?");
+  await prompt(demo).press("Enter");
+  await expect.poll(() => under(demo, '[data-role="user"]')).toBeLessThanOrEqual(10);
+  await list.hover();
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeLessThan(300);
+  // earlier messages are put in front meanwhile, so the place is told by the words in the middle of the thread, not by scrollTop
+  await list.evaluate((el) => { const box = el.getBoundingClientRect(); (window as unknown as { read: Element }).read = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)!.closest(".yunui-chat-row")!; });
+  const place = () => page.evaluate(() => { const row = (window as unknown as { read: Element }).read; return row.isConnected ? Math.round(row.getBoundingClientRect().top) : NaN; });
+  let last = NaN;
+  await expect.poll(async () => { const at = await place(); const rest = at === last; last = at; return rest; }).toBe(true);
+  const words = () => demo.locator('[data-role="assistant"]').last().evaluate((el) => el.textContent!.length);
+  const before = await words();
+  await expect.poll(words).toBeGreaterThan(before);
+  await page.waitForTimeout(500);
+  expect(Math.abs((await place()) - last)).toBeLessThan(2);
+});
+
 test("a button at the foot of the model menu is pressed", async ({ page }) => {
   const demo = await open(page);
   await demo.getByRole("button", { name: /Select a model/ }).click();

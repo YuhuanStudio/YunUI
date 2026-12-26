@@ -269,6 +269,12 @@ export const docs: DocEntry[] = [
     "credential api key secret env connect setup",
   ),
   aiDoc(
+    "recommendation-card",
+    { en: "RecommendationCard", "zh-CN": "RecommendationCard", "zh-TW": "RecommendationCard" },
+    { en: "A suggestion with its reason, how sure the agent is, and the alternatives.", "zh-CN": "带理由与把握程度的建议，以及其他选项。", "zh-TW": "附理由與把握程度的建議，以及其他選項。" },
+    "recommendation suggestion confidence alternatives accept",
+  ),
+  aiDoc(
     "agent-plan",
     { en: "AgentPlan", "zh-CN": "AgentPlan", "zh-TW": "AgentPlan" },
     { en: "The to-do list an agent keeps while it works.", "zh-CN": "Agent 工作时维护的待办清单。", "zh-TW": "Agent 工作時維護的待辦清單。" },
@@ -2418,6 +2424,7 @@ export const groups: DocGroup[] = [
       "ai/agent-screen",
       "ai/agent-run-status",
       "ai/agent-plan",
+      "ai/recommendation-card",
       "ai/connect-request",
       "ai/agent-avatar",
       "ai/automation-sentence",

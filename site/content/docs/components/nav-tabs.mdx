@@ -66,6 +66,10 @@ Give `NavTabs` an `onClose` and each tab gets a close button; Delete or Backspac
   <ClosableTabsDemo />
 </ComponentPreview>
 
+## Keeping a tab
+
+`onClose` is asked first. Return `false`, or a promise of `false` (after a "save first?" dialog), and nothing changes: the tab stays and `onChange` is not called.
+
 ## Props
 
 <PropsTable name="NavTabs" />

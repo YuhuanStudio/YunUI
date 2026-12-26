@@ -34,6 +34,10 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
   <GallerySelectDemo />
 </ComponentPreview>
 
+## 延后加载与视图切换
+
+带 `url` 的图片由浏览器在接近视口时下载。需要另外取得地址时，`loadSrc(item)` 只在图块接近视口时调用，期间保留位置。`viewToggle={false}` 去掉网格与列表切换。
+
 ## 属性
 
 <PropsTable name="MediaGallery" />

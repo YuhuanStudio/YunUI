@@ -97,3 +97,18 @@ describe("Textarea autoGrow", () => {
     expect(el.className).toContain("field-sizing:content");
   });
 });
+
+describe("Field count", () => {
+  it("stays out of sight until four fifths of the limit, and stands on the label's or the message's line", () => {
+    const at = (value: string, extra: object = {}) => <Field label="N" count {...extra}><Input value={value} maxLength={10} onChange={() => {}} /></Field>;
+    const { rerender } = render(at("abc"));
+    expect(screen.getByText("3/10")).toHaveClass("invisible");
+    rerender(at("abcdefgh"));
+    expect(screen.getByText("8/10")).not.toHaveClass("invisible");
+    expect(screen.getByText("8/10").parentElement?.parentElement).toContainElement(screen.getByText("N"));
+    rerender(at("abc", { hint: "Short" }));
+    expect(screen.getByText("3/10").parentElement).toContainElement(screen.getByText("Short"));
+    rerender(<Field label="N" count="always"><Input value="a" maxLength={10} onChange={() => {}} /></Field>);
+    expect(screen.getByText("1/10")).not.toHaveClass("invisible");
+  });
+});

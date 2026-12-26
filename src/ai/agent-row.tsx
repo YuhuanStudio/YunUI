@@ -108,6 +108,8 @@ export interface AgentRowLineProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 
 export function AgentRowLine({ mark, title, live, titleProps, titleClassName, note, status, meta, metaClassName, metaProps, marked, open, as = "button", className, ...props }: AgentRowLineProps) {
     const hasNote = note != null && note !== "";
+    // A title that wraps: the mark and what follows keep to its first line, not the middle of the whole.
+    const wraps = Boolean(titleClassName?.includes("whitespace-normal"));
     // The title is the last thing to give way: meta goes first, then the note, then the status words. The shrink factors
     // are orders of magnitude apart on purpose: a wrapping title breaks a word if it loses even a fraction of a pixel.
     const titleClass = cn("min-w-0 shrink truncate font-medium text-foreground", titleClassName);
@@ -116,8 +118,8 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
     const content = (
         <>
             <NavStateIndicator active={live || marked} running={live} style={{ left: 0 }} />
-            {mark != null ? <span className="flex min-h-4 min-w-3.5 shrink-0 items-center justify-center text-muted-foreground">{mark}</span> : null}
-            <span className="flex min-w-0 flex-auto items-center gap-2">
+            {mark != null ? <span className={cn("flex min-h-4 min-w-3.5 shrink-0 items-center justify-center text-muted-foreground", wraps && "h-5")}>{mark}</span> : null}
+            <span className={cn("flex min-w-0 flex-auto items-center gap-2", wraps && "items-start [&>*]:min-h-5 [&>*]:leading-5 [&>svg]:mt-[3px] [&>svg]:min-h-0")}>
                 {live && text !== undefined
                     ? <TextShimmer text={text} title={text} className={titleClass} {...titleProps} />
                     : <span key={text} title={text} className={titleClass} {...titleProps}>{title}</span>}
@@ -135,7 +137,7 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
         </>
     );
     const classes = cn(disclosureClass, agentInset, // No fill under the pointer: the line stands at the edge of the row, and a fill cut it in half.
-        "relative min-h-8 py-1 hover:bg-transparent hover:[&_svg]:text-foreground disabled:cursor-default", className);
+        "relative min-h-8 py-1 hover:bg-transparent hover:[&_svg]:text-foreground disabled:cursor-default", wraps && "items-start py-1.5", className);
     if (as === "div") return <div className={cn(classes, "hover:[&_svg]:text-muted-foreground")}>{content}</div>;
     return <button type="button" className={classes} {...props}>{content}</button>;
 }

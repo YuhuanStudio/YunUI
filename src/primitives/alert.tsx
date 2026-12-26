@@ -21,36 +21,39 @@ interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">
     dismissLabel?: string;
     /** The body follows the title on the same line, in muted ink (under it on a phone). */
     titleInline?: boolean;
+    /** The word for the kind, heard by screen readers before the message (colour does not say it). */
+    kindLabel?: string;
 }
 
-// The one tone table (`Banner` draws with it too): a surface, and a signal colour for the icon and the title only.
-// The body stays in the page ink. (A 10% wash with coloured body text read as a poster.)
+// The one tone table (`Banner` draws with it too): one quiet ground for every kind, and only the glyph carries the
+// colour. An error alone keeps a faint tint. The words say the kind to whoever does not see the colour.
 const TONES = {
-    info: { box: "surface-info", ink: "text-info", Icon: Info },
-    success: { box: "surface-success", ink: "text-success", Icon: CheckCircle2 },
-    warning: { box: "surface-warning", ink: "text-warning", Icon: AlertTriangle },
-    error: { box: "surface-error", ink: "text-error", Icon: AlertCircle },
-    accent: { box: "bg-accent-soft border-accent-soft", ink: "text-[color:var(--accent-ink,var(--accent))]", Icon: AlertCircle },
-    // Quiet notice: the surface and text of the page, for states that are information, not a signal.
-    neutral: { box: "bg-muted border-border", ink: "text-foreground", Icon: Info },
+    info: { box: "bg-muted", ink: "text-info", Icon: Info, kind: "Information" },
+    success: { box: "bg-muted", ink: "text-success", Icon: CheckCircle2, kind: "Success" },
+    warning: { box: "bg-muted", ink: "text-warning", Icon: AlertTriangle, kind: "Warning" },
+    error: { box: "surface-error", ink: "text-error", Icon: AlertCircle, kind: "Error" },
+    accent: { box: "bg-muted", ink: "text-[color:var(--accent-ink,var(--accent))]", Icon: AlertCircle, kind: "Important" },
+    neutral: { box: "bg-muted", ink: "text-muted-foreground", Icon: Info, kind: "Note" },
 };
 
-/** Inline callout for info / success / warning / error messages. */
-export function Alert({ className, variant = "info", title, icon, meta, actions, onDismiss, dismissLabel, titleInline = false, children, ...props }: AlertProps) {
-    const { box, ink, Icon } = TONES[variant];
-    const resolvedIcon = icon === undefined ? <Icon className={cn("size-4", variant === "neutral" && "text-muted-foreground")} /> : icon;
+/** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
+export function Alert({ className, variant = "info", title, icon, meta, actions, onDismiss, dismissLabel, titleInline = false, kindLabel, children, ...props }: AlertProps) {
+    const { box, ink, Icon, kind } = TONES[variant];
+    const resolvedIcon = icon === undefined ? <Icon className="size-4" /> : icon;
+    const said = <span className="sr-only">{kindLabel ?? kind}: </span>;
     // Urgent variants assert; info/success are polite status messages. A `role` that is passed, even as
     // `undefined`, is the caller's choice.
     const role = "role" in props ? props.role : variant === "error" || variant === "warning" ? "alert" : "status";
     const row = titleInline || meta != null || !!actions;
     const text = titleInline ? (
         <>
-            <span className={cn("font-medium", ink)}>{title}</span>
-            {children && <span className="ml-2 text-muted-foreground max-sm:ml-0 max-sm:block">{children}</span>}
+            {said}
+            <span className="font-medium">{title}</span>
+            {children && <span className={cn("ml-2 max-sm:ml-0 max-sm:block", variant === "error" ? "text-soft" : "text-muted-foreground")}>{children}</span>}
         </>
     ) : (
         <>
-            {title && <p className={cn("m-0 font-medium", ink)}>{title}</p>}
+            {title ? <p className="m-0 font-medium">{said}{title}</p> : said}
             {children && <div className={cn(title && "mt-0.5")}>{children}</div>}
         </>
     );
@@ -58,7 +61,8 @@ export function Alert({ className, variant = "info", title, icon, meta, actions,
         <div
             {...props}
             role={role}
-            className={cn("flex rounded-2xl border p-3 text-sm text-foreground", titleInline ? "items-start gap-3" : "gap-2", box, className)}
+            // a box of one line is a row (12px corners); one with a body under its title holds things (18px)
+            className={cn("flex p-3 text-sm text-foreground", title && children && !titleInline ? "rounded-2xl" : "rounded-xl", titleInline ? "items-start gap-3" : "gap-2", box, className)}
         >
             {resolvedIcon && (
                 <span aria-hidden="true" className={cn("mt-0.5 shrink-0", ink)}>
@@ -70,7 +74,8 @@ export function Alert({ className, variant = "info", title, icon, meta, actions,
                     <div className="min-w-[10rem] flex-1 break-words">{text}</div>
                     {meta != null && <span className="shrink-0 text-2xs text-muted-foreground">{meta}</span>}
                     {/* Pulled into the line, so a button does not make the box taller than its text. */}
-                    {actions && <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:-my-1 sm:shrink-0">{actions}</div>}
+                    {/* a banner's action is a word: on a phone it stays beside the time instead of taking a line of its own */}
+                    {actions && <div className={cn("flex flex-wrap items-center gap-2 sm:-my-1 sm:shrink-0", !titleInline && "max-sm:w-full")}>{actions}</div>}
                 </div>
             ) : (
                 <div className="min-w-0 flex-1 break-words">{text}</div>

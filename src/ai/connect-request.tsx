@@ -41,8 +41,10 @@ export interface ConnectRequestLabels {
     fold?: string;
     /** The folded line. */
     pill?: (count: number) => string;
-    /** Name of a waiting request's edge. */
+    /** Name of the way to the next request. */
     show?: (title: string) => string;
+    /** How many more wait, as words; pressing them brings the next forward. */
+    more?: (count: number) => string;
 }
 
 const LABELS: Required<ConnectRequestLabels> = {
@@ -57,6 +59,7 @@ const LABELS: Required<ConnectRequestLabels> = {
     fold: "Fold",
     pill: (count) => (count === 1 ? "1 suggestion" : `${count} suggestions`),
     show: (title) => `Show: ${title}`,
+    more: (count) => `${count} more`,
 };
 
 export interface ConnectRequestProps {
@@ -77,7 +80,7 @@ export interface ConnectRequestProps {
 }
 
 /**
- * The agent asks for the one connection that would let it do more. Several wait as a stack; all of it folds to a pill.
+ * The agent asks for the one connection that would let it do more. Where several wait it says how many; all of it folds to a pill.
  * Presentational: the host owns the requests and their state, and does the connecting.
  * Adapts Beautiful UI's `AgentAsk.tsx` (commit d89776f, MIT).
  */
@@ -106,6 +109,8 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
     if (!front) return null;
     const unsettled = requests.filter((request) => request.state !== "connected").length;
     const waiting = requests.filter((request) => request.id !== front.id);
+    // they come round in the order they were given
+    const next = waiting.find((request) => requests.indexOf(request) > requests.indexOf(front)) ?? waiting[0];
     const state = front.state ?? "idle";
 
     const setOpen = (next: boolean) => {
@@ -146,22 +151,6 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
                 </Button>
             ) : (
                 <>
-                    {/* Farthest first, so the nearest edge is the widest. */}
-                    {waiting.slice(0, 2).map((request, depth) => ({ request, depth })).reverse().map(({ request, depth }) => (
-                        <button
-                            key={request.id}
-                            type="button"
-                            data-waiting
-                            aria-label={L.show(request.title)}
-                            title={request.title}
-                            onClick={() => bringForward(request.id)}
-                            className={cn(
-                                "hit-area relative block h-4 -mb-1.5 rounded-t-2xl border border-border bg-muted focus-ring",
-                                "motion-safe:transition-[translate,rotate,background-color] motion-safe:duration-(--dur-fast) hover:bg-card focus-visible:bg-card motion-safe:hover:-translate-y-1 motion-safe:focus-visible:-translate-y-1",
-                                depth === 0 ? "mx-3 w-[calc(100%-1.5rem)] motion-safe:hover:-rotate-[0.6deg] motion-safe:focus-visible:-rotate-[0.6deg]" : "mx-6 w-[calc(100%-3rem)] motion-safe:hover:rotate-[0.6deg] motion-safe:focus-visible:rotate-[0.6deg]",
-                            )}
-                        />
-                    ))}
                     <section key={front.id} aria-label={front.title} aria-busy={state === "connecting" || undefined} className={cn("relative rounded-2xl border border-border bg-card p-4", enter)}>
                         {/* One column beside the mark, so every line of it starts at the same x. */}
                         <div className="flex min-w-0 items-start gap-2">
@@ -175,7 +164,7 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
                                 {state === "failed" ? <div role="alert" className="mt-1"><FieldError>{front.error ?? L.failed(front.service)}</FieldError></div> : null}
                                 {front.reason != null ? <p className="m-0 mt-1 break-words text-ui text-muted-foreground">{front.reason}</p> : null}
                                 {front.evidence != null && state !== "failed" ? <div data-evidence title={typeof front.evidence === "string" ? front.evidence : undefined} className="mt-1 line-clamp-1 break-words text-xs text-muted-foreground">{front.evidence}</div> : null}
-                                <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-0.5 gap-y-1">
+                                <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
                                     {state === "connecting" ? (
                                         <span role="status" className="text-ui font-medium"><TextShimmer text={L.connecting(front.service)} /></span>
                                     ) : state === "connected" ? (
@@ -189,9 +178,12 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
                                             <Button type="button" size="sm" variant="primary" data-focus-first disabled={!onConnect} onClick={() => { refocus.current = true; onConnect?.(front.id); }} className="max-w-full">
                                                 <span className="truncate">{state === "failed" ? L.retry : L.connect(front.service)}</span>
                                             </Button>
-                                            {onDismiss ? <TextAction size="md" onClick={dismiss} className="px-1.5">{L.notNow}</TextAction> : null}
+                                            {onDismiss ? <TextAction size="md" onClick={dismiss} className="px-0">{L.notNow}</TextAction> : null}
                                         </>
                                     )}
+                                    {next ? (
+                                        <TextAction size="md" data-more aria-label={`${L.more(waiting.length)}. ${L.show(next.title)}`} title={next.title} onClick={() => bringForward(next.id)} className="px-0 tabular-nums">{L.more(waiting.length)}</TextAction>
+                                    ) : null}
                                 </div>
                             </div>
                         </div>

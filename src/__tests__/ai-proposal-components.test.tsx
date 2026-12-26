@@ -98,7 +98,7 @@ describe("host-controlled AI proposal components", () => {
     const onReject = vi.fn();
     render(<DiffTable rows={rows} selectedIds={["remove-a"]} onSelectionChange={onSelectionChange} onApply={onApply} onReject={onReject} />);
 
-    const addition = screen.getByText("Add admin notice").closest("tr");
+    const addition = screen.getByRole("checkbox", { name: /Add admin notice/ });
     expect(addition).toBeInTheDocument();
     fireEvent.click(addition!);
     expect(onSelectionChange).toHaveBeenCalledWith(["remove-a", "add-b"]);
@@ -106,7 +106,7 @@ describe("host-controlled AI proposal components", () => {
     expect(onApply).toHaveBeenCalledWith(["remove-a"]);
     fireEvent.click(screen.getByRole("button", { name: "Reject" }));
     expect(onReject).toHaveBeenCalledWith(["remove-a"]);
-    expect(screen.getByText("Keep request ID").closest("tr")).not.toHaveAttribute("tabindex");
+    expect(screen.getByText("Keep request ID").closest("div")).not.toHaveAttribute("tabindex");
   });
 
   it("does not offer apply for zero valid selections and respects row/callback locks", () => {
@@ -115,20 +115,20 @@ describe("host-controlled AI proposal components", () => {
     const { rerender } = render(<DiffTable rows={rows} selectedIds={["stale-id", "context-c"]} onApply={onApply} onSelectionChange={onChange} />);
     expect(screen.getByRole("button", { name: "Apply 0 changes" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Reject" })).not.toBeInTheDocument();
-    expect(screen.getByText("Remove stale access").closest("tr")).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("checkbox", { name: /Remove stale access/ })).toHaveAttribute("tabindex", "0");
 
     rerender(<DiffTable rows={rows} selectedIds={["remove-a"]} />);
     expect(screen.getByRole("button", { name: "Apply 1 change" })).toBeDisabled();
-    expect(screen.getByText("Remove stale access").closest("tr")).not.toHaveAttribute("tabindex");
+    expect(screen.getByRole("checkbox", { name: /Remove stale access/ })).not.toHaveAttribute("tabindex");
 
     rerender(<DiffTable rows={rows} selectedIds={["remove-a"]} state="busy" onApply={onApply} onSelectionChange={onChange} statusMessage="Waiting for approval" />);
     expect(screen.getByRole("status")).toHaveTextContent("Waiting for approval");
-    expect(screen.getByText("Remove stale access").closest("tr")).not.toHaveAttribute("tabindex");
+    expect(screen.getByRole("checkbox", { name: /Remove stale access/ })).not.toHaveAttribute("tabindex");
     expect(screen.queryByRole("button", { name: /Apply/ })).not.toBeInTheDocument();
 
     rerender(<DiffTable rows={[{ ...rows[0], disabled: true }]} selectedIds={["remove-a"]} onApply={onApply} onSelectionChange={onChange} />);
-    expect(screen.getByText("Remove stale access").closest("tr")).not.toHaveAttribute("tabindex");
-    expect(screen.getByText("Remove stale access").closest("tr")).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByRole("checkbox", { name: /Remove stale access/ })).not.toHaveAttribute("tabindex");
+    expect(screen.getByRole("checkbox", { name: /Remove stale access/ })).toHaveAttribute("aria-checked", "false");
     expect(screen.getByRole("button", { name: "Apply 0 changes" })).toBeDisabled();
   });
 });

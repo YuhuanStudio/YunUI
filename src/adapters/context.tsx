@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { askForLessMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { englishUseT } from "./default-messages";
 
 /**
@@ -127,10 +128,16 @@ export const YunUIContext = React.createContext<YunUIAdapters>(DEFAULT_ADAPTERS)
 export interface YunUIProviderProps {
   /** Partial overrides; unspecified adapters fall back to defaults. */
   adapters?: Partial<YunUIAdapters>;
+  /**
+   * The app's own "less motion" setting. `true` stills YunUI's movement, made by scripts and by CSS, on the whole page;
+   * otherwise the reader's system setting decides.
+   */
+  reducedMotion?: boolean;
   children: React.ReactNode;
 }
 
-export function YunUIProvider({ adapters, children }: YunUIProviderProps) {
+export function YunUIProvider({ adapters, reducedMotion = false, children }: YunUIProviderProps) {
+  useIsomorphicLayoutEffect(() => (reducedMotion ? askForLessMotion() : undefined), [reducedMotion]);
   const { Link, Image, useRouter, useT, iconBasePath } = { ...DEFAULT_ADAPTERS, ...adapters };
   // By its parts: hosts write `adapters={{ … }}` inline, and a new object would redraw everything that reads this.
   const value = React.useMemo<YunUIAdapters>(

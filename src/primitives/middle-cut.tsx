@@ -45,7 +45,8 @@ function watch(el: Element, fit: () => void) {
     };
 }
 
-export function MiddleCut({ text, tail = 6, title, className }: { text: string; tail?: number; title?: string; className?: string }) {
+/** `quietUpTo` draws everything up to its last occurrence in muted ink: the folder of a path, before its name. */
+export function MiddleCut({ text, tail = 6, title, className, quietUpTo }: { text: string; tail?: number; title?: string; className?: string; quietUpTo?: string }) {
     const box = useRef<HTMLSpanElement>(null);
     const shown = useRef<HTMLSpanElement>(null);
 
@@ -53,14 +54,21 @@ export function MiddleCut({ text, tail = 6, title, className }: { text: string; 
         const el = box.current;
         if (!el) return;
         let live = true;
+        // the drawn words in two inks, split where the host says
+        const draw = (line: HTMLElement, words: string) => {
+            const at = quietUpTo ? words.lastIndexOf(quietUpTo) + quietUpTo.length : 0;
+            const quiet = at > (quietUpTo?.length ?? 0) - 1 ? words.slice(0, at) : "";
+            line.children[0].textContent = quiet;
+            line.children[1].textContent = words.slice(quiet.length);
+        };
         const fit = () => {
             const line = shown.current;
             const room = el.clientWidth;
-            if (!live || !line?.firstChild || !room) return;
+            if (!live || !line || !room) return;
             // as laid out, to the fraction: `clientWidth` rounds, and a name that fits would be cut by half a pixel
             const whole = el.firstElementChild!.getBoundingClientRect().width;
             if (whole <= el.getBoundingClientRect().width + 0.5) {
-                line.firstChild.nodeValue = text;
+                draw(line, text);
                 return;
             }
             canvas ??= document.createElement("canvas").getContext("2d");
@@ -68,7 +76,7 @@ export function MiddleCut({ text, tail = 6, title, className }: { text: string; 
             const css = getComputedStyle(line);
             canvas.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
             const spacing = parseFloat(css.letterSpacing) || 0;
-            line.firstChild.nodeValue = middleCut(text, tail, (words) => canvas!.measureText(words).width + spacing * words.length <= room - 0.5);
+            draw(line, middleCut(text, tail, (words) => canvas!.measureText(words).width + spacing * words.length <= room - 0.5));
         };
         fit();
         // a web font that arrives late changes every width
@@ -78,7 +86,7 @@ export function MiddleCut({ text, tail = 6, title, className }: { text: string; 
             live = false;
             unwatch?.();
         };
-    }, [text, tail]);
+    }, [text, tail, quietUpTo]);
 
     // what is selected and copied is the whole text, not what there was room to draw
     const copy = (event: ClipboardEvent) => {
@@ -91,7 +99,10 @@ export function MiddleCut({ text, tail = 6, title, className }: { text: string; 
         <span ref={box} title={title ?? text} onCopy={copy} className={cn("relative block min-w-0 max-w-full overflow-hidden whitespace-pre", className)}>
             {/* the whole text, unseen, gives the box its width: what is drawn over it never changes that */}
             <span aria-hidden="true" className="invisible select-none">{text}</span>
-            <span ref={shown} aria-hidden="true" className="absolute inset-0 truncate">{text}</span>
+            <span ref={shown} aria-hidden="true" className="absolute inset-0 truncate">
+                <span className="text-muted-foreground" />
+                <span>{text}</span>
+            </span>
             <span className="sr-only">{text}</span>
         </span>
     );

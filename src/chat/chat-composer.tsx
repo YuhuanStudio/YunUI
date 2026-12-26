@@ -22,6 +22,8 @@ import type { ChatComposerQueue, ChatComposerQueueLabels } from "./composer-extr
 // Fetched when a host has something for them to show. Read with `use`, so that once it is here it is drawn at once
 // (`lazy` would still show its fallback for a turn); until then the room it will take is held.
 const extras = onDemand(() => import("./composer-extras"));
+// the tooltip of the send button arrives after the composer: it is not part of what a chat loads first
+const SendTip = React.lazy(() => import("../primitives/picker-tip"));
 
 function Fetched<T>({ from, draw }: { from: () => Promise<T | undefined>; draw: (part: T) => React.ReactNode }) {
   const part = React.use(from());
@@ -69,7 +71,14 @@ export interface ChatComposerTool {
   /** Without it the tool is disabled. */
   onToggle?: () => void;
   disabled?: boolean;
+  /** A quiet second line in the "+" menu: what turning it on does. */
+  description?: React.ReactNode;
 }
+
+/** A row of the host's own in the "+" menu: something it does, or (`node`) whatever it draws there. */
+export type ChatComposerAddItem =
+  | { id: string; label: string; icon?: React.ReactNode; description?: React.ReactNode; onSelect?: () => void; disabled?: boolean }
+  | { id: string; node: React.ReactNode };
 
 /** How much the assistant may do without asking. */
 export interface ChatComposerModes {
@@ -151,6 +160,10 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposer
   send?: string;
   /** Stop-generating button. @defaultValue "Stop" */
   stop?: string;
+  /** The key in the send button's tooltip; "" shows none. @defaultValue "↵" */
+  sendShortcut?: string;
+  /** A key the host binds to stopping, shown in that tooltip. None by default. */
+  stopShortcut?: string;
   /** The line shown over the composer while files are dragged onto it. @defaultValue "Drop files to attach" */
   drop?: string;
   /** Attach button, and the first row of the folded menu. @defaultValue "Add files" */
@@ -196,6 +209,8 @@ export interface ChatComposerProps {
   attach?: boolean | { accept?: string; multiple?: boolean };
   /** Switches in the "+" menu. One that is on is also a chip in the row, which turns it off. */
   tools?: readonly ChatComposerTool[];
+  /** Rows of the host's own at the end of the "+" menu. */
+  addItems?: readonly ChatComposerAddItem[];
   /** Outside services (MCP servers): a button with the marks of those that are on, opening a panel of switches. */
   connectors?: ChatComposerConnectors;
   /** How much the assistant may do unasked: a button that names the choice. */
@@ -387,6 +402,7 @@ export function ChatComposer({
   toolbar,
   attach,
   tools,
+  addItems,
   meter,
   onVoice,
   recording = false,
@@ -664,6 +680,7 @@ export function ChatComposer({
   };
 
   const fetchAhead = () => {
+    setTipWanted(true);
     if (queue || longPaste || quote) void extras();
   };
 
@@ -730,6 +747,9 @@ export function ChatComposer({
   const [connectorsOpen, setConnectorsOpen] = useState(false);
   const connectorsButton = useRef<HTMLButtonElement>(null);
   const plusButton = useRef<HTMLButtonElement>(null);
+  const sendButton = useRef<HTMLButtonElement>(null);
+  // Mounted once the composer is pointed at or typed in, so nothing waits on it as a chat first draws.
+  const [tipWanted, setTipWanted] = useState(false);
   // A menu row that opens something else says what, and it opens once the menu is gone: focus then goes there.
   const afterMenu = useRef<(() => void) | null>(null);
   const modeRows = (compact: boolean) => modes && (
@@ -745,7 +765,8 @@ export function ChatComposer({
       ))}
     </DropdownMenuRadioGroup>
   );
-  const addButton = hasTools || toolsFolded || menusFolded ? (
+  const hasAdded = !!addItems?.length;
+  const addButton = hasTools || hasAdded || toolsFolded || menusFolded ? (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <TextAction ref={plusButton} size="md" disabled={disabled} aria-label={plusLabel} title={plusLabel} className={cn(roundClass, "data-[state=open]:bg-selected data-[state=open]:text-foreground", toolsFolded && activeTools.length > 0 && "bg-selected text-foreground")}>
@@ -759,10 +780,26 @@ export function ChatComposer({
         {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
         {hasTools && attach && <DropdownMenuSeparator />}
         {tools?.map((tool) => (
-          <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
-            {tool.icon}{tool.label}
+          <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} data-lines={tool.description != null ? 2 : undefined} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
+            {tool.icon}
+            {tool.description != null ? (
+              <span className="flex min-w-0 flex-col">
+                <span>{tool.label}</span>
+                <span className="max-w-64 whitespace-normal text-2xs font-normal text-muted-foreground">{tool.description}</span>
+              </span>
+            ) : tool.label}
           </DropdownMenuCheckboxItem>
         ))}
+        {hasAdded && (hasTools || attach) && <DropdownMenuSeparator />}
+        {addItems?.map((item) => ("node" in item ? <React.Fragment key={item.id}>{item.node}</React.Fragment> : (
+          <DropdownMenuItem key={item.id} disabled={item.disabled || !item.onSelect} onSelect={item.onSelect} data-lines={item.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
+            {item.icon}
+            <span className="flex min-w-0 flex-col">
+              <span>{item.label}</span>
+              {item.description != null && <span className="max-w-64 whitespace-normal text-2xs font-normal text-muted-foreground">{item.description}</span>}
+            </span>
+          </DropdownMenuItem>
+        )))}
         {toolsFolded && hasModes && <><DropdownMenuSeparator /><DropdownMenuLabel>{modesLabel}</DropdownMenuLabel>{modeRows(true)}</>}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -986,6 +1023,7 @@ export function ChatComposer({
           <span className="relative shrink-0 rounded-full">
             {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
             <button
+              ref={sendButton}
               type="button"
               data-state={loading ? "stop" : "send"}
               disabled={loading ? !onStop || disabled : !canSend}
@@ -1001,6 +1039,20 @@ export function ChatComposer({
                 <Square className={cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0")} />
               </span>
             </button>
+            {tipWanted ? (
+              <React.Suspense fallback={null}>
+                <SendTip
+                  anchor={sendButton}
+                  open={false}
+                  content={(
+                    <span className="flex items-center gap-2">
+                      {loading ? stopButtonLabel : sendButtonLabel}
+                      {(loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵") ? <kbd className="font-sans text-2xs opacity-70">{loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵"}</kbd> : null}
+                    </span>
+                  )}
+                />
+              </React.Suspense>
+            ) : null}
           </span>
         </div>
       </div>

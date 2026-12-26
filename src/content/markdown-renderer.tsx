@@ -273,7 +273,8 @@ const ELEMENTS: Components = {
     }
 
     return (
-      <blockquote className="border-l-[3px] border-edge pl-4 my-4 text-soft">
+      <blockquote className="relative my-4 pl-5 text-soft">
+        <span aria-hidden="true" className="absolute inset-y-0.5 left-(--line-x) w-(--line) rounded-(--line-end) bg-(--border-default)" />
         {children}
       </blockquote>
     );

@@ -274,32 +274,42 @@ export function ApprovalQuestion({
         const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
         const labelId = `${inputId}-label`;
         const placeholder = question.other?.placeholder ?? copy.otherPlaceholder;
+        // Chosen, "Other" is the place where it is written: the row becomes the field.
+        const writes = option.other && checked;
+        const mark = single
+            ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" onClick={() => choose(option.id)} onKeyDown={(event) => { if (event.key !== "Enter") return; arrowed.current = false; if (option.other) wantOther.current = true; if (!checked) toggleOption(option.id); choose(option.id); }} />
+            : <Checkbox id={inputId} checked={checked} disabled={off} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />;
+        const number = keyHints && position < 9 ? <kbd aria-hidden className="mt-0.5 shrink-0 font-mono text-2xs text-muted-foreground">{position + 1}</kbd> : null;
+        if (writes) {
+            return (
+                <div key={option.id} className={cn("flex min-h-8 items-start gap-2 rounded-xl bg-hover px-2 py-1.5 field-focus-within", off && "opacity-50")}>
+                    {mark}
+                    <span id={labelId} className="sr-only">{option.label}</span>
+                    <input
+                        data-other-field=""
+                        onKeyDown={(event) => sendKey(event, true)}
+                        value={answer.otherText ?? ""}
+                        disabled={locked}
+                        onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
+                        placeholder={placeholder}
+                        aria-label={placeholder}
+                        // 16px below `md`, or iOS zooms on focus; the line keeps the row's height
+                        className="h-5 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-ui"
+                    />
+                    {number}
+                </div>
+            );
+        }
         return (
             <div key={option.id} data-confirming={confirming === option.id || undefined} className={cn("rounded-xl transition-colors", !off && "hover:bg-hover", confirming === option.id && "bg-selected hover:bg-selected")}>
                 <label htmlFor={inputId} className={cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50")}>
-                    {single
-                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" onClick={() => choose(option.id)} onKeyDown={(event) => { if (event.key !== "Enter") return; arrowed.current = false; if (option.other) wantOther.current = true; if (!checked) toggleOption(option.id); choose(option.id); }} />
-                        : <Checkbox id={inputId} checked={checked} disabled={off} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />}
+                    {mark}
                     <span id={labelId} className="min-w-0 flex-1 break-words text-ui text-foreground">
                         <span className="block">{option.label}</span>
                         {option.detail != null ? <span className="block text-xs text-muted-foreground">{option.detail}</span> : null}
                     </span>
-                    {keyHints && position < 9 ? <kbd aria-hidden className="mt-0.5 shrink-0 font-mono text-2xs text-muted-foreground">{position + 1}</kbd> : null}
+                    {number}
                 </label>
-                {option.other && checked ? (
-                    <div className="pb-1.5 pl-8 pr-2">
-                        <input
-                            data-other-field=""
-                            onKeyDown={(event) => sendKey(event, true)}
-                            value={answer.otherText ?? ""}
-                            disabled={locked}
-                            onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
-                            placeholder={placeholder}
-                            aria-label={placeholder}
-                            className={fieldClass({ size: "sm" })}
-                        />
-                    </div>
-                ) : null}
             </div>
         );
     });

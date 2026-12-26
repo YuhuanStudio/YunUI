@@ -89,3 +89,35 @@ describe("icons never shrink in a flex row", () => {
     for (const el of tiles) expect(el.className).toContain("shrink-0");
   });
 });
+
+describe("model names measured against models.dev", () => {
+  it.each([
+    ["tencent/Hy3", "hunyuan"], ["hy4-flash", "hunyuan"], ["k3-256k", "moonshot"], ["devstral-2", "mistral"], ["voxtral-small", "mistral"],
+    ["granite-4.1", "ibm"], ["nova-2-lite", "nova"], ["openpangu-7b", "pangu"], ["wan2.6-t2v", "qwen"], ["muse-spark-1.3", "muse"],
+    ["cerebras/inkling-2-small", "thinkingmachines"], ["sonar-pro", "perplexity"], ["o3", "openai"], ["veo-3", "gemini"],
+  ])("%s is %s", async (name, developer) => {
+    const { getModelDeveloperId, getModelIconPath } = await import("../ai/provider-icons");
+    expect(getModelDeveloperId(name)).toBe(developer);
+    expect(getModelIconPath(null, name)).not.toBeNull();
+  });
+
+  it("the model's own name counts before the path in front of it, and the maker before the model it is built on", async () => {
+    const { getModelDeveloperId } = await import("../ai/provider-icons");
+    expect(getModelDeveloperId("openai/grok-5")).toBe("xai");
+    expect(getModelDeveloperId("deepseek-r1-distill-qwen-32b")).toBe("deepseek");
+    expect(getModelDeveloperId("nvidia/llama-3.3-nemotron-super")).toBe("nvidia");
+  });
+
+  it("names that only look alike get no icon", async () => {
+    const { getModelIconPath } = await import("../ai/provider-icons");
+    expect(getModelIconPath(null, "palmyra-x5")).toBeNull();
+    expect(getModelIconPath(null, "intellect-3")).toBeNull();
+  });
+
+  it("finds a provider with a plan or a region after its name, and the brands that were missing", async () => {
+    const { getIconPath } = await import("../ai/provider-icons");
+    expect(getIconPath("tencent-token-plan-intl")).toBe("/icons/providers/tencent.webp");
+    expect(getIconPath("Snowflake Cortex")).toBe("/icons/providers/snowflake.webp");
+    for (const name of ["modal", "ovhcloud", "requesty", "helicone", "hostinger-router", "neon"]) expect(getIconPath(name)).not.toBeNull();
+  });
+});

@@ -30,6 +30,8 @@ export interface UsageLabels {
   context?: string;
   /** Beside the percent. Default "475K of 1M". */
   of?: (used: string, limit: string) => string;
+  /** Where the size of the window is not known. */
+  unknownLimit?: string;
   /** Default "492K left". */
   left?: (tokens: string) => string;
   /** Accessible name of the meter button and the field. Default "Context: 47% used". */
@@ -79,6 +81,7 @@ const EN: Required<UsageLabels> = {
   left: (n) => `${n} left`,
   contextUsed: (p) => `Context: ${p} used`,
   freeSpace: "Free space",
+  unknownLimit: "Limit unknown",
   details: "Usage details",
   title: "Usage",
   close: "Close",
@@ -112,8 +115,8 @@ const inkOf = (tone: keyof typeof toneText) => (tone === "neutral" ? undefined :
 export interface ContextBreakdownProps extends Pick<UsageFormatters, "formatTokens" | "formatPercent"> {
   /** Tokens in the window now. */
   used: number;
-  /** Size of the window. */
-  limit: number;
+  /** Size of the window. Left out (or 0) where it is not known: the count is shown, and no share of anything. */
+  limit?: number;
   segments: readonly ContextSegment[];
   labels?: UsageLabels;
   className?: string;
@@ -121,7 +124,7 @@ export interface ContextBreakdownProps extends Pick<UsageFormatters, "formatToke
 
 interface Row extends ContextSegment, Pick<CellPart, "ink" | "color" | "hollow"> {}
 
-function BreakdownRow({ row, limit, active, onActive, formatTokens, formatPercent }: { row: Row; limit: number; active: boolean; onActive: (id: string | null) => void; formatTokens: (n: number) => string; formatPercent: (p: number, d: number) => string }) {
+function BreakdownRow({ row, limit, active, onActive, formatTokens, formatPercent }: { row: Row; limit: number | undefined; active: boolean; onActive: (id: string | null) => void; formatTokens: (n: number) => string; formatPercent: (p: number, d: number) => string }) {
   const [open, setOpen] = React.useState(false);
   const listId = React.useId();
   const quiet = row.kind != null && row.kind !== "used";
@@ -139,7 +142,7 @@ function BreakdownRow({ row, limit, active, onActive, formatTokens, formatPercen
         )}
       </span>
       <span className="w-14 shrink-0 text-right tabular-nums text-soft">{formatTokens(row.tokens)}</span>
-      <span className="w-11 shrink-0 text-right tabular-nums text-muted-foreground">{row.kind === "deferred" ? "—" : formatPercent(share(row.tokens, limit), 1)}</span>
+      {limit ? <span className="w-11 shrink-0 text-right tabular-nums text-muted-foreground">{row.kind === "deferred" ? "—" : formatPercent(share(row.tokens, limit), 1)}</span> : null}
     </>
   );
   const rowClass = cn("rounded-lg px-2", active && "bg-hover");
@@ -159,7 +162,7 @@ function BreakdownRow({ row, limit, active, onActive, formatTokens, formatPercen
             <li key={item.id ?? i} className="flex min-h-6 items-center gap-2 pl-6 pr-2 text-xs text-muted-foreground">
               <span className="min-w-0 flex-1 truncate" title={item.label}>{item.label}</span>
               <span className="w-14 shrink-0 text-right tabular-nums">{item.tokens == null ? "—" : formatTokens(item.tokens)}</span>
-              <span aria-hidden className="w-11 shrink-0" />
+              {limit ? <span aria-hidden className="w-11 shrink-0" /> : null}
             </li>
           ))}
         </ul>
@@ -182,33 +185,44 @@ export function ContextBreakdown({ used, limit, segments, labels, formatTokens =
   });
   const of = (kind: NonNullable<ContextSegment["kind"]>) => rows.filter((r) => (r.kind ?? "used") === kind);
   const [filled, reserved, free, deferred] = [of("used"), of("reserved"), of("free"), of("deferred")];
-  if (!free.length) {
+  // without a size there is no room to speak of, and no share
+  const known = amount(limit) > 0;
+  if (known && !free.length) {
     const rest = amount(limit) - amount(used) - reserved.reduce((a, r) => a + amount(r.tokens), 0);
     free.push({ id: "free", kind: "free", label: text.freeSpace, tokens: Math.max(0, rest), ink: 0.12 });
   }
   const room = free.reduce((a, r) => a + amount(r.tokens), 0);
   const part = (r: Row): CellPart => ({ id: r.id, value: amount(r.tokens), ink: r.ink, color: r.color, hollow: r.hollow });
 
-  const percent = formatPercent(share(used, limit), 0);
-  const tone = toneOf(share(used, limit));
-  const alt = [text.contextUsed(percent), ...filled.map((r) => `${r.label} ${formatPercent(share(r.tokens, limit), 1)}`)].join(", ");
+  const percent = formatPercent(share(used, amount(limit)), 0);
+  const tone = toneOf(share(used, amount(limit)));
+  const alt = [text.contextUsed(percent), ...filled.map((r) => `${r.label} ${formatPercent(share(r.tokens, amount(limit)), 1)}`)].join(", ");
   const list = (group: Row[]) =>
-    group.map((row) => <BreakdownRow key={row.id} row={row} limit={limit} active={active === row.id} onActive={setActive} formatTokens={formatTokens} formatPercent={formatPercent} />);
+    group.map((row) => <BreakdownRow key={row.id} row={row} limit={known ? limit : undefined} active={active === row.id} onActive={setActive} formatTokens={formatTokens} formatPercent={formatPercent} />);
 
   return (
     <div data-yunui="context-breakdown" data-tone={tone} className={cn("@container min-w-0 text-ui", className)} style={inkOf(tone)}>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <span className={cn("text-3xl font-semibold leading-none tracking-tight", toneText[tone])}><MotionNumber value={percent} /></span>
-        <span className="ml-auto text-right leading-4">
-          <span className="block font-medium tabular-nums">{text.left(formatTokens(room))}</span>
-          <span className="block text-xs tabular-nums text-muted-foreground">{text.of(formatTokens(used), formatTokens(limit))}</span>
-        </span>
-      </div>
-      <CellField parts={filled.map(part)} tail={reserved.map(part)} total={amount(limit)} rows={7} active={active} onActive={setActive} label={alt} />
+      {known ? (
+        <>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <span className={cn("text-3xl font-semibold leading-none tracking-tight", toneText[tone])}><MotionNumber value={percent} /></span>
+          <span className="ml-auto text-right leading-4">
+            <span className="block font-medium tabular-nums">{text.left(formatTokens(room))}</span>
+            <span className="block text-xs tabular-nums text-muted-foreground">{text.of(formatTokens(used), formatTokens(amount(limit)))}</span>
+          </span>
+        </div>
+        <CellField parts={filled.map(part)} tail={reserved.map(part)} total={amount(limit)} rows={7} active={active} onActive={setActive} label={alt} />
+        </>
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <span className="text-3xl font-semibold leading-none tracking-tight tabular-nums">{formatTokens(amount(used))}</span>
+          <span className="ml-auto text-right text-xs leading-4 text-muted-foreground">{text.unknownLimit}</span>
+        </div>
+      )}
       {/* Two columns once there is room, read down each. */}
       <ul className="m-0 -mx-2 mt-3 list-none gap-x-6 p-0 @min-[560px]:columns-2">
         {list(filled)}
-        {list([...reserved, ...free])}
+        {list(known ? [...reserved, ...free] : reserved)}
         {list(deferred)}
       </ul>
     </div>
@@ -227,14 +241,22 @@ export function ContextMeter({ onOpenDetails, className, ...breakdown }: Context
   const [open, setOpen] = React.useState(false);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const leaving = React.useRef(false);
-  const percent = share(used, limit);
+  const percent = share(used, amount(limit));
   const tone = toneOf(percent);
+  const known = amount(limit) > 0;
+  const { formatTokens = defaultTokens } = breakdown;
+  const count = formatTokens(amount(used));
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <IconAction ref={trigger} size="md" label={text.contextUsed(formatPercent(percent, 0))} className={cn(toneText[tone], open && "bg-selected text-foreground", className)} data-yunui="context-meter" data-tone={tone}>
-          <CellGlyph percent={percent} />
-        </IconAction>
+        {known ? (
+          <IconAction ref={trigger} size="md" label={text.contextUsed(formatPercent(percent, 0))} className={cn(toneText[tone], open && "bg-selected text-foreground", className)} data-yunui="context-meter" data-tone={tone}>
+            <CellGlyph percent={percent} />
+          </IconAction>
+        ) : (
+          // no ring of a whole that is not known: the count itself
+          <TextAction ref={trigger} size="md" aria-label={text.contextUsed(count)} title={text.contextUsed(count)} className={cn("px-2 tabular-nums", open && "bg-selected text-foreground", className)} data-yunui="context-meter">{count}</TextAction>
+        )}
       </PopoverTrigger>
       <PopoverContent
         aria-label={text.context}

@@ -365,7 +365,7 @@ test.describe("Agent Chat host-controlled interactions", () => {
     await expect(demo.getByRole("status")).toContainText("answer(s) collected locally; no tool was approved.");
   });
 
-  test("the ChatMessageList preserves scrollback when new local messages arrive", async ({ page }) => {
+  test("reading back is left alone until the reader sends: then the thread goes to their message, and the page stays", async ({ page }) => {
     await openRoute(page, "/docs/chat", "light", 1440, 820);
     const demo = page.getByTestId("chat-demo-root");
     const prompt = demo.getByRole("textbox", { name: "Message prompt" });
@@ -376,13 +376,18 @@ test.describe("Agent Chat host-controlled interactions", () => {
     }
     const overflow = await messages.evaluate((element) => element.scrollHeight > element.clientHeight);
     expect(overflow).toBe(true);
+    // the list has followed to the end first
+    await expect.poll(() => messages.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(4);
     await messages.evaluate((element) => { element.scrollTop = 0; element.dispatchEvent(new Event("scroll", { bubbles: true })); });
     await expect.poll(() => messages.evaluate((element) => element.scrollTop)).toBe(0);
     const pageScroll = await page.evaluate(() => window.scrollY);
     await prompt.fill("New message while reading history");
+    // typing moves nothing, also after the time a glide would take
+    await page.waitForTimeout(300);
+    expect(await messages.evaluate((element) => element.scrollTop)).toBe(0);
     await prompt.press("Enter");
     await expect(demo.getByText("New message while reading history", { exact: true })).toBeVisible();
-    await expect.poll(() => messages.evaluate((element) => element.scrollTop)).toBe(0);
+    await expect.poll(() => messages.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(4);
     expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
   });
 

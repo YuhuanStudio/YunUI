@@ -28,8 +28,8 @@ export interface SortableListProps<T> extends Omit<React.HTMLAttributes<HTMLULis
     /** False pins a row: it cannot be picked up and no row passes it. */
     canMove?: (item: T) => boolean;
     renderItem: (item: T, index: number) => React.ReactNode;
-    /** `rows`: quiet rows. `cards`: each row in its own border. @defaultValue "rows" */
-    variant?: "rows" | "cards";
+    /** `card`: the rows in one card. `plain`: the rows alone, for a card of the host's own. @defaultValue "card" */
+    variant?: "card" | "plain";
     disabled?: boolean;
     labels?: SortableListLabels;
 }
@@ -40,7 +40,7 @@ const defaultKey = (item: unknown) => (item as { id: string }).id;
  * A list put in order by dragging a row's handle: mouse, touch, pen and keyboard (Space, arrows, Space; Escape puts it
  * back). Built on `useReorder`, which other lists can use for themselves.
  */
-export function SortableList<T>({ items: itemsProp, defaultItems, onReorder, getKey = defaultKey, getName, canMove, renderItem, variant = "rows", disabled = false, labels, className, ...props }: SortableListProps<T>) {
+export function SortableList<T>({ items: itemsProp, defaultItems, onReorder, getKey = defaultKey, getName, canMove, renderItem, variant = "card", disabled = false, labels, className, ...props }: SortableListProps<T>) {
     const [own, setOwn] = React.useState(defaultItems ?? []);
     const items = itemsProp ?? own;
     const keys = items.map(getKey);
@@ -62,10 +62,9 @@ export function SortableList<T>({ items: itemsProp, defaultItems, onReorder, get
         },
     });
     if (!items.length) return <StateMessage size="panel" title={labels?.empty ?? "Nothing to sort"} />;
-    const cards = variant === "cards";
     return (
         <>
-            <ul data-yunui="sortable-list" className={cn("m-0 flex list-none flex-col p-0", cards ? "gap-2" : "gap-0.5", className)} {...props}>
+            <ul data-yunui="sortable-list" className={cn("m-0 flex list-none flex-col gap-0.5", variant === "card" ? "rounded-2xl border border-border bg-card p-1" : "p-0", className)} {...props}>
                 {items.map((item, index) => {
                     const key = keys[index];
                     const pinned = canMove?.(item) === false;
@@ -74,20 +73,17 @@ export function SortableList<T>({ items: itemsProp, defaultItems, onReorder, get
                         <li
                             key={key}
                             {...reorder.item(key)}
-                            className={cn(
-                                "group/row flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl py-1.5 pl-1.5 pr-3",
-                                cards ? "border border-border bg-card" : "hover:bg-hover",
-                                "data-[reorder=active]:bg-popover data-[reorder=active]:shadow-raised",
-                            )}
+                            // the grip stands on the row's first line, however many it has
+                            className="group/row flex min-w-0 items-start gap-1.5 rounded-xl py-2 pl-1 pr-3 leading-5 hover:bg-hover data-[reorder=active]:bg-popover data-[reorder=active]:shadow-raised"
                         >
                             {pinned || disabled ? (
-                                <span aria-hidden="true" className="size-7 shrink-0" />
+                                <span aria-hidden="true" className="-my-1 size-7 shrink-0" />
                             ) : (
                                 <IconAction
                                     size="md"
                                     label={labels?.handle?.(spoken) ?? `Move ${spoken}`}
                                     {...reorder.handle(key)}
-                                    className="cursor-grab hit-area active:cursor-grabbing group-data-[reorder=active]/row:text-foreground"
+                                    className="-my-1 cursor-grab hit-area active:cursor-grabbing group-data-[reorder=active]/row:text-foreground"
                                 >
                                     <GripVertical aria-hidden />
                                 </IconAction>

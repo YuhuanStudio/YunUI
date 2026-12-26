@@ -19,6 +19,7 @@ const failures = [];
 // DataTable has a line of its own (23.3 KB alone; its body is not fetched late, since whoever renders a table shows it,
 // and only its two menus are). `patterns:*`, an import of everything that no host makes, went 122 to 130.5 by the
 // 8.5 KB DataTable adds to it.
+// `adapters:*` went 2 to 2.3 with the app's own less-motion switch.
 // The gap work: Input carries prefix, unit, suffix and clear; Picker typed tags; ChatComposer the queue, long paste and
 // quote. The other `*` lines grew by the new components in them, each of which a host only pays for when it imports it.
 const BUDGET = {
@@ -27,7 +28,7 @@ const BUDGET = {
   "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:DataTable": 24.5, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
   "ai:AgentChat": 99, "chat:ChatComposer": 70.5, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 113,
   "index:*": 172, "patterns:*": 136, "ai:*": 158, "chat:*": 96.5, "content:*": 128, "code:*": 20, "charts:*": 28,
-  "pickers:*": 47, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "workflow:*": 20, "adapters:*": 2, "theme:*": 1.5,
+  "pickers:*": 47, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "workflow:*": 20, "adapters:*": 2.3, "theme:*": 1.5,
 };
 
 async function weigh(entry, name) {

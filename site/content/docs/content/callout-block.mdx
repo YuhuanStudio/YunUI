@@ -1,6 +1,6 @@
 import { CalloutBlock } from "yunui/content";
 
-Callout panels styled to match YunUI's `Alert` primitive — a full soft-tint box with an all-side soft border, a leading semantic icon and a title, sharing the same red/green/amber vocabulary as Alert, Badge and the status dots. Six types cover the GitHub admonition set: `note`, `tip`, `important`, `warning`, `caution`, plus a YunUI `success`. Inside `MarkdownRenderer` these are produced automatically from `> [!NOTE]` blockquote syntax; use `CalloutBlock` directly when you compose your own layout. The companion `parseCalloutType()` helper detects the `[!TYPE]` marker in a blockquote's first line.
+An aside in a text, with no box: the short line grown to the aside's height in the kind's colour, floating clear at the left, then a glyph and a word in that ink and the text in ordinary ink. For a message of the app, use `Alert`. Six types cover the GitHub admonition set: `note`, `tip`, `important`, `warning`, `caution`, plus a YunUI `success`. Inside `MarkdownRenderer` these are produced automatically from `> [!NOTE]` blockquote syntax; use `CalloutBlock` directly when you compose your own layout. The companion `parseCalloutType()` helper detects the `[!TYPE]` marker in a blockquote's first line.
 
 ## Import
 
@@ -21,6 +21,24 @@ import { CalloutBlock, parseCalloutType } from "@yuhuanowo/yunui/content";
     <CalloutBlock type="warning">Urgent info that needs immediate attention.</CalloutBlock>
     <CalloutBlock type="caution">Advises about risks or negative outcomes.</CalloutBlock>
     <CalloutBlock type="success" title="Deployed">The operation completed successfully.</CalloutBlock>
+  </div>
+</ComponentPreview>
+
+## Short and long
+
+<ComponentPreview title="Short and long">
+  <div className="w-full max-w-md text-left text-sm">
+    <CalloutBlock type="tip">Save the file first.</CalloutBlock>
+    <CalloutBlock type="warning" title="Before you upgrade">
+      <p>The new version changes how settings are stored. Read the whole list before you start, and keep a copy of the old file until you have checked the result.</p>
+      <ul className="my-1 list-disc pl-5">
+        <li>Stop the service.</li>
+        <li>Copy <code className="font-mono">settings.json</code> somewhere safe.</li>
+        <li>Run the migration once.</li>
+      </ul>
+      <pre className="my-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{"pnpm migrate --from 1 --to 2\npnpm start"}</pre>
+      <p>If it fails, put the copy back and start the old version again.</p>
+    </CalloutBlock>
   </div>
 </ComponentPreview>
 

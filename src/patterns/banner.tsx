@@ -5,16 +5,16 @@ import { Alert } from "../primitives/alert";
 
 // =====================================================
 // BANNER
-// A tinted, horizontal banner row for dashboard headers / home: an `Alert` with the title and description on
+// A sentence about the whole page, for dashboard headers / home: an `Alert` with the title and description on
 // one line, plus meta, actions and an optional dismiss button. Covers announcement / release /
 // verification-style banners. Presentation only — the host owns fetch / dismiss persistence / copy.
-// (For a stacked, solid form-message box use the `Alert` primitive instead.)
+// (For a stacked form-message box use the `Alert` primitive instead.) Pass actions as text (`link` or `ghost`).
 // =====================================================
 
 export type BannerTone = "info" | "warning" | "critical" | "success" | "neutral";
 
 export interface BannerProps {
-    /** Tone — drives the surface, border, title and icon color. */
+    /** Tone — the colour of the glyph; `critical` also tints the ground. */
     tone?: BannerTone;
     /** Leading icon; defaults to a tone-appropriate glyph (pass `null` to omit). */
     icon?: ReactNode;
@@ -31,6 +31,8 @@ export interface BannerProps {
     onDismiss?: () => void;
     /** Name of the dismiss button. @defaultValue "Dismiss" */
     dismissLabel?: string;
+    /** The word for the tone, heard by screen readers before the title. */
+    kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";
     className?: string;

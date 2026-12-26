@@ -1,4 +1,4 @@
-Agent 请求一项能让它做更多事的连接：能做什么、为什么需要、是什么让它提出，以及写明服务名称的按钮。其余请求叠在后面等待，整张卡片可以收成一行。
+Agent 请求一项能让它做更多事的连接：能做什么、为什么需要、是什么让它提出，以及写明服务名称的按钮。还有请求在排队时卡片会写明几个，整张卡片可以收成一行。
 
 ## 导入
 
@@ -22,7 +22,7 @@ import { ConnectRequest } from "@yuhuanowo/yunui/ai";
 />
 ```
 
-请求由 host 掌握。把每一项的 `state` 设为 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 时移除。点按后面请求露出的边缘（或用 Tab 移到它上面再按 Enter），即可提到前面。Escape 收起。首次显示时没有动画，减少动态效果时也不会移动。所有英文字符串都可用 `labels` 替换。
+请求由 host 掌握。把每一项的 `state` 设为 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 时移除。有多个请求排队时，卡片写明还有几个（“2 more”，`labels.more`），按它换到下一个。Escape 收起。首次显示时没有动画，减少动态效果时也不会移动。所有英文字符串都可用 `labels` 替换。
 
 它用于请求连接代理还无法访问的服务。需要用户输入密钥时，用 [CredentialSetup](/docs/ai/credential-setup)。工具执行前要征得同意时，用 [AgentTimeline](/docs/ai/agent-timeline) 的授权。
 

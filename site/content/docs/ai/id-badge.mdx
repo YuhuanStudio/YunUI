@@ -1,6 +1,6 @@
 import { IDBadge } from "yunui/model";
 
-A compact monospace badge for ids, keys, and other copyable tokens. Clicking it copies the `text` to the clipboard and briefly shows a check icon. Long values truncate by default; set `truncate={false}` to keep the full value on one line.
+An id, key or other token as what it is, text one copies: quiet mono words, pressable as a whole, with the copy glyph on hover or focus. Pressing copies `text` and says "Copied" in its place. A long value is cut in the middle so that its end stays; set `truncate={false}` to keep all of it.
 
 ## Import
 
@@ -28,6 +28,15 @@ import { IDBadge } from "@yuhuanowo/yunui/model";
   code={`<IDBadge text="sk-proj-1a2b3c4d5e6f7g8h9i0j" truncate={false} />`}
 >
   <IDBadge text="sk-proj-1a2b3c4d5e6f7g8h9i0j" truncate={false} />
+</ComponentPreview>
+
+## Long ids
+
+<ComponentPreview title="Long ids">
+  <div className="flex w-56 flex-col items-start gap-1">
+    <IDBadge text="accounts/fireworks/models/llama-v3p1-405b-instruct-2024-07-23" />
+    <IDBadge text="gpt-4o" />
+  </div>
 </ComponentPreview>
 
 ## Props

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { prefersReducedMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { onDemand } from "../lib/on-demand";
 import { IconAction, TextAction } from "../primitives/parts";
 import { SpinnerGlyph } from "../primitives/spinner";
@@ -347,7 +347,7 @@ function createScroll(
   /** Where the words end, without the room kept under them. */
   const end = () => scroller.current!.scrollHeight - room - scroller.current!.clientHeight;
   const near = () => end() - scroller.current!.scrollTop <= props.current!.stickThreshold;
-  const still = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const still = prefersReducedMotion;
 
   const put = (value: number) => {
     const el = scroller.current!;

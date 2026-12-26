@@ -481,7 +481,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                     : words && (block.status === "done" || block.status === "running")
                                         // these two states draw no words of their own
                                         ? <Fit className="shrink-[100000] text-xs text-muted-foreground">{words}</Fit>
-                                        : <AgentStatus state={rowState(block.status)} label={words ?? statusText(block.status, labels)} />}
+                                        : <AgentStatus state={rowState(block.status)} marked={counted && block.status === "done"} label={words ?? statusText(block.status, labels)} />}
                         </>
                     }
                     meta={pending ? queueText(approval?.queue, labels) : endOfRow ? (

@@ -130,14 +130,13 @@ export function SortableListDemo() {
     return (
         <div className="w-full max-w-sm text-left">
             <SortableList
-                variant="cards"
                 aria-label="Provider order"
                 items={items}
                 onReorder={setItems}
                 getName={(p) => p.name}
                 canMove={(p) => p.id !== "local"}
                 renderItem={(p, i) => (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-start gap-2">
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-ui font-medium" title={p.name}>{p.name}</div>
                             <div className="truncate text-xs text-muted-foreground">{p.note}</div>

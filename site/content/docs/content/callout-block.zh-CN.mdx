@@ -1,6 +1,6 @@
 import { CalloutBlock } from "yunui/content";
 
-对齐 YunUI `Alert` 组件样式的提示框——整块柔和色底、四边柔和边框,带语义化图标与标题,与 Alert、Badge、状态点共用同一套红/绿/琥珀色语汇。六种类型覆盖 GitHub 的告示集合：`note`、`tip`、`important`、`warning`、`caution`，外加 YunUI 的 `success`。在 `MarkdownRenderer` 内，它们会由 `> [!NOTE]` 引用块语法自动生成；当你组合自己的布局时可直接使用 `CalloutBlock`。配套的 `parseCalloutType()` 辅助函数会检测引用块首行的 `[!TYPE]` 标记。
+文章中的旁注，没有框：左侧是随旁注高度拉长、按类型着色且不贴边的短线，接着是同色的图标与类型词，正文用一般墨色。应用本身的消息请用 `Alert`。六种类型覆盖 GitHub 的告示集合：`note`、`tip`、`important`、`warning`、`caution`，外加 YunUI 的 `success`。在 `MarkdownRenderer` 内，它们会由 `> [!NOTE]` 引用块语法自动生成；当你组合自己的布局时可直接使用 `CalloutBlock`。配套的 `parseCalloutType()` 辅助函数会检测引用块首行的 `[!TYPE]` 标记。
 
 ## 导入
 
@@ -21,6 +21,24 @@ import { CalloutBlock, parseCalloutType } from "@yuhuanowo/yunui/content";
     <CalloutBlock type="warning">Urgent info that needs immediate attention.</CalloutBlock>
     <CalloutBlock type="caution">Advises about risks or negative outcomes.</CalloutBlock>
     <CalloutBlock type="success" title="已部署">The operation completed successfully.</CalloutBlock>
+  </div>
+</ComponentPreview>
+
+## 长短两种
+
+<ComponentPreview title="长短两种">
+  <div className="w-full max-w-md text-left text-sm">
+    <CalloutBlock type="tip">Save the file first.</CalloutBlock>
+    <CalloutBlock type="warning" title="Before you upgrade">
+      <p>The new version changes how settings are stored. Read the whole list before you start, and keep a copy of the old file until you have checked the result.</p>
+      <ul className="my-1 list-disc pl-5">
+        <li>Stop the service.</li>
+        <li>Copy <code className="font-mono">settings.json</code> somewhere safe.</li>
+        <li>Run the migration once.</li>
+      </ul>
+      <pre className="my-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{"pnpm migrate --from 1 --to 2\npnpm start"}</pre>
+      <p>If it fails, put the copy back and start the old version again.</p>
+    </CalloutBlock>
   </div>
 </ComponentPreview>
 

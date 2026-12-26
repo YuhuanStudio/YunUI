@@ -46,25 +46,25 @@ const variantClasses = {
         checkedTrack: "border-primary bg-primary/10",
         uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-primary",
-        uncheckedThumb: "bg-edge",
+        uncheckedThumb: "bg-muted-foreground",
     },
     success: {
         checkedTrack: "border-(--success) bg-success-soft",
         uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--success)",
-        uncheckedThumb: "bg-edge",
+        uncheckedThumb: "bg-muted-foreground",
     },
     warning: {
         checkedTrack: "border-(--warning) bg-warning-soft",
         uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--warning)",
-        uncheckedThumb: "bg-edge",
+        uncheckedThumb: "bg-muted-foreground",
     },
     danger: {
         checkedTrack: "border-(--error) bg-error-soft",
         uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--error)",
-        uncheckedThumb: "bg-edge",
+        uncheckedThumb: "bg-muted-foreground",
     },
 };
 

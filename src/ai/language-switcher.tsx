@@ -5,7 +5,7 @@ import { useId } from "react";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useMenu } from "../lib/use-menu";
 import { cn } from "../lib/cn";
-import { panelClass } from "../primitives/parts";
+import { Chevron, fieldTriggerClass, panelClass } from "../primitives/parts";
 
 export interface LanguageOption {
     /** Locale code (e.g. "en", "zh-TW"). */
@@ -21,8 +21,10 @@ interface LanguageSwitcherProps {
     currentLocale: string;
     /** Called when the user picks a different locale. Host owns cookie/reload. */
     onChange: (locale: string) => void;
-    /** Visual variant */
-    variant?: "icon" | "pill";
+    /** `icon` is a globe, `pill` a capsule with the name, `field` a form field as wide and tall as a Picker beside it. */
+    variant?: "icon" | "pill" | "field";
+    /** Height of the `field`: 36 or 28px, as a Picker's. @defaultValue "md" */
+    size?: "sm" | "md";
     /** Dropdown alignment */
     align?: "left" | "right";
     /** Accessible label for the trigger. */
@@ -43,6 +45,7 @@ export function LanguageSwitcher({
     label = "Language",
     pending = false,
     className = "",
+    size = "md",
 }: LanguageSwitcherProps) {
     const { open: isOpen, setOpen: setIsOpen, close, rootRef: containerRef, triggerRef, panelRef } = useMenu();
     const panelId = `${useId()}-language-options`;
@@ -59,9 +62,23 @@ export function LanguageSwitcher({
     return (
         // inline-flex so the root shrink-wraps the trigger; a block root filled the row and made the
         // right-0 dropdown anchor to the row's far edge instead of the trigger.
-        <div ref={containerRef} className={`relative inline-flex ${className}`}>
+        <div ref={containerRef} className={cn("relative", variant === "field" ? "flex w-full" : "inline-flex", className)}>
             {/* Trigger */}
-            {variant === "pill" ? (
+            {variant === "field" ? (
+                <button
+                    ref={triggerRef}
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    className={cn(fieldTriggerClass(size, "field", isOpen), "focus-ring disabled:pointer-events-none disabled:opacity-50")}
+                    disabled={pending}
+                    aria-label={`${label}: ${currentLabel}`}
+                    aria-expanded={isOpen}
+                    aria-controls={isOpen ? panelId : undefined}
+                >
+                    <span className="min-w-0 flex-1 truncate font-medium">{currentLabel}</span>
+                    <Chevron open={isOpen} />
+                </button>
+            ) : variant === "pill" ? (
                 <button
                     ref={triggerRef}
                     type="button"
@@ -95,7 +112,8 @@ export function LanguageSwitcher({
                 <FloatingPanel
                     ref={panelRef}
                     anchorRef={containerRef}
-                    align={align === "left" ? "start" : "end"}
+                    align={variant === "field" || align === "left" ? "start" : "end"}
+                    matchWidth={variant === "field"}
                     id={panelId}
                     role="group"
                     aria-label={label}

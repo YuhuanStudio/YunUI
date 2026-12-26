@@ -32,6 +32,7 @@ export {
   type ChatComposerCommand,
   type ChatComposerModel,
   type ChatComposerTool,
+    type ChatComposerAddItem,
   type ChatComposerEffort,
   type ChatComposerModes,
   type ChatComposerPaste,

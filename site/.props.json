@@ -6,6 +6,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Partial overrides; unspecified adapters fall back to defaults."
+    },
+    {
+      "name": "reducedMotion",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The app's own \"less motion\" setting. `true` stills YunUI's movement, made by scripts and by CSS, on the whole page;\notherwise the reader's system setting decides."
     }
   ],
   "AISearchTrigger": [
@@ -760,7 +767,7 @@
       "type": "((items: AgentPlanItem[]) => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Puts Edit there while the plan is proposed or stopped: steps not yet run can be renamed, added, removed and\ndragged into another order. A step whose `label` is not a string can be moved and removed only."
+      "description": "Puts Edit under the steps of a proposed plan (at the end of the header of a stopped one): steps not yet run can be renamed, added, removed and\ndragged into another order. A step whose `label` is not a string can be moved and removed only."
     },
     {
       "name": "onOpenChange",
@@ -774,7 +781,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Puts Run plan at the end of the header while `status` is \"proposed\"."
+      "description": "Puts Run plan under the steps while `status` is \"proposed\"."
     },
     {
       "name": "onRunAgain",
@@ -1595,7 +1602,7 @@
     },
     {
       "name": "changeLabels",
-      "type": "{ added?: string; removed?: string; showAll?: ((lines: number) => string) | undefined; moreFiles?: ((files: number) => string) | undefined; } | undefined",
+      "type": "{ added?: string; removed?: string; showAll?: ((lines: number) => string) | undefined; moreFiles?: ((files: number) => string) | undefined; fewerFiles?: string | undefined; } | undefined",
       "required": false,
       "defaultValue": null,
       "description": "What a screen reader hears before a changed line."
@@ -1687,6 +1694,20 @@
       "description": ""
     },
     {
+      "name": "complete",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whether the rule says enough to run: until then there is no switch. Default: every required rule has its value."
+    },
+    {
+      "name": "defaultParts",
+      "type": "readonly AutomationPart[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Uncontrolled: what the sentence starts as."
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "required": false,
@@ -1729,11 +1750,32 @@
       "description": "Shows the on/off switch in the foot."
     },
     {
+      "name": "onPartsChange",
+      "type": "((parts: AutomationPart[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The whole sentence, after words are typed, a value is added, changed or removed."
+    },
+    {
       "name": "parts",
       "type": "readonly AutomationPart[]",
-      "required": true,
+      "required": false,
       "defaultValue": null,
       "description": "Words and variable parts, in reading order. Spaces belong to the words."
+    },
+    {
+      "name": "rules",
+      "type": "readonly AutomationRule[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Given (or `suggest`), the sentence can be written."
+    },
+    {
+      "name": "suggest",
+      "type": "((text: string) => readonly AutomationSuggestion[])",
+      "required": false,
+      "defaultValue": null,
+      "description": "Endings for the text so far, in place of `rules`. Called while the field has focus."
     },
     {
       "name": "title",
@@ -2218,11 +2260,18 @@
       "description": "Disables the control while a change is in flight."
     },
     {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "Height of the `field`: 36 or 28px, as a Picker's."
+    },
+    {
       "name": "variant",
-      "type": "\"icon\" | \"pill\"",
+      "type": "\"icon\" | \"pill\" | \"field\"",
       "required": false,
       "defaultValue": "icon",
-      "description": "Visual variant"
+      "description": "`icon` is a globe, `pill` a capsule with the name, `field` a form field as wide and tall as a Picker beside it."
     }
   ],
   "MistakeCard": [
@@ -3362,6 +3411,85 @@
       "description": "Icon size in pixels."
     }
   ],
+  "RecommendationCard": [
+    {
+      "name": "acceptedId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The option that has been done, or `null`. Uncontrolled, a press does it."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host is doing it."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultSelectedId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why it could not be done; the action stays for another try."
+    },
+    {
+      "name": "labels",
+      "type": "RecommendationCardLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onAccept",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelectedChange",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "readonly Recommendation[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The suggestion and its alternatives. The chosen one is shown; the others stand below it as lines to press."
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the card is asking: \"Restock before the weekend?\"."
+    }
+  ],
   "SelectionActions": [
     {
       "name": "actions",
@@ -3566,9 +3694,9 @@
     {
       "name": "limit",
       "type": "number",
-      "required": true,
+      "required": false,
       "defaultValue": null,
-      "description": "Size of the window."
+      "description": "Size of the window. Left out (or 0) where it is not known: the count is shown, and no share of anything."
     },
     {
       "name": "segments",
@@ -3617,9 +3745,9 @@
     {
       "name": "limit",
       "type": "number",
-      "required": true,
+      "required": false,
       "defaultValue": null,
-      "description": "Size of the window."
+      "description": "Size of the window. Left out (or 0) where it is not known: the count is shown, and no share of anything."
     },
     {
       "name": "onOpenDetails",
@@ -4018,6 +4146,13 @@
     }
   ],
   "ChatComposer": [
+    {
+      "name": "addItems",
+      "type": "readonly ChatComposerAddItem[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows of the host's own at the end of the \"+\" menu."
+    },
     {
       "name": "allowSendEmpty",
       "type": "boolean",
@@ -5714,7 +5849,7 @@
       "type": "\"chips\" | \"inline\"",
       "required": false,
       "defaultValue": "chips",
-      "description": "`chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
+      "description": "`chips` (default): the model as a copyable id and one quiet reading per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
     },
     {
       "name": "waitingLabel",
@@ -7477,6 +7612,13 @@
       "description": "Most months to draw. A ceiling, not a count: the range comes from the data,\nso an archive three weeks old draws one month rather than six, five of them\nempty."
     },
     {
+      "name": "today",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The day that wears the ring, as YYYY-MM-DD; `null` for none."
+    },
+    {
       "name": "weekdays",
       "type": "readonly string[]",
       "required": false,
@@ -7805,6 +7947,13 @@
       "description": "Leading icon; defaults to a tone-appropriate glyph (pass `null` to omit)."
     },
     {
+      "name": "kindLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The word for the tone, heard by screen readers before the title."
+    },
+    {
       "name": "meta",
       "type": "ReactNode",
       "required": false,
@@ -7837,7 +7986,7 @@
       "type": "\"info\" | \"warning\" | \"critical\" | \"success\" | \"neutral\"",
       "required": false,
       "defaultValue": "info",
-      "description": "Tone — drives the surface, border, title and icon color."
+      "description": "Tone — the colour of the glyph; `critical` also tints the ground."
     }
   ],
   "BlogCard": [
@@ -9508,10 +9657,10 @@
     },
     {
       "name": "count",
-      "type": "boolean",
+      "type": "boolean | \"always\"",
       "required": false,
       "defaultValue": null,
-      "description": "Count the characters of the text control inside; its `maxLength` is the limit."
+      "description": "Count the characters of the text control inside; its `maxLength` is the limit. It shows while the field has the\nfocus and from four fifths of the limit on; `\"always\"` keeps it in sight."
     },
     {
       "name": "error",
@@ -9739,6 +9888,13 @@
       "description": "Localized copy for status/aria strings."
     },
     {
+      "name": "loadSrc",
+      "type": "((item: MediaResult) => string | Promise<string>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The address of an item, asked for only when its tile nears the view (and by the viewer for the pictures it\nshows). Its room is held meanwhile. Pictures with a plain `url` are fetched by the browser as they near it."
+    },
+    {
       "name": "onDelete",
       "type": "((item: MediaResult) => void)",
       "required": false,
@@ -9814,6 +9970,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Controlled view mode. Omit for uncontrolled (defaults to grid)."
+    },
+    {
+      "name": "viewToggle",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "`false` takes the grid and list switch away."
     }
   ],
   "MediaInspector": [
@@ -11730,15 +11893,15 @@
       "name": "dot",
       "type": "boolean",
       "required": false,
-      "defaultValue": "true",
-      "description": "Leading status dot in the tone colour. Default true."
+      "defaultValue": null,
+      "description": "Leading status dot in the tone colour. Default: shown, except on a `neutral` reading in a row."
     },
     {
       "name": "flat",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
-      "description": "Flat reading: no capsule border or fill, the value in the body face with tabular digits\n(mono stays for ids and code). A dot plus plain muted text, for a bottom status band."
+      "defaultValue": null,
+      "description": "Flat reading: no capsule fill, the value in the body face with tabular digits\n(mono stays for ids and code). A dot plus plain muted text, for a bottom status band."
     },
     {
       "name": "help",
@@ -12179,6 +12342,13 @@
       "description": "Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide."
     },
     {
+      "name": "kindLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The word for the kind, heard by screen readers before the message (colour does not say it)."
+    },
+    {
       "name": "meta",
       "type": "ReactNode",
       "required": false,
@@ -12492,10 +12662,10 @@
     },
     {
       "name": "size",
-      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\"",
+      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\" | \"icon-lg\"",
       "required": false,
       "defaultValue": "md",
-      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36)."
+      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, `icon` (square 36×36) or `icon-lg` (44×44, for a finger)."
     },
     {
       "name": "variant",
@@ -13771,6 +13941,108 @@
       "description": "Currently selected value (controlled)."
     }
   ],
+  "PresetList": [
+    {
+      "name": "current",
+      "type": "DateRange",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChoose",
+      "type": "(preset: DateRangePreset) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "presets",
+      "type": "readonly DateRangePreset[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TimeRows": [
+    {
+      "name": "labels",
+      "type": "DatePickerLabels | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDone",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onTime",
+      "type": "(which: \"start\" | \"end\", time: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "range",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "twelve",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "DateRange",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "waiting",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "A range is half picked."
+    },
+    {
+      "name": "wide",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "Two months are shown: the two times stand under them."
+    }
+  ],
   "DatePicker": [
     {
       "name": "aria-describedby",
@@ -14233,6 +14505,15 @@
       "description": ""
     }
   ],
+  "DropdownMenuSubContent": [
+    {
+      "name": "backLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Back",
+      "description": "Name of the row that goes back, when the submenu stands in its menu's place."
+    }
+  ],
   "DropdownMenuContent": [
     {
       "name": "portal",
@@ -14337,10 +14618,10 @@
     },
     {
       "name": "count",
-      "type": "boolean",
+      "type": "boolean | \"always\"",
       "required": false,
       "defaultValue": "false",
-      "description": "Count the characters of the text control inside; its `maxLength` is the limit."
+      "description": "Count the characters of the text control inside; its `maxLength` is the limit. It shows while the field has the\nfocus and from four fifths of the limit on; `\"always\"` keeps it in sight."
     },
     {
       "name": "error",
@@ -14773,10 +15054,10 @@
     },
     {
       "name": "size",
-      "type": "\"xs\" | \"sm\" | \"md\"",
+      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
       "required": false,
       "defaultValue": "md",
-      "description": "`md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph\nbox with a 24 px hit area (`hit-area`), for inline close buttons."
+      "description": "`md` (default) is 36 px. `lg` is 44 px, the size a finger needs. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph\nbox with a 24 px hit area (`hit-area`), for inline close buttons."
     },
     {
       "name": "tone",
@@ -15360,10 +15641,10 @@
     },
     {
       "name": "onClose",
-      "type": "(() => void)",
+      "type": "(() => boolean | void | Promise<boolean | void>)",
       "required": false,
       "defaultValue": null,
-      "description": "Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the\nmouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`."
+      "description": "Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the\nmouse. The host removes the tab; if it was the chosen one, its neighbour is chosen after `onClose`. Return\n`false`, or a promise of `false`, to keep it (\"save first?\"): then nothing changes. Not with `asChild`."
     }
   ],
   "Spinner": [
@@ -16267,6 +16548,13 @@
       "description": ""
     },
     {
+      "name": "quietUpTo",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "tail",
       "type": "number",
       "required": false,
@@ -16719,10 +17007,10 @@
     },
     {
       "name": "onClose",
-      "type": "((key: string, next: string) => void)",
+      "type": "((key: string, next: string) => boolean | void | Promise<boolean | void>)",
       "required": false,
       "defaultValue": null,
-      "description": "Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the\nmouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button\nmode `onChange(next)` is called for that already."
+      "description": "Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the\nmouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button\nmode `onChange(next)` is called for that, after `onClose`. Return `false`, or a promise of `false`, to keep the\ntab (\"save first?\"): then nothing changes."
     },
     {
       "name": "tabs",
@@ -16951,6 +17239,29 @@
       "description": ""
     }
   ],
+  "pickertip": [
+    {
+      "name": "anchor",
+      "type": "RefObject<HTMLButtonElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "Picker": [
     {
       "name": "align",
@@ -17149,6 +17460,13 @@
       "description": ""
     },
     {
+      "name": "showDescription",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The shut field also says the chosen option's `description`, after its name. One value only."
+    },
+    {
       "name": "side",
       "type": "\"top\"",
       "required": false,
@@ -17168,6 +17486,13 @@
       "required": false,
       "defaultValue": null,
       "description": "`allowCustom`: where typed or pasted text is cut into several values; `false` keeps it whole.\nsemicolons and lines, and spaces too when there are no options"
+    },
+    {
+      "name": "tooltip",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A tooltip on the shut field: `true` for the chosen option's name and description, or words of the host's. One value only."
     },
     {
       "name": "trigger",
@@ -17751,10 +18076,10 @@
     },
     {
       "name": "variant",
-      "type": "\"rows\" | \"cards\"",
+      "type": "\"card\" | \"plain\"",
       "required": false,
-      "defaultValue": "rows",
-      "description": "`rows`: quiet rows. `cards`: each row in its own border."
+      "defaultValue": "card",
+      "description": "`card`: the rows in one card. `plain`: the rows alone, for a card of the host's own."
     }
   ],
   "Sparkline": [

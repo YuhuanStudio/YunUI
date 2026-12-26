@@ -96,12 +96,12 @@ export interface AgentPlanProps {
   status?: AgentPlanRunStatus;
   /** Puts Stop at the end of the header while the plan runs or waits. */
   onStop?: () => void;
-  /** Puts Run plan at the end of the header while `status` is "proposed". */
+  /** Puts Run plan under the steps while `status` is "proposed". */
   onRun?: () => void;
   /** Puts Run again there once the plan is stopped, finished or failed. */
   onRunAgain?: () => void;
   /**
-   * Puts Edit there while the plan is proposed or stopped: steps not yet run can be renamed, added, removed and
+   * Puts Edit under the steps of a proposed plan (at the end of the header of a stopped one): steps not yet run can be renamed, added, removed and
    * dragged into another order. A step whose `label` is not a string can be moved and removed only.
    */
   onItemsChange?: (items: AgentPlanItem[]) => void;
@@ -253,7 +253,7 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
           {/* Beside the step's own line, not the middle of what it opens. */}
           {(item.status === "active" || item.status === "waiting") && <NavStateIndicator active running={item.status === "active"} style={{ left: 0 }} />}
           <span className="flex h-5 w-3.5 shrink-0 items-center justify-center">
-            {edit.mark ?? (item.status === "skipped" ? (
+            {edit.mark ?? (item.status === "waiting" ? null : item.status === "skipped" ? (
               <Minus aria-hidden className="size-3.5 text-muted-foreground" />
             ) : proposed && item.status === "pending" ? (
               <span aria-hidden className="text-xs tabular-nums text-muted-foreground">{index + 1}</span>
@@ -294,8 +294,7 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
       <div className="flex min-w-0 items-center justify-between gap-2">
       <button ref={toggleRef} type="button" aria-expanded={shown} aria-controls={listId} disabled={isEditing || (open !== undefined && !onOpenChange)} onClick={toggle} className={cn(disclosureClass, "w-fit min-w-0 max-w-full pl-3 disabled:pointer-events-none")}>
         {oneLine ? (
-          <>
-            <span className="flex min-w-0 items-start gap-2">
+          <span className="flex min-w-0 items-start gap-2 leading-5">
             <span className="flex h-5 shrink-0 items-center"><Check aria-hidden className="size-3.5 text-muted-foreground" /></span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2">
             <span className="shrink-0 whitespace-nowrap text-soft tabular-nums">{labels?.finished?.(time) ?? (time ? `Finished in ${time}` : "Finished")}{" ·"}</span>{" "}
@@ -304,13 +303,11 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
               <Chevron open={shown} />
             </span>
             </span>
-            </span>
-          </>
+          </span>
         ) : (
-          <>
-            {/* The name is never squeezed: what has no room beside it goes under it whole. Only a long name is cut. */}
-            {/* The glyph stays level with the first line, so a second one starts under the name. */}
-            <span className="flex min-w-0 items-start gap-2">
+          <span className="flex min-w-0 items-start gap-2 leading-5">
+            {/* The name is never squeezed: what has no room beside it goes under it whole. Only a long name is cut.
+                The glyph stays level with the first line, so a second one starts under the name. */}
             <span className="flex h-5 shrink-0 items-center"><ListChecks aria-hidden className="size-3.5 text-muted-foreground" /></span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2">
             <span className="max-w-32 shrink-0 truncate font-medium">{labels?.title ?? "Plan"}</span>{" "}
@@ -327,13 +324,12 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
                 : <span data-run-status={status} className="sr-only">{runWords}</span>
             ) : null}
             </span>
-            </span>
-          </>
+          </span>
         )}
       </button>
       {/* One place for what can be done with the plan as a whole, so nothing below moves when it changes. */}
       <span className="ml-auto flex shrink-0 items-center gap-1">
-        {editable ? (
+        {editable && !proposed ? (
           <Button ref={editRef} type="button" size="sm" variant="ghost" onPointerEnter={() => void editor()} onFocus={() => void editor()} onClick={isEditing ? finishEditing : startEditing}>
             {isEditing ? labels?.finishEditing ?? "Done" : labels?.edit ?? "Edit"}
           </Button>
@@ -344,7 +340,6 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
             {labels?.stop ?? "Stop"}
           </Button>
         ) : null}
-        {proposed && onRun ? <Button type="button" size="sm" variant="primary" onClick={act(() => { if (isEditing) finishEditing(); onRun(); })}>{labels?.run ?? "Run plan"}</Button> : null}
         {canRunAgain ? <Button type="button" size="sm" variant={stopped || status === "failed" ? "secondary" : "ghost"} onClick={act(onRunAgain)}>{labels?.runAgain ?? "Run again"}</Button> : null}
       </span>
       </div>
@@ -353,6 +348,17 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
           <Editor read={readList} items={items} onItemsChange={onItemsChange!} labels={labels} list={listOf} row={row} />
         </React.Suspense>
       ) : readList}
+      {/* A proposal is answered after it is read: Run and Edit stand under its steps. */}
+      {proposed && (onRun || editable) ? (
+        <div data-plan-foot hidden={!shown} className={cn("flex flex-wrap items-center gap-1 pl-3 pt-2", !shown && "hidden")}>
+          {onRun ? <Button type="button" size="sm" variant="primary" onClick={act(() => { if (isEditing) finishEditing(); onRun(); })}>{labels?.run ?? "Run plan"}</Button> : null}
+          {editable ? (
+            <Button ref={editRef} type="button" size="sm" variant="ghost" onPointerEnter={() => void editor()} onFocus={() => void editor()} onClick={isEditing ? finishEditing : startEditing}>
+              {isEditing ? labels?.finishEditing ?? "Done" : labels?.edit ?? "Edit"}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {waiting ? <span role="status" className="sr-only">{(labels?.waiting ?? WORDS.waiting) + (typeof waiting.label === "string" ? `: ${waiting.label}` : "")}</span> : null}
     </div>
   );

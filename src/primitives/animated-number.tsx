@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { prefersReducedMotion, watchReducedMotion } from "../lib/motion-env";
 
 export interface AnimatedNumberProps {
   value: number;
@@ -72,12 +73,9 @@ export function AnimatedNumber({
     return env?.env?.NODE_ENV === "test";
   });
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setAutoImmediate((was) => was || mq.matches);
+    const sync = () => setAutoImmediate((was) => was || prefersReducedMotion());
     sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    return watchReducedMotion(sync);
   }, []);
 
   const skip = immediate ?? autoImmediate;

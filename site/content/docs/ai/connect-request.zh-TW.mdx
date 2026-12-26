@@ -1,4 +1,4 @@
-Agent 請求一項能讓它做更多事的連線：能做什麼、為什麼需要、是什麼讓它提出，以及寫明服務名稱的按鈕。其餘請求疊在後面等待，整張卡片可以收成一行。
+Agent 請求一項能讓它做更多事的連線：能做什麼、為什麼需要、是什麼讓它提出，以及寫明服務名稱的按鈕。還有請求在排隊時卡片會寫明幾個，整張卡片可以收成一行。
 
 ## 匯入
 
@@ -22,7 +22,7 @@ import { ConnectRequest } from "@yuhuanowo/yunui/ai";
 />
 ```
 
-請求由 host 掌握。把每一項的 `state` 設為 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 時移除。點按後面請求露出的邊緣（或用 Tab 移到它上面再按 Enter），即可拉到前面。Escape 收合。首次顯示時沒有動畫，開啟減少動態效果時也不會移動。所有英文字串都可用 `labels` 替換。
+請求由 host 掌握。把每一項的 `state` 設為 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 時移除。有多個請求排隊時，卡片寫明還有幾個（「2 more」，`labels.more`），按它換到下一個。Escape 收合。首次顯示時沒有動畫，開啟減少動態效果時也不會移動。所有英文字串都可用 `labels` 替換。
 
 它用於請求連接代理還無法存取的服務。需要使用者輸入金鑰時，用 [CredentialSetup](/docs/ai/credential-setup)。工具執行前要徵得同意時，用 [AgentTimeline](/docs/ai/agent-timeline) 的授權。
 
