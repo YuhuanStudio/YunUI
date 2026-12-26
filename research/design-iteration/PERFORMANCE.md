@@ -963,3 +963,16 @@ A bench of one component on an empty page cannot see this. On a table of 1000 ro
   the browser look at every element.
 - `duration-*` without a `transition-*` on the same element means `transition: all`. Put both behind the same condition.
 - `site/visual/page-cost.spec.ts` opens every layer over a large page and counts the elements styled at once.
+
+## Rows out of sight (`HeldRun` in `src/ai/agent-chat.tsx`)
+
+Hosts write handlers inline, so every message differed on every render and the whole thread was drawn for each word.
+Runs more than a screen away now keep their old handlers while they look the same.
+
+| Chat, Chromium 4x | Before | After |
+|---|---|---|
+| 1000 messages, 30 keys: components drawn / dropped frames | 63 660 / 69 | 3 420 / 5 |
+| 1000 messages, stream and type: dropped / INP | 77 / 104 ms | 4 / 32 ms |
+| 200 messages on a phone, 30 keys: components drawn | 13 260 | 2 220 |
+
+Left: the first block of code in a language compiles its grammar in Shiki, 180-280 ms at 4x, once per language.

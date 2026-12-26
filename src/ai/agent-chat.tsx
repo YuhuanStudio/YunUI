@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "../lib/cn";
 import { sameNode, useSteady } from "../lib/unchanged";
 import {
@@ -535,6 +536,58 @@ const Run = React.memo(function Run({ rows }: { rows: ShellProps[] }) {
   ));
 }, (before, after) => before.rows.length === after.rows.length && before.rows.every((row, i) => sameNode(row, after.rows[i])));
 
+type RunProps = { rows: ShellProps[]; renderers: React.ContextType<typeof ChatRenderers> };
+/** How long after the last render a run out of sight is brought up to date all the same. */
+const CATCH_UP_MS = 400;
+
+/**
+ * A run and its box. A host writes its handlers inline, so every row has new ones on every render, and a long thread
+ * was drawn whole for each streamed word. Far from the screen a run that looks the same keeps its old handlers. It
+ * takes the new ones when it comes within a screen of view, when it is touched or gets the focus, and in any case as
+ * soon as the renders pause.
+ */
+function HeldRun({ rows, renderers }: RunProps) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [kept] = useState(() => ({ rows, renderers, near: true, due: false }));
+  const [, refresh] = React.useReducer((n: number) => n + 1, 0);
+  const same = kept.renderers === renderers && kept.rows.length === rows.length && kept.rows.every((row, i) => sameNode(row, rows[i]));
+  if (!same && (kept.near || kept.due || kept.rows.length !== rows.length || !kept.rows.every((row, i) => sameNode(row, rows[i], 0, true)))) {
+    kept.rows = rows;
+    kept.renderers = renderers;
+  }
+  kept.due = false;
+  const behind = kept.rows !== rows && !same;
+  const latest = React.useRef(behind);
+  const catchUp = () => {
+    kept.due = true;
+    refresh();
+  };
+  React.useEffect(() => {
+    latest.current = behind;
+    if (!behind) return;
+    const wait = setTimeout(catchUp, CATCH_UP_MS);
+    return () => clearTimeout(wait);
+  });
+  React.useEffect(() => {
+    if (!box.current || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver((entries) => {
+      kept.near = entries[entries.length - 1]!.isIntersecting;
+      if (kept.near && latest.current) catchUp();
+    }, { root: box.current.closest("[data-scroll-container]"), rootMargin: "100% 0px" });
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+  // before the press or key that follows is handled
+  const reach = () => { if (latest.current) flushSync(catchUp); };
+  return (
+    <div ref={box} onPointerDownCapture={reach} onFocusCapture={reach}>
+      <ChatRenderers.Provider value={kept.renderers}>
+        <Run rows={kept.rows} />
+      </ChatRenderers.Provider>
+    </div>
+  );
+}
+
 /** Cuts the rows into runs. A row keeps its run for as long as it is shown, so messages loaded above or put in between move none. */
 function useRuns(rows: ShellProps[]) {
   const [kept] = useState(() => ({ run: new Map<string, number>(), next: 0 }));
@@ -574,11 +627,7 @@ function Transcript({ messages, renderContent, renderReasoning, renderActions, r
       assistantAvatar,
     };
   }));
-  return (
-    <ChatRenderers.Provider value={chatRenderers}>
-      {runs.map((run) => <Run key={run.key} rows={run.rows} />)}
-    </ChatRenderers.Provider>
-  );
+  return runs.map((run) => <HeldRun key={run.key} rows={run.rows} renderers={chatRenderers} />);
 }
 const DrawnTranscript = React.memo(Transcript);
 

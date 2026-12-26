@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
@@ -79,5 +79,55 @@ test("while words stream, a decision that arrives with no click is drawn with th
     flushSync(() => root.unmount());
     host.remove();
     env.IS_REACT_ACT_ENVIRONMENT = was;
+  }
+});
+
+test("rows far from the screen wait for new handlers, and have them before anything can use one", () => {
+  vi.useFakeTimers();
+  const watchers: { cb: (entries: { isIntersecting: boolean }[]) => void; el?: Element }[] = [];
+  vi.stubGlobal("IntersectionObserver", class {
+    entry: (typeof watchers)[number];
+    constructor(cb: (typeof watchers)[number]["cb"]) { watchers.push((this.entry = { cb })); }
+    observe(el: Element) { this.entry.el = el; }
+    unobserve() {}
+    disconnect() {}
+  });
+  try {
+    const messages = Array.from({ length: 60 }, (_, i) => say(i));
+    let drawn = 0, pressed = "";
+    const Mark = ({ children }: { children: string }) => { drawn += 1; return <span>{children}</span>; };
+    const chat = (name: string, label = "act") => <AgentChat messages={messages} composer={composer} renderContent={(text) => <p>{text}</p>} renderActions={(id) => <button onClick={() => (pressed = `${name} ${id}`)}><Mark>{`${label} ${id}`}</Mark></button>} />;
+    const view = render(chat("a"));
+    const far = (away: boolean) => act(() => { for (const { cb, el } of watchers) if (el?.querySelector(".yunui-chat-row") && /(act|do) m1(?!\d)/.test(el.textContent ?? "")) cb([{ isIntersecting: !away }]); });
+    far(true);
+    drawn = 0;
+    view.rerender(chat("b"));
+    const near = drawn;
+    expect(near).toBeLessThan(30); // the first runs were left alone
+    // the focus and a press bring the new handler first
+    fireEvent.focus(view.getByText("act m1").closest("button")!);
+    fireEvent.click(view.getByText("act m1"));
+    expect(pressed).toBe("b m1");
+    view.rerender(chat("c"));
+    fireEvent.pointerDown(view.getByText("act m3"));
+    fireEvent.click(view.getByText("act m3"));
+    expect(pressed).toBe("c m3");
+    // coming back into view does too
+    view.rerender(chat("d"));
+    far(false);
+    view.getByText("act m1").click();
+    expect(pressed).toBe("d m1");
+    // what a reader would see is never late
+    far(true);
+    view.rerender(chat("e", "do"));
+    expect(view.container.textContent).toContain("do m1");
+    // and with no render for a moment everything is up to date
+    view.rerender(chat("f", "do"));
+    act(() => { vi.advanceTimersByTime(500); });
+    view.getByText("do m1").click();
+    expect(pressed).toBe("f m1");
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
   }
 });
