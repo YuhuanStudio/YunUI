@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
 // Helpers ------------------------------------------------------------------
+// The page's own theme picker writes its default once React is up: set before that, a brand or a theme is lost.
+const awake = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.dataset.accentSource)).toBe("mono");
+
 const setBrand = (page: Page, brand = "violet") =>
   page.evaluate((b) => {
     const h = document.documentElement;
@@ -45,6 +48,7 @@ test.describe("showcase", () => {
 
   test("buttons — opt-in brand (violet)", async ({ page }) => {
     await page.goto("/showcase");
+    await awake(page);
     await setBrand(page);
     await page.locator("#buttons").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
@@ -54,6 +58,7 @@ test.describe("showcase", () => {
 
   test("buttons — brand in dark mode", async ({ page }) => {
     await page.goto("/showcase");
+    await awake(page);
     await setDark(page);
     await setBrand(page);
     await page.locator("#buttons").scrollIntoViewIfNeeded();
@@ -64,6 +69,7 @@ test.describe("showcase", () => {
 
   test("forms — brand (slider/segmented re-themed)", async ({ page }) => {
     await page.goto("/showcase");
+    await awake(page);
     await setBrand(page);
     await page.locator("#forms").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
