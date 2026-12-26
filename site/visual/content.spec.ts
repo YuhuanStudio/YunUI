@@ -352,7 +352,8 @@ test("MarkdownRenderer removes hostile raw HTML and unsafe links before browser 
 test("a diagram fills its canvas when the system asks for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/docs/content/markdown-renderer");
-  const svg = page.locator(".mermaid-container svg").first();
+  // the button is the finished drawing; before it stands an empty one of the same size
+  const svg = page.locator(".mermaid-container [role=button] svg").first();
   await expect(svg).toBeVisible();
   const share = await svg.evaluate((el: SVGSVGElement) => el.getBBox().width / el.viewBox.baseVal.width);
   expect(share).toBeGreaterThan(0.8);
