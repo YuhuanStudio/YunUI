@@ -33,6 +33,7 @@ const NO_OP = new Set([
   "prose", "not-prose",
   // Hooks for JS or for CSS written elsewhere in a scoped block.
   "shiki-wrapper", "yunui-number",
+  "yunui-chat-row", // chat-message-list.tsx finds the rows it may stop drawing by it
   // Tailwind Typography plugin modifiers. None of the three apps installs that
   // plugin — fumadocs ships its own `.prose`, and its `--tw-prose-*` variables
   // already read from `--color-fd-foreground`, so they flip with the theme on
