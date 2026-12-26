@@ -38,15 +38,17 @@ function marked(text, pattern) {
   if (!pattern) return text;
   return text.split(pattern).map((piece, i) => i % 2 ? /* @__PURE__ */ jsx("mark", { className: "bg-transparent font-semibold text-foreground underline decoration-border underline-offset-2", children: piece }, i) : piece);
 }
-function headingOf(time, today, locale, labels) {
+function headingOf(time, today, zone, locale, labels) {
   if (time >= today) return labels?.today ?? "Today";
   if (time >= today - DAY) return labels?.yesterday ?? "Yesterday";
   if (time >= today - 7 * DAY) return labels?.week ?? "Previous 7 days";
   if (time >= today - 30 * DAY) return labels?.month ?? "Previous 30 days";
-  const date = new Date(time);
-  return new Intl.DateTimeFormat(locale, { month: "long", year: date.getFullYear() === new Date(today).getFullYear() ? void 0 : "numeric" }).format(date);
+  const year = (at) => zone ? new Date(at).getUTCFullYear() : new Date(at).getFullYear();
+  return new Intl.DateTimeFormat(locale, { month: "long", year: year(time) === year(today) ? void 0 : "numeric", timeZone: zone }).format(time);
 }
-function arrange(items, groupBy, today, locale, labels, words) {
+var never = () => () => {
+};
+function arrange(items, groupBy, today, zone, locale, labels, words) {
   const by = groupBy ?? (items.some((item) => item.updatedAt != null) ? "day" : "group");
   const time = (item) => item.updatedAt == null ? 0 : +new Date(item.updatedAt);
   const ordered = by === "day" ? [...items].sort((a, b) => time(b) - time(a)) : items;
@@ -58,7 +60,7 @@ function arrange(items, groupBy, today, locale, labels, words) {
       pinned.push(entry);
       continue;
     }
-    const label = by === "day" && item.updatedAt != null ? headingOf(time(item), today, locale, labels) : by === "group" ? item.group ?? "" : "";
+    const label = by === "day" && item.updatedAt != null ? headingOf(time(item), today, zone, locale, labels) : by === "group" ? item.group ?? "" : "";
     const group = groups.get(label);
     if (group) group.push(entry);
     else groups.set(label, [entry]);
@@ -170,15 +172,16 @@ function ConversationList({
   const [, shownBlock] = useShownBlocks();
   const words = useMemo(() => deferred.toLowerCase().split(/\s+/).filter(Boolean), [deferred]);
   const pattern = useMemo(() => words.length ? new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi") : null, [words]);
-  const today = new Date(now ?? Date.now()).setHours(0, 0, 0, 0);
+  const zone = React.useSyncExternalStore(never, () => void 0, () => "UTC");
+  const today = new Date(now ?? Date.now())[zone ? "setUTCHours" : "setHours"](0, 0, 0, 0);
   const { pinned, rest, archived } = useMemo(() => {
     const found = filter && words.length ? items.filter((item) => words.every((word) => searchable(item).all.includes(word))) : items;
     const live = found.filter((item) => !item.archived);
     return {
-      ...arrange(live, groupBy, today, locale, labels, words),
+      ...arrange(live, groupBy, today, zone, locale, labels, words),
       archived: found.filter((item) => item.archived).map((item) => ({ kind: "row", key: item.id, item, snippet: words.length ? snippetOf(item, words) : void 0 }))
     };
-  }, [items, words, filter, groupBy, today, locale, labels?.today, labels?.yesterday, labels?.week, labels?.month, labels?.pinned]);
+  }, [items, words, filter, groupBy, today, zone, locale, labels?.today, labels?.yesterday, labels?.week, labels?.month, labels?.pinned]);
   const showArchived = archiveOpen || words.length > 0 && archived.length > 0;
   const order = useMemo(() => [...pinned, ...rest, ...showArchived ? archived : []].flatMap((entry) => entry.kind === "row" ? [entry.item.id] : []), [pinned, rest, archived, showArchived]);
   const cursor = cursorId && order.includes(cursorId) ? cursorId : activeId && order.includes(activeId) ? activeId : order[0];
@@ -380,5 +383,5 @@ function ConversationList({
 }
 
 export { ConversationList };
-//# sourceMappingURL=chunk-37RJPA5C.js.map
-//# sourceMappingURL=chunk-37RJPA5C.js.map
+//# sourceMappingURL=chunk-LDGGCZPT.js.map
+//# sourceMappingURL=chunk-LDGGCZPT.js.map

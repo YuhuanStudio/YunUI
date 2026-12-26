@@ -1,6 +1,6 @@
 "use client";
 import { watchTime } from './chunk-E5PTLOZQ.js';
-import { formatRelativeTime } from './chunk-CUHJ75UZ.js';
+import { formatRelativeTime } from './chunk-Q2JSJOCC.js';
 import { useIsomorphicLayoutEffect } from './chunk-LDSQY7D7.js';
 import { useRef } from 'react';
 import { jsx } from 'react/jsx-runtime';
@@ -33,5 +33,5 @@ function RelativeTime({ date, locale, format = "long", title, ...props }) {
 }
 
 export { RelativeTime };
-//# sourceMappingURL=chunk-JJOI43GN.js.map
-//# sourceMappingURL=chunk-JJOI43GN.js.map
+//# sourceMappingURL=chunk-GOO7RSN3.js.map
+//# sourceMappingURL=chunk-GOO7RSN3.js.map

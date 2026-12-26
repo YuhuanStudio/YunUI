@@ -158,17 +158,19 @@ function marked(text: string, pattern: RegExp | null) {
   return text.split(pattern).map((piece, i) => (i % 2 ? <mark key={i} className="bg-transparent font-semibold text-foreground underline decoration-border underline-offset-2">{piece}</mark> : piece));
 }
 
-function headingOf(time: number, today: number, locale: string, labels: ConversationListLabels | undefined) {
+function headingOf(time: number, today: number, zone: "UTC" | undefined, locale: string, labels: ConversationListLabels | undefined) {
   if (time >= today) return labels?.today ?? "Today";
   if (time >= today - DAY) return labels?.yesterday ?? "Yesterday";
   if (time >= today - 7 * DAY) return labels?.week ?? "Previous 7 days";
   if (time >= today - 30 * DAY) return labels?.month ?? "Previous 30 days";
-  const date = new Date(time);
-  return new Intl.DateTimeFormat(locale, { month: "long", year: date.getFullYear() === new Date(today).getFullYear() ? undefined : "numeric" }).format(date);
+  const year = (at: number) => (zone ? new Date(at).getUTCFullYear() : new Date(at).getFullYear());
+  return new Intl.DateTimeFormat(locale, { month: "long", year: year(time) === year(today) ? undefined : "numeric", timeZone: zone }).format(time);
 }
 
+const never = () => () => {};
+
 /** The items in the order they are drawn, with the headings between them. */
-function arrange(items: readonly Conversation[], groupBy: "day" | "group" | "none" | undefined, today: number, locale: string, labels: ConversationListLabels | undefined, words: readonly string[]) {
+function arrange(items: readonly Conversation[], groupBy: "day" | "group" | "none" | undefined, today: number, zone: "UTC" | undefined, locale: string, labels: ConversationListLabels | undefined, words: readonly string[]) {
   const by = groupBy ?? (items.some((item) => item.updatedAt != null) ? "day" : "group");
   const time = (item: Conversation) => (item.updatedAt == null ? 0 : +new Date(item.updatedAt));
   const ordered = by === "day" ? [...items].sort((a, b) => time(b) - time(a)) : items;
@@ -177,7 +179,7 @@ function arrange(items: readonly Conversation[], groupBy: "day" | "group" | "non
   for (const item of ordered) {
     const entry: Entry = { kind: "row", key: item.id, item, snippet: words.length ? snippetOf(item, words) : undefined };
     if (item.pinned) { pinned.push(entry); continue; }
-    const label = by === "day" && item.updatedAt != null ? headingOf(time(item), today, locale, labels) : by === "group" ? item.group ?? "" : "";
+    const label = by === "day" && item.updatedAt != null ? headingOf(time(item), today, zone, locale, labels) : by === "group" ? item.group ?? "" : "";
     const group = groups.get(label);
     if (group) group.push(entry);
     else groups.set(label, [entry]);
@@ -311,16 +313,18 @@ export function ConversationList({
 
   const words = useMemo(() => deferred.toLowerCase().split(/\s+/).filter(Boolean), [deferred]);
   const pattern = useMemo(() => (words.length ? new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi") : null), [words]);
-  const today = new Date(now ?? Date.now()).setHours(0, 0, 0, 0);
+  // the server does not know the reader's days: it and the first drawing over its page count London's, then the reader's own
+  const zone = React.useSyncExternalStore(never, () => undefined, () => "UTC" as const);
+  const today = new Date(now ?? Date.now())[zone ? "setUTCHours" : "setHours"](0, 0, 0, 0);
   const { pinned, rest, archived } = useMemo(() => {
     const found = filter && words.length ? items.filter((item) => words.every((word) => searchable(item).all.includes(word))) : items;
     const live = found.filter((item) => !item.archived);
     return {
-      ...arrange(live, groupBy, today, locale, labels, words),
+      ...arrange(live, groupBy, today, zone, locale, labels, words),
       archived: found.filter((item) => item.archived).map((item): Entry => ({ kind: "row", key: item.id, item, snippet: words.length ? snippetOf(item, words) : undefined })),
     };
     // labels are written inline by hosts: only their words matter here
-  }, [items, words, filter, groupBy, today, locale, labels?.today, labels?.yesterday, labels?.week, labels?.month, labels?.pinned]);
+  }, [items, words, filter, groupBy, today, zone, locale, labels?.today, labels?.yesterday, labels?.week, labels?.month, labels?.pinned]);
 
   // a search looks into the archive as well
   const showArchived = archiveOpen || (words.length > 0 && archived.length > 0);

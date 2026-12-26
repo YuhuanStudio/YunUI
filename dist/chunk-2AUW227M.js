@@ -39,7 +39,7 @@ function Footer({
       ] }, `${sectionIndex}:${section.title}`))
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted-foreground", children: [
-      /* @__PURE__ */ jsx("span", { children: copyrightText }),
+      /* @__PURE__ */ jsx("span", { suppressHydrationWarning: true, children: copyrightText }),
       /* @__PURE__ */ jsx("div", { className: "-ml-2 flex items-center gap-1 sm:-mr-2 sm:ml-0", children: social.map((link, index) => /* @__PURE__ */ jsx(
         "a",
         {
@@ -58,5 +58,5 @@ function Footer({
 var footer_default = Footer;
 
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, footer_default };
-//# sourceMappingURL=chunk-3ULYRWKP.js.map
-//# sourceMappingURL=chunk-3ULYRWKP.js.map
+//# sourceMappingURL=chunk-2AUW227M.js.map
+//# sourceMappingURL=chunk-2AUW227M.js.map
