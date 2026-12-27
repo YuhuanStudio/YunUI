@@ -83,7 +83,7 @@ export interface AgentAvatarGroupMember {
 export interface AgentAvatarGroupProps {
     /** The members, in order. Any number: the drawing grows with it. */
     agents: readonly AgentAvatarGroupMember[];
-    /** `id` of the one who leads: drawn whole, with the rest as a badge on its corner. */
+    /** `id` of the one who leads: drawn whole, with the rest as a badge on its corner; under 44px the first of the shared squares. */
     lead?: string;
     /** Side of the tile, in px. @defaultValue 36 */
     size?: number;
@@ -97,12 +97,14 @@ export interface AgentAvatarGroupProps {
  * group's name beside it. (`AvatarGroup` overlaps round pictures.)
  */
 export function AgentAvatarGroup({ agents, lead, size = 36, className }: AgentAvatarGroupProps) {
-    const leader = lead === undefined ? undefined : agents.find((agent) => agent.id === lead);
-    const team = leader ? agents.filter((agent) => agent !== leader) : agents;
+    const first = lead === undefined ? undefined : agents.find((agent) => agent.id === lead);
+    // in a small tile a badge is dust and the mark reads as the leader alone: they share the squares, the leader first
+    const leader = size < 44 ? undefined : first;
+    const others = first ? agents.filter((agent) => agent !== first) : agents;
+    const team = first && !leader ? [first, ...others] : others;
     if (!agents.length) return null;
-    if (agents.length === 1 || (leader && size < 28)) {
-        // too small for a badge to be more than dust: the leader stands for all
-        const { id, color, state } = leader ?? agents[0]!;
+    if (agents.length === 1) {
+        const { id, color, state } = agents[0]!;
         return <AgentAvatar seed={id} color={color} tone="color" state={state} size={size as AgentAvatarSize} className={className} />;
     }
     const hues = team.map((agent) => mark(agent.id).hue);

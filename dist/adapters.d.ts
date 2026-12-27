@@ -63,7 +63,10 @@ interface YunUIProviderProps {
      * otherwise the reader's system setting decides.
      */
     reducedMotion?: boolean;
-    /** The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach. */
+    /**
+     * The shadow roots that hold YunUI components, which the document's rules cannot reach: `reducedMotion` stills their
+     * CSS too, and a change of theme (on `<html>` or on the root's host) starts no colour transitions in them.
+     */
     shadowRoots?: readonly (ShadowRoot | null | undefined)[];
     children: React.ReactNode;
 }

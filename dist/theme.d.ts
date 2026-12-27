@@ -1,5 +1,9 @@
-/** No transitions until the change in hand has been styled and painted. */
-declare function holdTransitions(): void;
+/**
+ * No transitions until the change in hand has been styled and painted, on the page and in every shadow root given to
+ * `YunUIProvider`. A theme set on `<html>` or on the host of such a root needs no call; one that is set anywhere else
+ * does: call this just before. `roots` adds shadow roots no provider knows.
+ */
+declare function holdTransitions(roots?: readonly ShadowRoot[]): void;
 
 /**
  * Runtime theming for YunUI's token system.

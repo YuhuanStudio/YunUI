@@ -98,6 +98,9 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `ContextMenu` at a place the host says: `open`, `at` and `onOpenChange`, without children. `SplitHandle` alone. `CommandOutput`: `follow` and `onFollowChange`.
+- `ChatMarker`: `kind="note"` and `tone="error"`. `NavItem`: rows of `items` take `title` and `data-*`, and `itemsFooter` folds with them.
+- `useSkipOffscreen(…, { once: true })` for lists that scroll fast or change all the time. `holdTransitions()`, for a theme set elsewhere than on `<html>`.
 - `Tree` and `moveTreeNodes`: files and folders with branches, chosen, renamed, dragged with motion, moved by keys, loaded late.
 - `SplitPanes` / `SplitPane`, and `resizable` on `WorkspaceLayout`. `ContextMenu`, which `DataTable` rows with `rowMenu` open on a right press or a held finger. `HoverCard`, and `container` on `PopoverContent`.
 - Folding `items` in `Sidebar` and `NavItem`. Horizontal, pressable `Steps` with failed and optional states.
@@ -172,6 +175,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `ArtifactCard` broke on a `status` it does not know; it draws a plain file.
+- A change of theme started colour transitions in shadow roots; `YunUIProvider` `shadowRoots` holds them there too.
+- `NavItem` with `items` lost its arrow when `chevron` was given. `InspectorRow`: the control goes down to 72 px.
+- `AgentAvatarGroup` with `lead` under 44 px read as the leader alone; the members share the squares there. `AgentHandoff` under 28 px is two blocks and an arrow.
 - A code block in a streamed reply no longer loses its newest lines for a moment when its colouring arrives late.
 - `AgentChat`: a reply that grew while the chat was out of sight took its new height only when the reader came back, and moved under their finger.
 - `ChoiceCard`: cards made equally tall by their row have their titles on one line.

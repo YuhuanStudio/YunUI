@@ -123,7 +123,7 @@ export function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null
   if (!target) return;
   const changes = (Object.keys(theme) as (keyof YunUITheme)[]).some((key) => ATTR[key] && (target.getAttribute(ATTR[key]) ?? null) !== (theme[key] ?? null));
   if (!changes) return;
-  if (target === document.documentElement) holdTransitions();
+  holdTransitions();
   for (const key of Object.keys(theme) as (keyof YunUITheme)[]) {
     const value = theme[key];
     const attr = ATTR[key];

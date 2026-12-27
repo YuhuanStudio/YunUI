@@ -92,6 +92,10 @@ Tailwind 字号（`text-xs` 到 `text-3xl`）会通过主题变量重新映射�
 150 ms 的透明度淡入，并遵守 `prefers-reduced-motion`。数字使用等宽数字
 （`.yunui-num`、`.yunui-stat-value`），数值更新时宽度不变。
 
+## 切换主题是直接的
+
+无论由谁更改 `<html>` 上的类名或属性，颜色都不会渐变。组件位于 shadow root 时，把它作为 `shadowRoots` 传给 `YunUIProvider`，写在其宿主元素上的主题也会被识别。主题写在其他元素上时，请在更改前调用 `holdTransitions()`。
+
 ## 说明
 
 不设置任何属性时就是默认的单色外观。语义 token 与旧有的扁平变量并存，可以逐个迁移自己的组件。

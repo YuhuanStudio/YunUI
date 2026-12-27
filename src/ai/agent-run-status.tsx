@@ -80,8 +80,8 @@ export function AgentRunStatus({
         >
             <span data-run-status-indicator aria-hidden className="flex shrink-0">{stateMark(mark)}</span>
             <span className="yunui-roll min-w-0 max-w-xl">
-                {leaving ? <span key={leaving.id} aria-hidden className="yunui-roll-out truncate font-medium text-foreground">{leaving.text}</span> : null}
-                <span key={label} className={cn("min-w-0 truncate", rolled && "yunui-roll-in")}>
+                {leaving ? <span key={leaving.id} aria-hidden className="yunui-roll-item yunui-roll-out truncate font-medium text-foreground">{leaving.text}</span> : null}
+                <span key={label} className={cn("yunui-roll-item min-w-0 truncate", rolled && "yunui-roll-in")}>
                     <TextShimmer
                         text={label}
                         active={active && !terminal}

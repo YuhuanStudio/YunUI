@@ -25,9 +25,16 @@ export interface ContextMenuProps {
      * browser's own menu there.
      */
     menu: React.ReactNode | ((target: HTMLElement) => React.ReactNode);
-    /** The one element that is pressed. It takes the handlers and the ref; no wrapper is added. */
-    children: React.ReactElement;
+    /** The one element that is pressed. It takes the handlers and the ref; no wrapper is added. Left out with `at`. */
+    children?: React.ReactElement;
     disabled?: boolean;
+    /**
+     * With `at`: whether the menu is there, for a host that decides itself when it comes. `onOpenChange(false)` is asked
+     * for by Escape, a choice or a press elsewhere.
+     */
+    open?: boolean;
+    /** Where it comes, in px of the window (`event.clientX` and `clientY`). */
+    at?: { x: number; y: number };
     onOpenChange?: (open: boolean) => void;
     /** Classes of the panel, for its width. */
     className?: string;
@@ -39,9 +46,12 @@ export interface ContextMenuProps {
  * A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or
  * the Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a
  * row's "more" button too. The row it was opened on keeps the line at its left until the menu has gone.
+ *
+ * A host with presses of its own gives `open`, `at` and `onOpenChange` and no children:
+ * `<ContextMenu open={!!point} at={point} onOpenChange={() => setPoint(undefined)} menu={…} />`.
  */
 export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit<React.HTMLAttributes<HTMLElement>, "children">>(
-    ({ menu, children, disabled = false, onOpenChange, className, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
+    ({ menu, children, disabled = false, open: asked, at: point, onOpenChange, className, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
         const [at, setAt] = React.useState<ContextMenuAt | null>(null);
         const [open, setOpen] = React.useState(false);
         const marked = React.useRef<Element | null>(null);
@@ -68,7 +78,8 @@ export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit
             if (next === open) return;
             setOpen(next);
             if (!next) unmark();
-            onOpenChange?.(next);
+            // the host that opened it knows
+            if (next !== asked) onOpenChange?.(next);
         };
         const stopHold = () => {
             holding.current?.();
@@ -96,6 +107,19 @@ export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit
             setAt({ x, y, target, area, from: from && from !== area.ownerDocument.body ? from : null, keyed: how === "key", held: how === "hold" });
             return true;
         };
+
+        // where it stands in the page, so that a menu asked for in a shadow root is drawn there
+        const place = React.useRef<HTMLSpanElement>(null);
+        const x = point?.x;
+        const y = point?.y;
+        React.useEffect(() => {
+            if (asked === undefined) return;
+            const here = place.current;
+            if (!asked || x === undefined || y === undefined || !here || disabled) return setOpen(false);
+            void fetchPanel();
+            const active = (here.getRootNode() as Document | ShadowRoot).activeElement as HTMLElement | null;
+            setAt((was) => ({ x, y, target: here, area: here, from: was && open ? was.from : active && active !== here.ownerDocument.body ? active : null, keyed: false, held: false }));
+        }, [asked, x, y, disabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
         const own: React.HTMLAttributes<HTMLElement> = {
             onContextMenu: (event) => {
@@ -142,14 +166,17 @@ export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit
 
         return (
             <>
-                <Slot
-                    ref={ref as React.Ref<HTMLElement>}
-                    {...props}
-                    {...own}
-                    data-context-area=""
-                >
-                    {children}
-                </Slot>
+                {asked !== undefined && <span ref={place} hidden />}
+                {children && (
+                    <Slot
+                        ref={ref as React.Ref<HTMLElement>}
+                        {...props}
+                        {...own}
+                        data-context-area=""
+                    >
+                        {children}
+                    </Slot>
+                )}
                 {at && (
                     <Panel open={open} change={change} at={at} released={released} className={className} label={labels?.menu ?? "Context menu"}>
                         {content}

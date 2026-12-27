@@ -68,6 +68,12 @@ export interface CommandOutputProps {
     expanded?: boolean;
     defaultExpanded?: boolean;
     onExpandedChange?: (expanded: boolean) => void;
+    /**
+     * Whether the view follows the newest words, for a switch of the host's own. Left out, it follows until the reader
+     * scrolls up. The reader always comes first: scrolling up lets go and says so in `onFollowChange`.
+     */
+    follow?: boolean;
+    onFollowChange?: (follow: boolean) => void;
     /** @defaultValue true */
     copyable?: boolean;
     labels?: CommandOutputLabels;
@@ -114,7 +120,7 @@ function runs(lines: readonly AnsiLine[], from: number, to: number) {
  * What a command writes, as it writes it. It follows the newest words until the reader scrolls up, folds the middle
  * of a long run, and says how it ended. For the output of a `ToolCall` or a timeline step (`outputContent`), or alone.
  */
-export function CommandOutput({ output, command, running = false, exitCode, stopped, duration, head = 20, tail = 100, expanded: given, defaultExpanded = false, onExpandedChange, copyable = true, labels, heightClass = "max-h-72", className }: CommandOutputProps) {
+export function CommandOutput({ output, command, running = false, exitCode, stopped, duration, head = 20, tail = 100, expanded: given, defaultExpanded = false, onExpandedChange, follow: givenFollow, onFollowChange, copyable = true, labels, heightClass = "max-h-72", className }: CommandOutputProps) {
     const words = mergeLabels(DEFAULT_LABELS, labels);
     const [parser] = useState(ansiStart);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the parser is this instance's own
@@ -130,24 +136,31 @@ export function CommandOutput({ output, command, running = false, exitCode, stop
     const scroller = useRef<HTMLDivElement>(null);
     const stop = useScrollableTabStop(scroller, "y");
     /** Where the reader left the tail: how many lines there were then. `null` while it is followed. */
-    const [left, setLeft] = useState<number | null>(null);
-    const follow = useRef(true);
+    const [left, setLeft] = useState<number | null>(givenFollow === false ? lines.length : null);
+    const follow = useRef(givenFollow ?? true);
     const lastTop = useRef(0);
     const count = useRef(lines.length);
     count.current = lines.length;
 
     // what goes under the line at the top fades; written straight to the element, as it is scrolled
     const shade = (el: HTMLElement) => el.toggleAttribute("data-under", el.scrollTop > 1);
+    const told = useRef(onFollowChange);
+    useLayoutEffect(() => { told.current = onFollowChange; });
+    const turn = (next: boolean, tell = true) => {
+        setLeft(next ? null : count.current);
+        if (follow.current === next) return;
+        follow.current = next;
+        if (tell) told.current?.(next);
+    };
+    // the host's own switch; it knows already
+    useLayoutEffect(() => { if (givenFollow !== undefined && givenFollow !== follow.current) turn(givenFollow, false); }, [givenFollow]); // eslint-disable-line react-hooks/exhaustive-deps
     /** Only going up leaves the tail: a height that settles under the reader moves nothing of theirs. */
     const look = (el: HTMLElement) => {
         const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+        // (what the host has let go of stays where it is, at the end too, until the reader or the host takes it up)
         if (atEnd) {
-            follow.current = true;
-            setLeft(null);
-        } else if (follow.current && el.scrollTop < lastTop.current - 1) {
-            follow.current = false;
-            setLeft(count.current);
-        }
+            if (el.scrollTop > lastTop.current || follow.current) turn(true);
+        } else if (follow.current && el.scrollTop < lastTop.current - 1) turn(false);
         lastTop.current = el.scrollTop;
     };
     const onScroll = () => {
@@ -236,7 +249,7 @@ export function CommandOutput({ output, command, running = false, exitCode, stop
                         <>
                             {runs(lines, 0, head)}
                             {/* the row stays where it is, open or shut: nothing over it moves */}
-                            <button type="button" aria-expanded={expanded} onClick={() => { follow.current = false; setLeft(left ?? total); toggle(); }} className="my-1 flex h-6 w-full items-center gap-2 rounded-full font-sans text-xs text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground focus-ring-inset">
+                            <button type="button" aria-expanded={expanded} onClick={() => { const kept = left ?? total; turn(false); setLeft(kept); toggle(); }} className="my-1 flex h-6 w-full items-center gap-2 rounded-full font-sans text-xs text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground focus-ring-inset">
                                 <span aria-hidden className="flex gap-0.5"><i className="size-[3px] rounded-[1px] bg-current" /><i className="size-[3px] rounded-[1px] bg-current" /><i className="size-[3px] rounded-[1px] bg-current" /></span>
                                 <span className="tabular-nums">{expanded ? words.hideAgain(hidden) : words.showHidden(hidden)}</span>
                             </button>
@@ -252,7 +265,7 @@ export function CommandOutput({ output, command, running = false, exitCode, stop
                         label={words.jump}
                         count={fresh}
                         countLabel={words.newLines}
-                        onClick={() => { follow.current = true; setLeft(null); scroller.current?.focus({ preventScroll: true }); }}
+                        onClick={() => { turn(true); scroller.current?.focus({ preventScroll: true }); }}
                     />
                 </span>
             )}

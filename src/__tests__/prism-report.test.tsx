@@ -19,7 +19,7 @@ it("centres a group's heading on its action, which stays at the end without one"
 
 it("lets an inspector's control give way, and its width be set", () => {
   render(<InspectorRow label="Limit" controlClassName="w-20"><input /></InspectorRow>);
-  expect(screen.getByRole("textbox").parentElement).toHaveClass("w-20", "min-w-20", "shrink");
+  expect(screen.getByRole("textbox").parentElement).toHaveClass("w-20", "min-w-18", "shrink");
 });
 
 it("starts the question marks on the title's edge", () => {

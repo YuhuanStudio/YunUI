@@ -937,9 +937,9 @@ export function ChatComposer({
           {!toolsFolded && activeTools.map((tool) => (
             <TextAction key={tool.id} size="md" disabled={disabled || tool.disabled || !tool.onToggle} aria-pressed aria-label={tool.label} title={tool.label} onClick={tool.onToggle} className={cn("group/tool gap-1.5 bg-selected px-2 text-foreground", toolClass)}>
               {/* pointed at, the glyph says what a press does */}
-              <span aria-hidden className="grid [&>*]:[grid-area:1/1]">
-                <span className="flex transition-opacity group-hover/tool:opacity-0">{tool.icon}</span>
-                <X className="opacity-0 transition-opacity group-hover/tool:opacity-100" />
+              <span aria-hidden className="grid">
+                <span className="flex [grid-area:1/1] transition-opacity group-hover/tool:opacity-0">{tool.icon}</span>
+                <X className="[grid-area:1/1] opacity-0 transition-opacity group-hover/tool:opacity-100" />
               </span>
               <span>{tool.label}</span>
             </TextAction>

@@ -26,7 +26,7 @@ export interface NavItemProps {
      * Omit it for a plain navigation row.
      */
     expanded?: boolean;
-    /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. */
+    /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. With `items` it stands before the row's own arrow (a count). */
     chevron?: ReactNode;
     /**
      * Nesting level of a row in a tree (0 = top level, the default). Each level adds one
@@ -48,12 +48,18 @@ export interface NavItemProps {
      * sight. In a rail they open beside it.
      */
     items?: (NavItemProps & { key?: string })[];
+    /** Under the rows of `items`, and folded with them: "Show all", an empty line. */
+    itemsFooter?: ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
     /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
     hiddenLabel?: (count: number) => string;
+    /** A native tooltip. */
+    title?: string;
     className?: string;
+    /** On the row's own button or link. */
+    [data: `data-${string}`]: string | number | boolean | undefined;
 }
 
 const holdsActive = (items: NavItemProps[]): boolean => items.some((item) => item.active || holdsActive(item.items ?? []));
@@ -67,7 +73,7 @@ export function NavItem(props: NavItemProps) {
     return props.items ? <NavFolder {...props} /> : <NavRow {...props} />;
 }
 
-function NavFolder({ items = [], open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, ...row }: NavItemProps) {
+function NavFolder({ items = [], itemsFooter, open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, ...row }: NavItemProps) {
     const rail = useContext(RailContext);
     const inside = holdsActive(items);
     const [open, , toggle] = useOpenState(given, defaultOpen ?? inside, onOpenChange);
@@ -77,32 +83,38 @@ function NavFolder({ items = [], open: given, defaultOpen, onOpenChange, depth =
     const key = (item: NavItemProps & { key?: string }, i: number) => item.key ?? item.href ?? (typeof item.label === "string" ? item.label : i);
     const own = (
         <NavRow {...row} href={undefined} depth={depth} holds={rail && inside} expanded={rail ? undefined : open} onClick={() => { row.onClick?.(); if (!rail) toggle(); }}
-            chevron={more > 0 ? (
+            chevron={
                 <span className="flex items-center gap-1.5">
-                    <span aria-hidden className="yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground">+{more}</span>
-                    <span className="sr-only">{hiddenLabel(more)}</span>
-                    {chevron ?? <Chevron open={open} />}
+                    {more > 0 && (
+                        <>
+                            <span aria-hidden className="yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground">+{more}</span>
+                            <span className="sr-only">{hiddenLabel(more)}</span>
+                        </>
+                    )}
+                    {chevron}
+                    <Chevron open={open} />
                 </span>
-            ) : chevron ?? <Chevron open={open} />} />
+            } />
     );
     return (
         <div data-slot="nav-folder">
-            {rail ? <NavFlyout title={row.label} trigger={own}>{items.map((item, i) => <NavItem {...item} key={key(item, i)} />)}</NavFlyout> : own}
+            {rail ? <NavFlyout title={row.label} trigger={own}>{items.map((item, i) => <NavItem {...item} key={key(item, i)} />)}{itemsFooter}</NavFlyout> : own}
             <div className="yunui-fold-list">
                 {items.map((item, i) => (
                     <NavFold key={key(item, i)} folded={!open && !stays(item)}>
                         <NavItem {...item} depth={item.depth ?? depth + 1} />
                     </NavFold>
                 ))}
+                {itemsFooter != null && <NavFold folded={!open}>{itemsFooter}</NavFold>}
             </div>
         </div>
     );
 }
 
-function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, ref, ...rest }: NavItemProps & { holds?: boolean; ref?: Ref<HTMLButtonElement> }) {
+function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, title, items: _items, itemsFooter: _footer, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, hiddenLabel: _hiddenLabel, ref, ...rest }: NavItemProps & { holds?: boolean; ref?: Ref<HTMLButtonElement> }) {
     const { Link } = useYunUI();
     // in a sidebar narrowed to its icons the name is out of sight: the row carries it as a tooltip
-    const tip = useContext(RailContext) && typeof label === "string" ? label : undefined;
+    const tip = title ?? (useContext(RailContext) && typeof label === "string" ? label : undefined);
     const line = useRef<HTMLSpanElement>(null);
     // the row, not the line: the line waits beside its place with a transform
     const offScreen = useOffScreen(line, running, true);
@@ -119,12 +131,12 @@ function NavRow({ label, icon, href, onClick, active = false, expanded, chevron,
     );
 
     const row = href ? (
-        <Link href={href} title={tip} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
+        <Link {...rest} href={href} title={tip} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
             {content}
         </Link>
     ) : (
         <button
-            // what a flyout hangs on it: hover, focus and its own state
+            // the host's data attributes, and what a flyout hangs on it: hover, focus and its own state
             {...rest}
             ref={ref}
             type="button"

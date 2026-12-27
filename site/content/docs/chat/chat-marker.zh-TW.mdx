@@ -31,6 +31,8 @@ messages={[
 
 `date` 按頁面語言書寫。`compacted` 可以展開摘要，`checkpoint` 呼叫 `onRestore`；還原由應用完成。接連出現的換模型、脈絡壓縮和檢查點共用一行；日期和「新訊息」單獨成行。
 
+`kind="note"` 以 `label` 說明其他任何事；`tone="error"` 表示失敗，帶一個紅點：`<ChatMarker kind="note" tone="error" label="Writer 執行失敗" />`。
+
 ## 屬性
 
 <PropsTable name="ChatMarker" />

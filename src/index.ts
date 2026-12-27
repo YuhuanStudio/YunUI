@@ -129,6 +129,7 @@ export { FloatingPanel, useFloatingPosition, type FloatingPanelProps, type Float
 // Runtime theming (drives the design-token system via data-* attributes)
 export {
   applyTheme,
+  holdTransitions,
   readTheme,
   useYunUITheme,
   YUNUI_PALETTES,

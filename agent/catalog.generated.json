@@ -3195,7 +3195,7 @@
       "source": "src/primitives/context-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { ContextMenu } from \"@yuhuanowo/yunui\";",
-      "description": "A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or\nthe Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a\nrow's \"more\" button too. The row it was opened on keeps the line at its left until the menu has gone.",
+      "description": "A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or\nthe Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a\nrow's \"more\" button too. The row it was opened on keeps the line at its left until the menu has gone.\n\nA host with presses of its own gives `open`, `at` and `onOpenChange` and no children:\n`<ContextMenu open={!!point} at={point} onOpenChange={() => setPoint(undefined)} menu={…} />`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -3210,10 +3210,17 @@
       "props": "ContextMenuProps & Omit<React.HTMLAttributes<HTMLElement>, \"children\"> & React.RefAttributes<HTMLElement>",
       "propsFields": [
         {
+          "name": "at",
+          "required": false,
+          "type": "{ x: number; y: number; } | undefined",
+          "description": "Where it comes, in px of the window (`event.clientX` and `clientY`).",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
           "name": "children",
-          "required": true,
-          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>>",
-          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added.",
+          "required": false,
+          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | undefined",
+          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added. Left out with `at`.",
           "source": "src/primitives/context-menu.tsx"
         },
         {
@@ -3250,6 +3257,13 @@
           "required": false,
           "type": "((open: boolean) => void) | undefined",
           "description": "",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "With `at`: whether the menu is there, for a host that decides itself when it comes. `onOpenChange(false)` is asked\nfor by Escape, a choice or a press elsewhere.",
           "source": "src/primitives/context-menu.tsx"
         }
       ],
@@ -3272,10 +3286,17 @@
       },
       "propsFields": [
         {
+          "name": "at",
+          "required": false,
+          "type": "{ x: number; y: number; } | undefined",
+          "description": "Where it comes, in px of the window (`event.clientX` and `clientY`).",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
           "name": "children",
-          "required": true,
-          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>>",
-          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added.",
+          "required": false,
+          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | undefined",
+          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added. Left out with `at`.",
           "source": "src/primitives/context-menu.tsx"
         },
         {
@@ -3312,6 +3333,13 @@
           "required": false,
           "type": "((open: boolean) => void) | undefined",
           "description": "",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "With `at`: whether the menu is there, for a host that decides itself when it comes. `onOpenChange(false)` is asked\nfor by Escape, a choice or a press elsewhere.",
           "source": "src/primitives/context-menu.tsx"
         }
       ]
@@ -10053,7 +10081,7 @@
           "name": "chevron",
           "required": false,
           "type": "ReactNode",
-          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge.",
+          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. With `items` it stands before the row's own arrow (a count).",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -10114,6 +10142,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "itemsFooter",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Under the rows of `items`, and folded with them: \"Show all\", an empty line.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "label",
           "required": true,
           "type": "ReactNode",
@@ -10155,6 +10190,13 @@
           "description": "Said to a screen reader while `running`.",
           "source": "src/primitives/nav-item.tsx",
           "default": "\"Running\""
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A native tooltip.",
+          "source": "src/primitives/nav-item.tsx"
         }
       ]
     },
@@ -10192,7 +10234,7 @@
           "name": "chevron",
           "required": false,
           "type": "ReactNode",
-          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge.",
+          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. With `items` it stands before the row's own arrow (a count).",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -10253,6 +10295,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "itemsFooter",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Under the rows of `items`, and folded with them: \"Show all\", an empty line.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "label",
           "required": true,
           "type": "ReactNode",
@@ -10294,6 +10343,13 @@
           "description": "Said to a screen reader while `running`.",
           "source": "src/primitives/nav-item.tsx",
           "default": "\"Running\""
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A native tooltip.",
+          "source": "src/primitives/nav-item.tsx"
         }
       ]
     },
@@ -19955,6 +20011,23 @@
     },
     {
       "entry": ".",
+      "name": "holdTransitions",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/lib/theme-still.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { holdTransitions } from \"@yuhuanowo/yunui\";",
+      "description": "No transitions until the change in hand has been styled and painted, on the page and in every shadow root given to\n`YunUIProvider`. A theme set on `<html>` or on the host of such a root needs no call; one that is set anywhere else\ndoes: call this just before. `roots` adds shadow roots no provider knows.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(roots?: readonly ShadowRoot[]): void"
+    },
+    {
+      "entry": ".",
       "name": "mayAnimate",
       "kind": "function",
       "typeOnly": false,
@@ -20437,14 +20510,14 @@
       "source": "src/lib/skip-offscreen.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import { useSkipOffscreen } from \"@yuhuanowo/yunui\";",
-      "description": "On a long page the browser works only on what is near the screen: parts further away keep their place but cost no\nstyle, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick\nas on a short one. Give it the element around the parts; `parts` says which of its descendants they are.\n\n    const page = useRef<HTMLDivElement>(null);\n    useSkipOffscreen(page);                       // its children\n    useSkipOffscreen(page, \"section > article\");  // or these\n\nA part is measured before it is first skipped, so the page keeps its height and anchors land where they should.\nFind in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what\nhangs over its edge is not cut.",
+      "description": "On a long page the browser works only on what is near the screen: parts further away keep their place but cost no\nstyle, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick\nas on a short one. Give it the element around the parts; `parts` says which of its descendants they are.\n\n    const page = useRef<HTMLDivElement>(null);\n    useSkipOffscreen(page);                       // its children\n    useSkipOffscreen(page, \"section > article\");  // or these\n\nA part is measured before it is first skipped, so the page keeps its height and anchors land where they should.\nFind in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what\nhangs over its edge is not cut.\n\nFor a list that is scrolled fast or changes all the time (a chat, a log) pass `{ once: true }`: every part is marked\nafter it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as\nthey pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of\nsight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
         }
       },
-      "signature": "(root: RefObject<HTMLElement | null>, parts?: string): void"
+      "signature": "(root: RefObject<HTMLElement | null>, parts?: string, { once }?: { once?: boolean; }): void"
     },
     {
       "entry": ".",
@@ -20751,7 +20824,7 @@
           "name": "shadowRoots",
           "required": false,
           "type": "readonly (ShadowRoot | null | undefined)[] | undefined",
-          "description": "The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach.",
+          "description": "The shadow roots that hold YunUI components, which the document's rules cannot reach: `reducedMotion` stills their\nCSS too, and a change of theme (on `<html>` or on the root's host) starts no colour transitions in them.",
           "source": "src/adapters/context.tsx"
         }
       ]
@@ -21301,7 +21374,7 @@
           "name": "lead",
           "required": false,
           "type": "string | undefined",
-          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner.",
+          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner; under 44px the first of the shared squares.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -21387,7 +21460,7 @@
           "name": "lead",
           "required": false,
           "type": "string | undefined",
-          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner.",
+          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner; under 44px the first of the shared squares.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -22167,7 +22240,7 @@
           "name": "kind",
           "required": true,
           "type": "ChatMarkerKind",
-          "description": "What the line marks.",
+          "description": "What the line marks. `note` is anything else, in the words of `label`.",
           "source": "src/chat/chat-marker.tsx"
         },
         {
@@ -22210,6 +22283,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "`compacted` only: what was kept of the earlier messages, opened from the line.",
+          "source": "src/chat/chat-marker.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "\"error\" | undefined",
+          "description": "`error`: it says that something failed, with a red dot.",
           "source": "src/chat/chat-marker.tsx"
         }
       ]
@@ -23070,7 +23150,7 @@
           "name": "size",
           "required": false,
           "type": "number | undefined",
-          "description": "",
+          "description": "Under 28px it is two blocks and an arrow.",
           "source": "src/ai/agent-squares.tsx",
           "default": "36"
         },
@@ -23131,7 +23211,7 @@
           "name": "size",
           "required": false,
           "type": "number | undefined",
-          "description": "",
+          "description": "Under 28px it is two blocks and an arrow.",
           "source": "src/ai/agent-squares.tsx",
           "default": "36"
         },
@@ -29496,7 +29576,7 @@
           "route": "/docs/ai/command-output"
         }
       },
-      "signature": "({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, copyable, labels, heightClass, className }: CommandOutputProps): JSX.Element",
+      "signature": "({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, follow: givenFollow, onFollowChange, copyable, labels, heightClass, className }: CommandOutputProps): JSX.Element",
       "props": "CommandOutputProps",
       "propsFields": [
         {
@@ -29550,6 +29630,13 @@
           "source": "src/ai/command-output.tsx"
         },
         {
+          "name": "follow",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Whether the view follows the newest words, for a switch of the host's own. Left out, it follows until the reader\nscrolls up. The reader always comes first: scrolling up lets go and says so in `onFollowChange`.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
           "name": "head",
           "required": false,
           "type": "number | undefined",
@@ -29576,6 +29663,13 @@
           "name": "onExpandedChange",
           "required": false,
           "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "onFollowChange",
+          "required": false,
+          "type": "((follow: boolean) => void) | undefined",
           "description": "",
           "source": "src/ai/command-output.tsx"
         },
@@ -29787,6 +29881,13 @@
           "source": "src/ai/command-output.tsx"
         },
         {
+          "name": "follow",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Whether the view follows the newest words, for a switch of the host's own. Left out, it follows until the reader\nscrolls up. The reader always comes first: scrolling up lets go and says so in `onFollowChange`.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
           "name": "head",
           "required": false,
           "type": "number | undefined",
@@ -29813,6 +29914,13 @@
           "name": "onExpandedChange",
           "required": false,
           "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "onFollowChange",
+          "required": false,
+          "type": "((follow: boolean) => void) | undefined",
           "description": "",
           "source": "src/ai/command-output.tsx"
         },
@@ -39021,7 +39129,7 @@
           "name": "kind",
           "required": true,
           "type": "ChatMarkerKind",
-          "description": "What the line marks.",
+          "description": "What the line marks. `note` is anything else, in the words of `label`.",
           "source": "src/chat/chat-marker.tsx"
         },
         {
@@ -39057,6 +39165,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "`compacted` only: what was kept of the earlier messages, opened from the line.",
+          "source": "src/chat/chat-marker.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "\"error\" | undefined",
+          "description": "`error`: it says that something failed, with a red dot.",
           "source": "src/chat/chat-marker.tsx"
         }
       ]
@@ -39192,7 +39307,7 @@
           "name": "kind",
           "required": true,
           "type": "ChatMarkerKind",
-          "description": "What the line marks.",
+          "description": "What the line marks. `note` is anything else, in the words of `label`.",
           "source": "src/chat/chat-marker.tsx"
         },
         {
@@ -39228,6 +39343,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "`compacted` only: what was kept of the earlier messages, opened from the line.",
+          "source": "src/chat/chat-marker.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "\"error\" | undefined",
+          "description": "`error`: it says that something failed, with a red dot.",
           "source": "src/chat/chat-marker.tsx"
         }
       ]
@@ -51758,7 +51880,7 @@
           "name": "controlClassName",
           "required": false,
           "type": "string | undefined",
-          "description": "Classes of the box around the control: 128px wide, and down to 80 where the label needs the room.",
+          "description": "Classes of the box around the control: 128px wide, and down to 72 where the label needs the room.",
           "source": "src/patterns/inspector.tsx"
         },
         {
@@ -51861,7 +51983,7 @@
           "name": "controlClassName",
           "required": false,
           "type": "string | undefined",
-          "description": "Classes of the box around the control: 128px wide, and down to 80 where the label needs the room.",
+          "description": "Classes of the box around the control: 128px wide, and down to 72 where the label needs the room.",
           "source": "src/patterns/inspector.tsx"
         },
         {
@@ -57783,6 +57905,254 @@
           "type": "string",
           "description": "",
           "source": "src/patterns/badges.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitHandle",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/lib/split-handle.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { SplitHandle } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "The handle alone, for a host that lays out its two areas itself: stand it between them, write the size in `onLive`\n(straight to the element, so nothing is drawn anew while it is held) and keep it in `onCommit`. For whole panes use\n`SplitPanes`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ axis, value, min, max, grow, rest, collapsible, onLive, onCommit, onReset, label, disabled, controls, className, style }: SplitHandleProps): React.JSX.Element",
+      "props": "SplitHandleProps",
+      "propsFields": [
+        {
+          "name": "axis",
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined",
+          "description": "`x`: an upright handle between two columns. `y`: a lying one between two rows.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "collapsible",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It can be shut: drag past half the smallest size, or Enter.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "controls",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "grow",
+          "required": false,
+          "type": "1 | -1 | undefined",
+          "description": "1 when the area lies before the handle (moving towards the end makes it larger), -1 when after.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "max",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "min",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onCommit",
+          "required": true,
+          "type": "(size: number) => void",
+          "description": "The size to keep.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onLive",
+          "required": true,
+          "type": "(size: number) => void",
+          "description": "While held: write the size to the page. Nothing of React's should run.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onReset",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "A double press, when the host's resting size is not a number of px.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "rest",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Where a double press takes it, and where a dragged edge settles.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "style",
+          "required": false,
+          "type": "React.CSSProperties | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Size in px of the area this handle sets; 0 is shut.",
+          "source": "src/lib/split-handle.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitHandleProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/lib/split-handle.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { SplitHandleProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "axis",
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined",
+          "description": "`x`: an upright handle between two columns. `y`: a lying one between two rows.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "collapsible",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It can be shut: drag past half the smallest size, or Enter.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "controls",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "grow",
+          "required": false,
+          "type": "1 | -1 | undefined",
+          "description": "1 when the area lies before the handle (moving towards the end makes it larger), -1 when after.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "max",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "min",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onCommit",
+          "required": true,
+          "type": "(size: number) => void",
+          "description": "The size to keep.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onLive",
+          "required": true,
+          "type": "(size: number) => void",
+          "description": "While held: write the size to the page. Nothing of React's should run.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "onReset",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "A double press, when the host's resting size is not a number of px.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "rest",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Where a double press takes it, and where a dragged edge settles.",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "style",
+          "required": false,
+          "type": "React.CSSProperties | undefined",
+          "description": "",
+          "source": "src/lib/split-handle.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Size in px of the area this handle sets; 0 is shut.",
+          "source": "src/lib/split-handle.tsx"
         }
       ]
     },

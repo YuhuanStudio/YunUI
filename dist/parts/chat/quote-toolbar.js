@@ -1,7 +1,7 @@
 "use client";
-import { TextAction } from '../../chunk-5SRFDTM5.js';
-import '../../chunk-C6SLNSSK.js';
-import '../../chunk-GYXYN2AV.js';
+import { TextAction } from '../../chunk-NKHVPDMY.js';
+import '../../chunk-QPQLRDFA.js';
+import '../../chunk-YQZMSOMH.js';
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { TextQuote } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';

@@ -1,15 +1,15 @@
 "use client";
 import './chunk-KOPQNRYU.js';
-export { ModelCard } from './chunk-UPPMJI5B.js';
+export { ModelCard } from './chunk-QZFFD7XJ.js';
 import './chunk-KFMQFIHV.js';
-import './chunk-YN3L6Y5W.js';
-import './chunk-FDYZU7OW.js';
-import './chunk-HYO757JD.js';
+import './chunk-2FLEQGCI.js';
+import './chunk-KRDT5VLB.js';
+import './chunk-6BNSBWFM.js';
 import './chunk-SGXM6LPG.js';
 import './chunk-Z7DTJZKY.js';
-import './chunk-5BLBDAAO.js';
+import './chunk-JVKEREB3.js';
 import './chunk-TAFMRKUF.js';
-import './chunk-C6SLNSSK.js';
+import './chunk-QPQLRDFA.js';
 import './chunk-LDSQY7D7.js';
-import './chunk-GYXYN2AV.js';
+import './chunk-YQZMSOMH.js';
 //# sourceMappingURL=model-card.js.map

@@ -21,15 +21,15 @@ export function AvatarGroup({ className, max, children, ...props }: AvatarGroupP
     const first = shown[0];
     const sized = React.isValidElement<{ className?: string }>(first) ? first.props.className : undefined;
     return (
-        <div className={cn("flex items-center -space-x-2", className)} {...props}>
+        <div className={cn("flex items-center", className)} {...props}>
             {shown.map((child, i) => (
-                <div key={i} className="shrink-0 rounded-full" style={ring}>
+                <div key={i} className="yunui-overlap shrink-0 rounded-full" style={ring}>
                     {child}
                 </div>
             ))}
             {overflow > 0 && (
                 <div
-                    className={cn("flex h-10 w-10 items-center justify-center text-xs font-medium tabular-nums", sized, "shrink-0 rounded-full bg-muted text-soft")}
+                    className={cn("flex h-10 w-10 items-center justify-center text-xs font-medium tabular-nums", sized, "yunui-overlap shrink-0 rounded-full bg-muted text-soft")}
                     style={ring}
                 >
                     +{overflow}

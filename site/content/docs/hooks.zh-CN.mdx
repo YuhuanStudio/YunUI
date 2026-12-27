@@ -101,6 +101,8 @@ return <div ref={page}>{sections}</div>;
 
 每个部分在首次跳过之前都已测量，因此锚点位置准确；页内查找、选取和屏幕阅读器仍可触及。每个部分宜有半屏或更高。
 
+对于快速滚动或不断更新的列表，第三个参数传 `{ once: true }`：每个部分只标记一次，之后不再改动；超出其边缘的内容会被裁切。`AgentChat` 与 `ChatMessageList` 已自行处理。
+
 ### `useScrollableTabStop(ref, axis?)`
 
 元素真的溢出时回传 `0`，没有溢出时回传 `undefined`——因此你可以让捲动容器**只在真的有东西可捲时**才可聚焦。

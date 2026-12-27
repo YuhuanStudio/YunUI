@@ -41,6 +41,19 @@ Arrows move the handle (Shift moves further), Home and End take it to its ends, 
 
 `labels={{ resize, view }}` replaces the English defaults.
 
+## The handle alone
+
+A host that lays out its two areas itself takes only `SplitHandle`. Write the size to the element in `onLive`, so that nothing is drawn anew while it is held, and keep it in `onCommit`.
+
+```tsx
+<div className="flex">
+  <div ref={side} style={{ width }}>…</div>
+  <SplitHandle label="Resize" value={width} min={160} max={480} style={{ width: 12 }}
+    onLive={(next) => { side.current.style.width = `${next}px`; }} onCommit={setWidth} />
+  <div className="flex-1">…</div>
+</div>
+```
+
 ## Props
 
 <PropsTable name="SplitPanes" />

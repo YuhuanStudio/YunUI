@@ -248,6 +248,7 @@ export { TagList, type TagListProps } from "../primitives/tag-list";
 export { InsightCards, type InsightCardsProps, type InsightCardsLabels, type Insight } from "./insight-cards";
 
 // Properties to adjust
+export { SplitHandle, type SplitHandleProps } from "../lib/split-handle";
 export { SplitPanes, SplitPane, type SplitPanesProps, type SplitPaneProps } from "./split-panes";
 export { Inspector, InspectorSection, InspectorRow, type InspectorProps, type InspectorSectionProps, type InspectorRowProps } from "./inspector";
 export { ActionBar, UnsavedBar, type ActionBarProps, type ActionBarTone, type UnsavedBarProps, type UnsavedBarLabels } from "./action-bar";

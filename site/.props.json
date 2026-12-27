@@ -19,7 +19,7 @@
       "type": "readonly (ShadowRoot | null)[]",
       "required": false,
       "defaultValue": null,
-      "description": "The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach."
+      "description": "The shadow roots that hold YunUI components, which the document's rules cannot reach: `reducedMotion` stills their\nCSS too, and a change of theme (on `<html>` or on the root's host) starts no colour transitions in them."
     }
   ],
   "AISearchTrigger": [
@@ -160,7 +160,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner."
+      "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner; under 44px the first of the shared squares."
     },
     {
       "name": "size",
@@ -1463,7 +1463,7 @@
       "type": "number",
       "required": false,
       "defaultValue": "36",
-      "description": ""
+      "description": "Under 28px it is two blocks and an arrow."
     },
     {
       "name": "to",
@@ -2406,6 +2406,13 @@
       "description": "The folded middle."
     },
     {
+      "name": "follow",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whether the view follows the newest words, for a switch of the host's own. Left out, it follows until the reader\nscrolls up. The reader always comes first: scrolling up lets go and says so in `onFollowChange`."
+    },
+    {
       "name": "head",
       "type": "number",
       "required": false,
@@ -2429,6 +2436,13 @@
     {
       "name": "onExpandedChange",
       "type": "((expanded: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onFollowChange",
+      "type": "((follow: boolean) => void)",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -5270,10 +5284,10 @@
     },
     {
       "name": "kind",
-      "type": "\"date\" | \"model\" | \"compacted\" | \"checkpoint\" | \"unread\"",
+      "type": "\"date\" | \"model\" | \"compacted\" | \"checkpoint\" | \"unread\" | \"note\"",
       "required": true,
       "defaultValue": null,
-      "description": "What the line marks."
+      "description": "What the line marks. `note` is anything else, in the words of `label`."
     },
     {
       "name": "label",
@@ -5309,6 +5323,13 @@
       "required": false,
       "defaultValue": null,
       "description": "`compacted` only: what was kept of the earlier messages, opened from the line."
+    },
+    {
+      "name": "tone",
+      "type": "\"error\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`error`: it says that something failed, with a red dot."
     }
   ],
   "JumpToLatest": [
@@ -10453,7 +10474,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Classes of the box around the control: 128px wide, and down to 80 where the label needs the room."
+      "description": "Classes of the box around the control: 128px wide, and down to 72 where the label needs the room."
     },
     {
       "name": "count",
@@ -14757,11 +14778,18 @@
   ],
   "ContextMenu": [
     {
+      "name": "at",
+      "type": "{ x: number; y: number; }",
+      "required": false,
+      "defaultValue": null,
+      "description": "Where it comes, in px of the window (`event.clientX` and `clientY`)."
+    },
+    {
       "name": "children",
       "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-      "required": true,
+      "required": false,
       "defaultValue": null,
-      "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added."
+      "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added. Left out with `at`."
     },
     {
       "name": "className",
@@ -14797,6 +14825,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "With `at`: whether the menu is there, for a host that decides itself when it comes. `onOpenChange(false)` is asked\nfor by Escape, a choice or a press elsewhere."
     }
   ],
   "CopyButton": [
@@ -18193,7 +18228,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge."
+      "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. With `items` it stands before the row's own arrow (a count)."
     },
     {
       "name": "className",
@@ -18252,6 +18287,13 @@
       "description": "Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in\nsight. In a rail they open beside it."
     },
     {
+      "name": "itemsFooter",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Under the rows of `items`, and folded with them: \"Show all\", an empty line."
+    },
+    {
       "name": "label",
       "type": "ReactNode",
       "required": true,
@@ -18292,6 +18334,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Said to a screen reader while `running`."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "A native tooltip."
     }
   ],
   "NavTabs": [

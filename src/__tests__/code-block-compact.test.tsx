@@ -143,8 +143,8 @@ describe("compact code blocks", () => {
     );
     await waitFor(() => expect(container.querySelector(".shiki-wrapper .line")).not.toBeNull());
     const shikiScroller = container.querySelector(".shiki-wrapper pre");
-    // nothing to scroll to: no stop for Tab
-    expect(shikiScroller).toHaveAttribute("tabindex", "-1");
+    // nothing to scroll to: no stop for Tab, once the coloured block has been measured
+    await waitFor(() => expect(container.querySelector(".shiki-wrapper pre")).toHaveAttribute("tabindex", "-1"));
     expect(shikiScroller).toHaveAttribute("aria-label", "Plain Text code, 1 line");
     expect(screen.getAllByText("1 line")).toHaveLength(2);
   });

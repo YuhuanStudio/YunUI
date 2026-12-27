@@ -32,6 +32,16 @@ The items are the `DropdownMenu` parts, so the same function fills a row's "more
   <ContextMenuTableDemo />
 </ComponentPreview>
 
+## At a place of your own
+
+A host that decides itself when the menu comes gives `open`, `at` (px of the window) and `onOpenChange`, and no children. Another `at` moves the menu there.
+
+```tsx
+const [at, setAt] = useState<{ x: number; y: number }>();
+
+<ContextMenu open={!!at} at={at} onOpenChange={(open) => !open && setAt(undefined)} menu={items} />
+```
+
 ## Props
 
 <PropsTable name="ContextMenu" />

@@ -6,7 +6,7 @@ import { useCalendarLocale } from "../primitives/calendar-locale";
 import { Chevron, TextAction } from "../primitives/parts";
 import { ChatLocaleContext, formatAt } from "./chat-time";
 
-export type ChatMarkerKind = "date" | "model" | "compacted" | "checkpoint" | "unread";
+export type ChatMarkerKind = "date" | "model" | "compacted" | "checkpoint" | "unread" | "note";
 
 export interface ChatMarkerLabels {
   /** The words of the line, per kind. @defaultValue "Model changed" */
@@ -24,10 +24,12 @@ export interface ChatMarkerLabels {
 }
 
 export interface ChatMarkerProps {
-  /** What the line marks. */
+  /** What the line marks. `note` is anything else, in the words of `label`. */
   kind: ChatMarkerKind;
   /** The words, instead of the default for `kind`. */
   label?: React.ReactNode;
+  /** `error`: it says that something failed, with a red dot. */
+  tone?: "error";
   /** `date` only: written as a day in the page's language. */
   date?: Date | number | string;
   /** `compacted` only: what was kept of the earlier messages, opened from the line. */
@@ -63,16 +65,16 @@ function Day({ date, locale: given }: { date: Date | number | string; locale?: s
 type One = Omit<ChatMarkerProps, "also" | "className">;
 
 /** One thing that happened: its words and, where it has one, what can be done about it. */
-function Words({ marker: { kind, label, date, summary, onRestore, labels, locale }, open, onToggle, controls }: { marker: One; open: boolean; onToggle: () => void; controls: string }) {
+function Words({ marker: { kind, label, tone, date, summary, onRestore, labels, locale }, open, onToggle, controls }: { marker: One; open: boolean; onToggle: () => void; controls: string }) {
   const words = label ?? (kind === "date" ? (date !== undefined ? <Day date={date} locale={locale} /> : null)
     : kind === "model" ? labels?.model ?? "Model changed"
       : kind === "compacted" ? labels?.compacted ?? "Context compacted"
         : kind === "checkpoint" ? labels?.checkpoint ?? "Checkpoint"
-          : labels?.unread ?? "New messages");
+          : kind === "unread" ? labels?.unread ?? "New messages" : null);
   return (
     <>
-      {kind === "unread" ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" /> : null}
-      <span className={cn("min-w-0 [overflow-wrap:anywhere]", kind === "unread" && "font-medium text-foreground")}>{words}</span>
+      {tone === "error" || kind === "unread" ? <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", tone === "error" ? "bg-(--error)" : "bg-primary")} /> : null}
+      <span className={cn("min-w-0 [overflow-wrap:anywhere]", kind === "unread" ? "font-medium text-foreground" : tone === "error" && "text-soft")}>{words}</span>
       {kind === "compacted" && summary != null ? (
         <TextAction aria-expanded={open} aria-controls={controls} onClick={onToggle}>
           {labels?.summary ?? "Summary"}
@@ -96,7 +98,7 @@ export function ChatMarker({ also, className, ...first }: ChatMarkerProps) {
     <div data-yunui="chat-marker" data-kind={first.kind} className={cn("mx-auto w-full max-w-[820px] py-2 text-xs text-muted-foreground", className)}>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
         {all.map((marker, i) => (
-          <span key={marker.id ?? i} data-kind={marker.kind} data-message-id={i ? marker.id : undefined} className="flex min-h-6 min-w-0 items-center justify-center gap-1.5 text-center">
+          <span key={marker.id ?? i} data-kind={marker.kind} data-tone={marker.tone} data-message-id={i ? marker.id : undefined} className="flex min-h-6 min-w-0 items-center justify-center gap-1.5 text-center">
             <Words marker={marker} open={open === i} onToggle={() => setOpen(open === i ? null : i)} controls={`${id}-${i}`} />
           </span>
         ))}

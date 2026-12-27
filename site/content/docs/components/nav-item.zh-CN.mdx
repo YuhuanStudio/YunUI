@@ -77,6 +77,8 @@ import { NavItem } from "@yuhuanowo/yunui";
 
 传入 `items`，这一行就能收起它们，行尾有箭头。收起时 `active` 的子项仍然可见，当前位置不会被藏起来。`open`、`defaultOpen`、`onOpenChange` 用法照常；含当前项的默认展开。在窄栏中子项在旁边弹出。
 
+此时 `chevron` 显示在箭头前，适合放数量。子行可带 `title` 与 `data-*`；`itemsFooter` 显示在子行之后并一起收起（“显示全部”）。
+
 <ComponentPreview title="可收起的子项">
   <NavItemFoldDemo />
 </ComponentPreview>

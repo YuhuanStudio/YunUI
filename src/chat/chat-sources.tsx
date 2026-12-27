@@ -88,9 +88,9 @@ export function ChatSources({
       <div className="-ml-[5px] flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
         {leading}
         <TextAction id={toggleId} size="md" aria-expanded={isOpen} aria-controls={listId} disabled={!canChange} onClick={toggle} className="gap-1.5">
-          <span className="flex -space-x-1">
+          <span className="flex">
             {stack.length
-              ? stack.map((source) => <SourceMark key={source.id} src={source.image} className="ring-1 ring-background" />)
+              ? stack.map((source) => <SourceMark key={source.id} src={source.image} className="ring-1 ring-background not-last:-me-1" />)
               : <SourceMark />}
           </span>
           <span className="tabular-nums">{summary}</span>

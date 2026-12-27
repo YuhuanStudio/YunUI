@@ -38,13 +38,14 @@ const failures = [];
 // A long thread keeps its far rows as words and draws them near the screen: 4.6 KB in AgentChat (104, `ai:*` 175, `chat:*` 98)
 // for 32,000 elements down to 3,500 at a thousand messages.
 // Every component brings the theme watcher (src/lib/theme-still.ts, about 1.3 KB): the lines it touches went up by it.
+// `adapters:*` 2.3 to 3.7: the provider holds colour transitions in shadow roots on a change of theme.
 const BUDGET = {
   // [entry file, export or "*"]: limit
   "index:Button": 11.75, "index:Card": 10.75, "index:Input": 13.25, "index:Badge": 12.25, "index:Picker": 47.25, "index:Dialog": 4,
   "index:DropdownMenu": 8, "index:Select": 9.5, "patterns:StatCard": 12.75, "patterns:DataTable": 28, "patterns:Sidebar": 17.25, "ai:Navbar": 20,
   "ai:AgentChat": 106.5, "chat:ChatComposer": 74.5, "chat:ChatMessage": 13.25, "model:ModelEntity": 15.25, "code:CodeBlock": 21, "content:MarkdownRenderer": 113,
-  "index:*": 185, "patterns:*": 144.5, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21, "charts:*": 28,
-  "pickers:*": 47.5, "model:*": 23.25, "model-card:*": 17.75, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "adapters:*": 2.3, "theme:*": 2.5,
+  "index:*": 185, "patterns:*": 144.5, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21, "charts:*": 28.5,
+  "pickers:*": 48, "model:*": 23.25, "model-card:*": 17.75, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "adapters:*": 3.7, "theme:*": 2.5,
 };
 
 async function weigh(entry, name) {

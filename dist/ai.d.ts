@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-BtDCoQn5.js';
+import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-B-6oMzOC.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
@@ -1436,6 +1436,12 @@ interface CommandOutputProps {
     expanded?: boolean;
     defaultExpanded?: boolean;
     onExpandedChange?: (expanded: boolean) => void;
+    /**
+     * Whether the view follows the newest words, for a switch of the host's own. Left out, it follows until the reader
+     * scrolls up. The reader always comes first: scrolling up lets go and says so in `onFollowChange`.
+     */
+    follow?: boolean;
+    onFollowChange?: (follow: boolean) => void;
     /** @defaultValue true */
     copyable?: boolean;
     labels?: CommandOutputLabels;
@@ -1447,7 +1453,7 @@ interface CommandOutputProps {
  * What a command writes, as it writes it. It follows the newest words until the reader scrolls up, folds the middle
  * of a long run, and says how it ended. For the output of a `ToolCall` or a timeline step (`outputContent`), or alone.
  */
-declare function CommandOutput({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, copyable, labels, heightClass, className }: CommandOutputProps): React.JSX.Element;
+declare function CommandOutput({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, follow: givenFollow, onFollowChange, copyable, labels, heightClass, className }: CommandOutputProps): React.JSX.Element;
 
 type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
 type AgentAvatarState = "idle" | "working" | "waiting";
@@ -1484,7 +1490,7 @@ interface AgentAvatarGroupMember {
 interface AgentAvatarGroupProps {
     /** The members, in order. Any number: the drawing grows with it. */
     agents: readonly AgentAvatarGroupMember[];
-    /** `id` of the one who leads: drawn whole, with the rest as a badge on its corner. */
+    /** `id` of the one who leads: drawn whole, with the rest as a badge on its corner; under 44px the first of the shared squares. */
     lead?: string;
     /** Side of the tile, in px. @defaultValue 36 */
     size?: number;
@@ -1511,7 +1517,7 @@ interface AgentHandoffProps {
     };
     /** Under way: the middle column carries it across. */
     active?: boolean;
-    /** @defaultValue 36 */
+    /** Under 28px it is two blocks and an arrow. @defaultValue 36 */
     size?: number;
     /** Said to assistive technology ("Research hands on to Writer"). Without it the mark is decoration. */
     label?: string;

@@ -18,6 +18,8 @@ import { CommandOutput } from "@yuhuanowo/yunui/ai";
 
 超过 `head` 加 `tail` 行（20 与 100）时，中段折叠为一行，展开后该行位置不变。屏幕外的行不绘制，一万行仍可使用。复制得到不含颜色的纯文本。
 
+用 `follow` 与 `onFollowChange` 可接上应用自己的开关。读者优先：向上滚动即停止跟随，并以 `onFollowChange(false)` 告知。
+
 ## 用在工具调用或步骤中
 
 上方的行已经写出命令时，省略 `command`。`ToolCall` 用 `outputContent` 接收它，`AgentTimeline` 的工具条目也一样。

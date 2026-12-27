@@ -337,7 +337,7 @@ const Jumps = React.memo(function Jumps({ scroll, scroller, away, fresh, turnNav
     <div
       data-yunui="chat-list-jumps"
       data-visible={away}
-      className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none [&[data-visible=true]>*]:pointer-events-auto"
+      className={cn("pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none", away && "[&>*]:pointer-events-auto")}
     >
       {turnNavigation ? (
         <div className={cn("flex h-7 items-center rounded-full px-px", FLOATING)}>

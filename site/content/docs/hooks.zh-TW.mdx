@@ -101,6 +101,8 @@ return <div ref={page}>{sections}</div>;
 
 每個部分在第一次略過之前都已量過，所以錨點位置準確；頁內搜尋、選取與螢幕閱讀器仍然找得到。每個部分以半個畫面以上為宜。
 
+對於快速捲動或不斷更新的清單，第三個參數傳 `{ once: true }`：每個部分只標記一次，之後不再改動；超出其邊緣的內容會被裁切。`AgentChat` 與 `ChatMessageList` 已自行處理。
+
 ### `useScrollableTabStop(ref, axis?)`
 
 元素真的溢出時回傳 `0`，沒有溢出時回傳 `undefined`——因此你可以讓捲動容器**只在真的有東西可捲時**才可聚焦。

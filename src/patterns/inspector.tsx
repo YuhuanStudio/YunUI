@@ -48,15 +48,15 @@ export function InspectorSection({ title, columns = 2, className, children, ...p
 }
 
 export type InspectorRowProps = Omit<FieldProps, "layout"> & {
-    /** Classes of the box around the control: 128px wide, and down to 80 where the label needs the room. */
+    /** Classes of the box around the control: 128px wide, and down to 72 where the label needs the room. */
     controlClassName?: string;
 };
 
 /** A label and, at the far end, its control, which gives way first where the two do not fit. It is a `Field`, so they are tied. */
 export function InspectorRow({ className, controlClassName, children, ...props }: InspectorRowProps) {
-    const box = cn("w-32 min-w-20 shrink", controlClassName);
+    const box = cn("w-32 min-w-18 shrink", controlClassName);
     return (
-        <Field {...props} layout="row" className={cn("col-span-full [&>div]:gap-3 [&>div>div]:basis-auto [&>div>span]:min-w-20 [&>div>span]:shrink-[9999] [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:py-1", className)}>
+        <Field {...props} layout="row" className={cn("col-span-full [&>div]:gap-3 [&>div>div]:basis-auto [&>div>span]:min-w-18 [&>div>span]:shrink-[9999] [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:py-1", className)}>
             {typeof children === "function" ? (control) => <div className={box}>{children(control)}</div> : <div className={cn("flex justify-end", box)}>{children}</div>}
         </Field>
     );

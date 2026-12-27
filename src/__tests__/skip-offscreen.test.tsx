@@ -39,3 +39,19 @@ describe("useSkipOffscreen", () => {
     expect(watched.size).toBe(0);
   });
 });
+
+it("with `once` marks each part after it was drawn and never touches it again", async () => {
+  vi.stubGlobal("IntersectionObserver", class { constructor() { throw new Error("not needed"); } });
+  vi.stubGlobal("CSS", { supports: () => true });
+  function List({ parts }: { parts: string[] }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useSkipOffscreen(ref, undefined, { once: true });
+    return <div ref={ref}>{parts.map((part) => <p key={part}>{part}</p>)}</div>;
+  }
+  const view = render(<List parts={["a"]} />);
+  const styles = () => Array.from(view.container.querySelectorAll("p"), (p) => (p.style as unknown as { contentVisibility?: string }).contentVisibility || "");
+  expect(styles()).toEqual([""]);
+  await vi.waitFor(() => expect(styles()).toEqual(["auto"]));
+  view.rerender(<List parts={["a", "b"]} />);
+  await vi.waitFor(() => expect(styles()).toEqual(["auto", "auto"]));
+});

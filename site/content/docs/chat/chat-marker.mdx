@@ -31,6 +31,8 @@ messages={[
 
 A `date` is written in the page's language. `compacted` can open a summary, and `checkpoint` calls `onRestore`; your app restores. Model, compacted and checkpoint markers that follow one another share one line; a date and "New messages" stand alone.
 
+`kind="note"` says anything else in the words of `label`, and `tone="error"` says that it failed, with a red dot: `<ChatMarker kind="note" tone="error" label="Writer failed" />`.
+
 ## Props
 
 <PropsTable name="ChatMarker" />

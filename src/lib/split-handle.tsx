@@ -2,7 +2,7 @@
 
 // The one handle between two areas that can be resized (SplitPanes, WorkspaceLayout, ArtifactPanel). It is our short
 // line standing in the gap. It waits faint, comes to the height where it is pointed at, turns to ink while held, and
-// grows short when the edge can go no further. Not exported from the package.
+// grows short when the edge can go no further.
 
 import * as React from "react";
 import { useDirection } from "@radix-ui/react-direction";
@@ -39,6 +39,11 @@ export interface SplitHandleProps {
     style?: React.CSSProperties;
 }
 
+/**
+ * The handle alone, for a host that lays out its two areas itself: stand it between them, write the size in `onLive`
+ * (straight to the element, so nothing is drawn anew while it is held) and keep it in `onCommit`. For whole panes use
+ * `SplitPanes`.
+ */
 export function SplitHandle({ axis = "x", value, min, max, grow = 1, rest, collapsible = false, onLive, onCommit, onReset, label, disabled, controls, className, style }: SplitHandleProps) {
     const direction = useDirection();
     const sign = grow * (axis === "x" && direction === "rtl" ? -1 : 1);

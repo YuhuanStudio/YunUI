@@ -167,7 +167,7 @@ export interface AgentHandoffProps {
     to: { id: string; color?: string };
     /** Under way: the middle column carries it across. */
     active?: boolean;
-    /** @defaultValue 36 */
+    /** Under 28px it is two blocks and an arrow. @defaultValue 36 */
     size?: number;
     /** Said to assistive technology ("Research hands on to Writer"). Without it the mark is decoration. */
     label?: string;
@@ -185,6 +185,19 @@ export function AgentHandoff({ from, to, active = false, size = 36, label, class
             return column === 1 ? { ink: active ? 0.35 : NOBODY, color: active ? other : undefined, beat: active ? Math.floor(i / 3) * 160 : undefined } : { ink: 1, color: column ? other : a };
         });
     }, [from.id, from.color, to.id, to.color, active]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (size < 28) {
+        // nine squares are dust here: the two colours and which way it goes, without a tile that takes the room
+        const [a, b] = [squares[0]!.color, squares[2]!.color];
+        const wide = Math.round(size * 0.3);
+        const block = { width: wide, height: Math.round(size * 0.6), borderRadius: Math.max(1, Math.round(wide * 0.3)) };
+        return (
+            <span data-yunui="agent-handoff" data-size="small" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("inline-flex shrink-0 items-center justify-between align-middle text-muted-foreground", className)} style={{ width: size, height: size }}>
+                <span style={{ ...block, background: a }} />
+                <svg viewBox="0 0 4 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={cn("rtl:-scale-x-100", active && "motion-safe:animate-pulse")} style={{ width: size * 0.2, height: size * 0.4, color: active ? b : undefined }}><path d="M1 1l2.2 3L1 7" /></svg>
+                <span style={{ ...block, background: b }} />
+            </span>
+        );
+    }
     return <Ground name="agent-handoff" size={size} label={label} className={className}><Squares squares={squares} side={3} {...fitSquares(size, 3)} /></Ground>;
 }
 

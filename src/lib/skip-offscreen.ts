@@ -14,28 +14,41 @@ import { useEffect, type RefObject } from "react";
  * A part is measured before it is first skipped, so the page keeps its height and anchors land where they should.
  * Find in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what
  * hangs over its edge is not cut.
+ *
+ * For a list that is scrolled fast or changes all the time (a chat, a log) pass `{ once: true }`: every part is marked
+ * after it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as
+ * they pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of
+ * sight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.
  */
-export function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts = ":scope > *"): void {
+export function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts = ":scope > *", { once = false }: { once?: boolean } = {}): void {
   useEffect(() => {
     const el = root.current;
     if (!el || typeof IntersectionObserver === "undefined" || !CSS.supports("contain-intrinsic-block-size", "auto 1px")) return;
     const seen = new Set<HTMLElement>();
     // the style is on the part itself: a mark that everything inside is matched against costs more than it saves
-    const observer = new IntersectionObserver((entries) => {
+    const observer = once ? null : new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) (target as HTMLElement).style.contentVisibility = isIntersecting ? "" : "auto";
     }, { rootMargin: "400px 0px" });
+    const fresh: HTMLElement[] = [];
     const add = () => {
       for (const part of seen) {
         if (part.isConnected) continue;
-        observer.unobserve(part);
+        observer?.unobserve(part);
         seen.delete(part);
       }
       for (const part of el.querySelectorAll<HTMLElement>(parts)) {
         if (seen.has(part)) continue;
         seen.add(part);
         part.style.containIntrinsicBlockSize = "auto 400px";
-        observer.observe(part);
+        if (observer) observer.observe(part);
+        else fresh.push(part);
       }
+      if (!fresh.length) return;
+      // two frames: it has been laid out by then, and its height is remembered
+      const batch = fresh.splice(0);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const part of batch) if (seen.has(part)) part.style.contentVisibility = "auto";
+      }));
     };
     // parts that come or go later; at most once a frame
     let frame = 0;
@@ -51,8 +64,9 @@ export function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts = ":
       window.removeEventListener("load", start);
       cancelAnimationFrame(frame);
       changes.disconnect();
-      observer.disconnect();
+      observer?.disconnect();
       for (const part of seen) part.style.contentVisibility = part.style.containIntrinsicBlockSize = "";
+      seen.clear();
     };
-  }, [root, parts]);
+  }, [root, parts, once]);
 }

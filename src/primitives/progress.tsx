@@ -39,11 +39,11 @@ export const Progress = React.forwardRef<
     >
         {indeterminate ? (
             <ProgressPrimitive.Indicator
-                className={cn("yunui-progress-indeterminate h-full w-2/5 rounded-full", indicatorClassName)}
+                className={cn("yunui-progress-bar yunui-progress-indeterminate h-full w-2/5 rounded-full", indicatorClassName)}
             />
         ) : (
             <ProgressPrimitive.Indicator
-                className={cn("h-full w-full flex-1 rounded-full transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard)", indicatorClassName)}
+                className={cn("yunui-progress-bar h-full w-full flex-1 rounded-full transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard)", indicatorClassName)}
                 style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
             />
         )}

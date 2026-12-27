@@ -102,6 +102,10 @@ shrink to a 150 ms opacity fade and stop under `prefers-reduced-motion`.
 Numeric slots use tabular figures (`.yunui-num`, `.yunui-stat-value`) so digits
 do not change width when a value updates.
 
+## A change of theme is direct
+
+No colour fades from one theme to the next, whoever changes the class or attribute on `<html>`. For components in a shadow root give the root to `YunUIProvider` as `shadowRoots`; a theme on the root's host is then seen too. Where the theme stands on any other element, call `holdTransitions()` just before changing it.
+
 ## Note
 
 Without any of these attributes the look is the default monochrome one. The semantic tokens sit beside the older flat variables, so you can move your own components over one at a time.

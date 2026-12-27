@@ -17,7 +17,7 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-BKwWSQBJ.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
-export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
+export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, holdTransitions, readTheme, useYunUITheme } from './theme.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-NNk39y8w.js';
 import { c as SparklineTone } from './sparkline-BhWXaztC.js';
@@ -887,9 +887,19 @@ interface ContextMenuProps {
      * browser's own menu there.
      */
     menu: React$1.ReactNode | ((target: HTMLElement) => React$1.ReactNode);
-    /** The one element that is pressed. It takes the handlers and the ref; no wrapper is added. */
-    children: React$1.ReactElement;
+    /** The one element that is pressed. It takes the handlers and the ref; no wrapper is added. Left out with `at`. */
+    children?: React$1.ReactElement;
     disabled?: boolean;
+    /**
+     * With `at`: whether the menu is there, for a host that decides itself when it comes. `onOpenChange(false)` is asked
+     * for by Escape, a choice or a press elsewhere.
+     */
+    open?: boolean;
+    /** Where it comes, in px of the window (`event.clientX` and `clientY`). */
+    at?: {
+        x: number;
+        y: number;
+    };
     onOpenChange?: (open: boolean) => void;
     /** Classes of the panel, for its width. */
     className?: string;
@@ -902,6 +912,9 @@ interface ContextMenuProps {
  * A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or
  * the Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a
  * row's "more" button too. The row it was opened on keeps the line at its left until the menu has gone.
+ *
+ * A host with presses of its own gives `open`, `at` and `onOpenChange` and no children:
+ * `<ContextMenu open={!!point} at={point} onOpenChange={() => setPoint(undefined)} menu={…} />`.
  */
 declare const ContextMenu: React$1.ForwardRefExoticComponent<ContextMenuProps & Omit<React$1.HTMLAttributes<HTMLElement>, "children"> & React$1.RefAttributes<HTMLElement>>;
 
@@ -2291,7 +2304,7 @@ interface NavItemProps {
      * Omit it for a plain navigation row.
      */
     expanded?: boolean;
-    /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. */
+    /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. With `items` it stands before the row's own arrow (a count). */
     chevron?: ReactNode;
     /**
      * Nesting level of a row in a tree (0 = top level, the default). Each level adds one
@@ -2315,12 +2328,18 @@ interface NavItemProps {
     items?: (NavItemProps & {
         key?: string;
     })[];
+    /** Under the rows of `items`, and folded with them: "Show all", an empty line. */
+    itemsFooter?: ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
     /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
     hiddenLabel?: (count: number) => string;
+    /** A native tooltip. */
+    title?: string;
     className?: string;
+    /** On the row's own button or link. */
+    [data: `data-${string}`]: string | number | boolean | undefined;
 }
 /**
  * A sidebar navigation row built on the `.nav-item` class. It is a button (in-page action or
@@ -3239,8 +3258,15 @@ declare function usePresence(open: boolean, exitMs?: number): {
  * A part is measured before it is first skipped, so the page keeps its height and anchors land where they should.
  * Find in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what
  * hangs over its edge is not cut.
+ *
+ * For a list that is scrolled fast or changes all the time (a chat, a log) pass `{ once: true }`: every part is marked
+ * after it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as
+ * they pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of
+ * sight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.
  */
-declare function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts?: string): void;
+declare function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts?: string, { once }?: {
+    once?: boolean;
+}): void;
 
 interface AnchoredPosition {
     /** Horizontal nudge (px) to keep the panel on-screen. Apply as `marginLeft`

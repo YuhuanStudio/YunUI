@@ -24,11 +24,13 @@ describe("AgentAvatarGroup", () => {
   it("one alone is its own avatar; a leader is drawn whole and the rest are the badge", () => {
     const alone = render(<AgentAvatarGroup agents={team(1)} />);
     expect(alone.container.querySelector("[data-yunui=agent-avatar]")).not.toBeNull();
-    const led = render(<AgentAvatarGroup agents={team(5)} lead="agent-0" />);
+    const led = render(<AgentAvatarGroup agents={team(5)} lead="agent-0" size={48} />);
     const [leader, badge] = fields(led.container);
     expect([colours(leader!).size, colours(badge!).size]).toEqual([0, 4]);
-    // too small for a badge
-    expect(fields(render(<AgentAvatarGroup agents={team(5)} lead="agent-0" size={20} />).container)).toHaveLength(1);
+    // too small for a badge: all five share the squares
+    const small = fields(render(<AgentAvatarGroup agents={team(5)} lead="agent-0" />).container);
+    expect(small).toHaveLength(1);
+    expect(colours(small[0]!).size).toBe(5);
   });
 });
 

@@ -12,7 +12,9 @@ const MARK = { added: FilePlus, deleted: FileMinus, renamed: FileInput, modified
 
 /** The mark, the name, the arrow behind it and the tag: one line at every width. The row's left edge is the line's. */
 export function ChangeName({ file, open, beside }: { file: ArtifactChange; open?: boolean; beside?: ReactNode }) {
-  const Mark = MARK[file.status ?? "modified"];
+  // a host may hand on a word of its own ("conflicted"): a plain file, and the tag says it
+  const known = file.status !== undefined && file.status !== "modified" && Object.keys(MARK).includes(file.status);
+  const Mark = known ? MARK[file.status!] : File;
   const cut = file.name.lastIndexOf("/") + 1;
   return (
     <>
@@ -25,7 +27,7 @@ export function ChangeName({ file, open, beside }: { file: ArtifactChange; open?
         {open !== undefined && <Chevron open={open} />}
       </span>
       {/* where the card is narrow the mark says it; without a mark for it the word stays and the name gives way */}
-      {file.tag != null && <span className={cn("shrink-0 text-xs text-muted-foreground", file.status && file.status !== "modified" && "@max-[28rem]/card:sr-only")}>{file.tag}</span>}
+      {file.tag != null && <span className={cn("shrink-0 text-xs text-muted-foreground", known && "@max-[28rem]/card:sr-only")}>{file.tag}</span>}
       {beside}
     </>
   );

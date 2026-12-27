@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { askForLessMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { holdInside } from "../lib/theme-still";
 import { englishUseT } from "./default-messages";
 
 /**
@@ -133,7 +134,10 @@ export interface YunUIProviderProps {
    * otherwise the reader's system setting decides.
    */
   reducedMotion?: boolean;
-  /** The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach. */
+  /**
+   * The shadow roots that hold YunUI components, which the document's rules cannot reach: `reducedMotion` stills their
+   * CSS too, and a change of theme (on `<html>` or on the root's host) starts no colour transitions in them.
+   */
   shadowRoots?: readonly (ShadowRoot | null | undefined)[];
   children: React.ReactNode;
 }
@@ -145,6 +149,7 @@ export function YunUIProvider({ adapters, reducedMotion = false, shadowRoots, ch
   if (shadows.length !== kept.current.length || shadows.some((root, i) => root !== kept.current[i])) kept.current = shadows;
   const inside = kept.current;
   useIsomorphicLayoutEffect(() => (reducedMotion ? askForLessMotion(inside) : undefined), [reducedMotion, inside]);
+  useIsomorphicLayoutEffect(() => (inside.length ? holdInside(inside) : undefined), [inside]);
   const { Link, Image, useRouter, useT, iconBasePath } = { ...DEFAULT_ADAPTERS, ...adapters };
   // By its parts: hosts write `adapters={{ … }}` inline, and a new object would redraw everything that reads this.
   const value = React.useMemo<YunUIAdapters>(

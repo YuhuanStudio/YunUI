@@ -41,6 +41,19 @@ import { SplitPanes, SplitPane } from "@yuhuanowo/yunui/patterns";
 
 `labels={{ resize, view }}` 可替換預設英文。
 
+## 單獨使用把手
+
+自行安排兩個區域的應用程式可以只用 `SplitHandle`。在 `onLive` 中把尺寸直接寫到元素上，拖曳期間就不會重畫；在 `onCommit` 中保存。
+
+```tsx
+<div className="flex">
+  <div ref={side} style={{ width }}>…</div>
+  <SplitHandle label="調整大小" value={width} min={160} max={480} style={{ width: 12 }}
+    onLive={(next) => { side.current.style.width = `${next}px`; }} onCommit={setWidth} />
+  <div className="flex-1">…</div>
+</div>
+```
+
 ## 屬性
 
 <PropsTable name="SplitPanes" />

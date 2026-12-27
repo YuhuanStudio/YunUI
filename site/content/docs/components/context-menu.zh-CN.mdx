@@ -32,6 +32,16 @@ const items = (file) => <DropdownMenuItem onSelect={() => remove(file)}>删除</
   <ContextMenuTableDemo />
 </ComponentPreview>
 
+## 在指定位置打开
+
+由应用自行决定何时打开时，传入 `open`、`at`（窗口像素坐标）与 `onOpenChange`，不需要子元素。换一个 `at`，菜单就移到那里。
+
+```tsx
+const [at, setAt] = useState<{ x: number; y: number }>();
+
+<ContextMenu open={!!at} at={at} onOpenChange={(open) => !open && setAt(undefined)} menu={items} />
+```
+
 ## 属性
 
 <PropsTable name="ContextMenu" />

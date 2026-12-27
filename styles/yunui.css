@@ -3067,6 +3067,11 @@ select.input option,
   }
 }
 
+  /* A stack of marks overlapping by two steps. On the mark, not on whatever the box holds, and in the components
+     own layer: a host's `-space-x-*` on the box, a utility, still wins. */
+  .yunui-overlap:not(:last-child) {
+    margin-inline-end: calc(var(--spacing) * -2);
+  }
 } /* end @layer components */
 
 /* A modal layer's scroll lock, where the body need not be positioned for it (see lib/page-shield.tsx). Stronger than
@@ -3498,7 +3503,7 @@ body,
   opacity: 1;
   animation: yunui-density-fade var(--dur-fast) var(--ease-out) backwards;
 }
-[data-yunui-density="compact"] .yunui-progress > * {
+[data-yunui-density="compact"] :where(.yunui-progress) > .yunui-progress-bar {
   transition-duration: var(--dur-fast);
 }
 @keyframes yunui-density-fade {
@@ -4059,11 +4064,6 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     grid-template-rows var(--dur-spring) var(--ease-spring),
     opacity var(--dur-base) var(--ease-out);
 }
-.yunui-disclosure > * {
-  min-height: 0;
-  overflow: hidden;
-}
-
 /* A label that changes: the new one settles in from 2px below over 160ms. */
 .yunui-swap-in {
   animation: yunui-swap-in var(--dur-base) var(--ease-out) backwards;
@@ -4083,7 +4083,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   overflow: hidden;
   vertical-align: bottom;
 }
-.yunui-roll > * {
+:where(.yunui-roll) > .yunui-roll-item {
   grid-area: 1 / 1;
   min-width: 0;
 }

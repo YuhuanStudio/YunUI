@@ -18,6 +18,8 @@ Give `output` the whole text each time; only what was added is read. The view fo
 
 Past `head` plus `tail` lines (20 and 100) the middle is folded behind one row, which stays where it is when opened. Lines out of sight are not drawn, so ten thousand stay usable. Copy takes the text without the colours.
 
+`follow` and `onFollowChange` tie it to a switch of your own. The reader comes first: scrolling up lets go, and `onFollowChange(false)` says so.
+
 ## In a tool call or a step
 
 Leave `command` out under a row that already says it. `ToolCall` takes it as `outputContent`, and so does a tool entry of `AgentTimeline`.
