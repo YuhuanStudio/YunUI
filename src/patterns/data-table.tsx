@@ -14,6 +14,7 @@ import { RowBlock, toBlocks, WINDOW_BLOCK, WINDOW_FROM } from "../lib/windowed-r
 import { Button } from "../primitives/button";
 import { Checkbox } from "../primitives/checkbox";
 import { Chip } from "../primitives/chip";
+import { ContextMenu } from "../primitives/context-menu";
 import { DropdownMenu, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, TextAction } from "../primitives/parts";
 import { Skeleton } from "../primitives/skeleton";
@@ -167,6 +168,8 @@ export interface DataTableProps<Row> {
     toolbar?: ReactNode;
 
     onRowClick?: (row: Row) => void;
+    /** With `rowMenu`, the same rows also come on a right press, a held finger or Shift+F10. @defaultValue true */
+    rowContextMenu?: boolean;
     /** Items of the menu at the end of a row (`DropdownMenuItem`s). Asked for when the menu opens. */
     rowMenu?: (row: Row) => ReactNode;
     /** A cell in the error state gets a retry button. */
@@ -416,7 +419,7 @@ const DataRow = memo(DataRowImpl) as typeof DataRowImpl;
 export function DataTable<Row>(props: DataTableProps<Row>) {
     const {
         columns, rows, rowId = defaultId as (row: Row) => string, rowLabel, label, manualSort, selectable = false,
-        bulkActions, activeRow, lines = false, filters, filtered, columnMenu = true, toolbar, onRowClick, rowMenu, onRetryCell, loading = false,
+        bulkActions, activeRow, lines = false, filters, filtered, columnMenu = true, toolbar, onRowClick, rowMenu, rowContextMenu = true, onRetryCell, loading = false,
         loadingRows = 5, error, onRetry, emptyState, footer, maxHeight, responsive = false, virtualize, className,
     } = props;
     const text = { ...LABELS, ...props.labels };
@@ -602,6 +605,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     // the first column names its row on a card, unless another says it does
     const cards = useMemo(() => (!responsive || shown.some((c) => c.card === "title") ? shown : shown.map((c) => (c.id === columns[0]?.id && !c.card ? { ...c, card: "title" as const } : c))), [shown, responsive, columns]);
 
+    const menuFor = (target: HTMLElement) => {
+        const id = target.closest<HTMLElement>("tr[data-row]")?.dataset.row;
+        const at = id === undefined ? -1 : ids.indexOf(id);
+        return at < 0 ? null : rowMenu?.(sorted[at]);
+    };
+
     const drawRow = (row: Row, at: number) => {
         const id = ids[at];
         const name = rowLabel?.(row) ?? id;
@@ -700,6 +709,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 </div>
             )}
 
+            <ContextMenu menu={menuFor} disabled={!rowMenu || !rowContextMenu}>
             <div className="yunui-dt-frame overflow-hidden rounded-2xl border border-border bg-card p-1">
                 <div style={maxHeight === undefined ? undefined : ({ "--dt-max": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as React.CSSProperties)}>
                     <Table
@@ -816,6 +826,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 )}
                 {footer != null && <div className="px-2 pb-1 pt-2">{footer}</div>}
             </div>
+            </ContextMenu>
         </div>
     );
 }

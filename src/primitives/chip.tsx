@@ -18,7 +18,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ({ className, pressed = false, asChild, children, ...props }, ref) => {
         const classes = cn(
             "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors [&>svg]:size-3.5 [&>svg]:shrink-0",
-            "focus-ring",
+            "focus-ring-inset",
             "disabled:cursor-not-allowed disabled:opacity-50",
             pressed ? "bg-primary text-primary-foreground" : "bg-hover text-muted-foreground hover:bg-selected hover:text-foreground",
             className

@@ -6,8 +6,9 @@ import { Slot } from "@radix-ui/react-slot";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { isComposingKey } from "../lib/composing";
-import { chain, ElementProxy, useKeptRef, useLatch, useOpenState } from "../lib/lazy-overlay";
+import { chain, ElementProxy, plainChild, useKeptRef, useLatch, useOpenState, useSlotted } from "../lib/lazy-overlay";
 import { PageShield } from "../lib/page-shield";
+import { fromProps, panels } from "../lib/shut-parts";
 import { IconAction, panelClass, rowHeadingClass, searchFieldClass, searchRowClass } from "./parts";
 
 type RootProps = React.ComponentProps<typeof DropdownMenuPrimitive.Root>;
@@ -46,11 +47,41 @@ export function DropdownMenu({ children, open: openProp, defaultOpen, onOpenChan
     const keyed = React.useRef(false);
     const triggerId = `radix-${React.useId()}`;
     const contentId = `radix-${React.useId()}`;
-    return (
+    const element = (
         <MenuContext.Provider value={{ open, setOpen, toggle, trigger, triggerId, contentId, modal, dir, warm, setWarm, keyed, hosted: false }}>
             {children}
         </MenuContext.Provider>
     );
+    // Shut, nobody at its trigger, and the trigger would be drawn as it was: the last element again, so nothing below
+    // is visited. What the menu holds is not drawn while shut; opening it draws from what the host said last.
+    const shut = !open && warm !== true;
+    const last = React.useRef<{ children: React.ReactNode; element: React.ReactElement; modal: boolean; dir: RootProps["dir"]; warm: boolean | null } | null>(null);
+    const kept = last.current;
+    if (shut && kept && kept.modal === modal && kept.dir === dir && kept.warm === warm && sameShut(kept.children, children)) return kept.element;
+    last.current = shut ? { children, element, modal, dir, warm } : null;
+    return element;
+}
+
+/**
+ * Whether a shut menu would draw its trigger the same from `b` as from `a`. Only what can be read here counts as the
+ * same: plain values, the library's own buttons and DOM elements. A handler must be the very same function, and an
+ * object, or a component of the host's that might read what changed elsewhere, is always drawn again.
+ */
+function sameShut(a: React.ReactNode, b: React.ReactNode): boolean {
+    if (Object.is(a, b)) return typeof a !== "object" || a === null || React.isValidElement(a);
+    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameShut(item, b[i]));
+    if (!React.isValidElement<Record<string, unknown>>(a) || !React.isValidElement<Record<string, unknown>>(b) || a.type !== b.type || a.key !== b.key) return false;
+    // the panel: nothing of it is there while shut, unless it was told to stay
+    if (typeof a.type === "object" && panels.has(a.type)) return !a.props.forceMount && !b.props.forceMount;
+    if (typeof a.type !== "string" && !fromProps.has(a.type as object)) return false;
+    const names = Object.keys(a.props);
+    if (names.length !== Object.keys(b.props).length) return false;
+    return names.every((name) => {
+        const was = a.props[name];
+        const is = b.props[name];
+        if (name === "children") return sameShut(was as React.ReactNode, is as React.ReactNode);
+        return Object.is(was, is) && (typeof was !== "object" || was === null || name === "ref");
+    });
 }
 
 /** The Radix root, beside the trigger. It starts shut and opens a moment later, so that it is listening when it does. */
@@ -89,45 +120,48 @@ export const DropdownMenuTrigger = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Trigger>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
 >(({ asChild, disabled = false, ...props }, ref) => {
+    fromProps.add(DropdownMenuTrigger);
     const menu = useMenuContext("DropdownMenuTrigger");
+    const child = asChild ? plainChild(props.children) : null;
+    const kept = useKeptRef(menu.trigger, ref);
+    const own = {
+        type: "button" as const,
+        id: menu.triggerId,
+        "aria-haspopup": "menu" as const,
+        "aria-expanded": menu.open,
+        "aria-controls": menu.open ? menu.contentId : undefined,
+        "data-state": menu.open ? "open" : "closed",
+        "data-disabled": disabled ? "" : undefined,
+        disabled,
+        ...props,
+        onPointerDown: chain(props.onPointerDown, (event: React.PointerEvent) => {
+            menu.keyed.current = false;
+            if (!disabled && event.button === 0 && event.ctrlKey === false) {
+                // opening: the trigger does not take the focus, the content does
+                if (!menu.open) event.preventDefault();
+                menu.toggle();
+            }
+        }),
+        onKeyDown: chain(props.onKeyDown, (event: React.KeyboardEvent) => {
+            if (disabled) return;
+            menu.keyed.current = true;
+            if (["Enter", " "].includes(event.key)) menu.toggle();
+            if (event.key === "ArrowDown") menu.setOpen(true);
+            if (["Enter", " ", "ArrowDown"].includes(event.key)) event.preventDefault();
+        }),
+        onFocus: (event: React.FocusEvent<HTMLButtonElement>) => {
+            props.onFocus?.(event);
+            menu.setWarm(true);
+        },
+        onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+            props.onBlur?.(event);
+            if (!menu.open) menu.setWarm(false);
+        },
+    };
+    const element = useSlotted(child, own, kept);
+    if (element) return element;
     const Comp = asChild ? Slot : "button";
-    return (
-        <Comp
-            type="button"
-            id={menu.triggerId}
-            aria-haspopup="menu"
-            aria-expanded={menu.open}
-            aria-controls={menu.open ? menu.contentId : undefined}
-            data-state={menu.open ? "open" : "closed"}
-            data-disabled={disabled ? "" : undefined}
-            disabled={disabled}
-            {...props}
-            ref={useKeptRef(menu.trigger, ref)}
-            onPointerDown={chain(props.onPointerDown, (event: React.PointerEvent) => {
-                menu.keyed.current = false;
-                if (!disabled && event.button === 0 && event.ctrlKey === false) {
-                    // opening: the trigger does not take the focus, the content does
-                    if (!menu.open) event.preventDefault();
-                    menu.toggle();
-                }
-            })}
-            onKeyDown={chain(props.onKeyDown, (event: React.KeyboardEvent) => {
-                if (disabled) return;
-                menu.keyed.current = true;
-                if (["Enter", " "].includes(event.key)) menu.toggle();
-                if (event.key === "ArrowDown") menu.setOpen(true);
-                if (["Enter", " ", "ArrowDown"].includes(event.key)) event.preventDefault();
-            })}
-            onFocus={(event: React.FocusEvent<HTMLButtonElement>) => {
-                props.onFocus?.(event);
-                menu.setWarm(true);
-            }}
-            onBlur={(event: React.FocusEvent<HTMLButtonElement>) => {
-                props.onBlur?.(event);
-                if (!menu.open) menu.setWarm(false);
-            }}
-        />
-    );
+    return <Comp {...own} ref={kept} />;
 });
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
@@ -416,6 +450,7 @@ export const DropdownMenuContent = React.forwardRef<
     }
 >(({ className, sideOffset = 4, portal = true, onKeyDown, onKeyDownCapture, onCloseAutoFocus, ...props }, ref) => {
     const { context, menu, wanted } = useHost(props.forceMount);
+    panels.add(DropdownMenuContent);
     if (menu && !wanted) return null;
     const panel = (
         <DropdownMenuPrimitive.Content

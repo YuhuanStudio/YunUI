@@ -551,6 +551,7 @@ export const docs: DocEntry[] = [
     },
     "scroll area scrollbar overflow custom radix viewport vertical horizontal thumb",
   ),
+  comp("split-panes", { en: "SplitPanes", "zh-CN": "分栏", "zh-TW": "分欄" }, { en: "Resizable areas with a quiet handle.", "zh-CN": "可调整大小的区域。", "zh-TW": "可調整大小的區域。" }, "split panes resizable resize handle splitter sidebar inspector"),
 
   // ---- Data Display -------------------------------------------------------
   comp(
@@ -895,6 +896,7 @@ export const docs: DocEntry[] = [
     },
     "dropdown menu actions context radix item label separator shortcut submenu",
   ),
+  comp("context-menu", { en: "ContextMenu", "zh-CN": "右键菜单", "zh-TW": "右鍵選單" }, { en: "A menu on right press, held finger or Shift+F10.", "zh-CN": "右键、长按或 Shift+F10 打开的菜单。", "zh-TW": "右鍵、長按或 Shift+F10 開啟的選單。" }, "context menu right click long press actions"),
 
   // ---- Overlays -----------------------------------------------------------
   comp(
@@ -937,6 +939,7 @@ export const docs: DocEntry[] = [
     },
     "popover floating panel radix anchor align trigger non-modal",
   ),
+  comp("hover-card", { en: "HoverCard", "zh-CN": "悬停卡片", "zh-TW": "懸停卡片" }, { en: "A preview that comes with the pointer or the keyboard.", "zh-CN": "指针或键盘到达时出现的预览。", "zh-TW": "指標或鍵盤到達時出現的預覽。" }, "hover card preview popover profile"),
   comp(
     "tooltip",
     { en: "Tooltip", "zh-CN": "工具提示", "zh-TW": "工具提示" },
@@ -1023,11 +1026,11 @@ export const docs: DocEntry[] = [
     "steps",
     { en: "Steps", "zh-CN": "步骤条", "zh-TW": "步驟條" },
     {
-      en: "A vertical stepper showing what is done, what is in progress and what is still ahead.",
-      "zh-CN": "纵向步骤条，标示哪些已完成、哪一步进行中、哪些还在后面。",
-      "zh-TW": "縱向步驟條，標示哪些已完成、哪一步進行中、哪些還在後面。",
+      en: "Steps in order, down or across: what is done, what is in progress and what is still ahead.",
+      "zh-CN": "步骤条，可纵向或横向，标示哪些已完成、哪一步进行中、哪些还在后面。",
+      "zh-TW": "步驟條，可縱向或橫向，標示哪些已完成、哪一步進行中、哪些還在後面。",
     },
-    "steps stepper wizard onboarding progress milestone timeline vertical",
+    "steps stepper wizard onboarding progress milestone timeline vertical horizontal",
   ),
   comp(
     "separator",
@@ -2165,6 +2168,7 @@ export const docs: DocEntry[] = [
   comp("copy", { en: "CopyButton and CopyField", "zh-CN": "复制按钮与复制字段", "zh-TW": "複製按鈕與複製欄位" }, { en: "Copy a value, a key or a secret, and say that it happened.", "zh-CN": "复制一个值、密钥或机密，并告知已完成。", "zh-TW": "複製一個值、金鑰或機密，並告知已完成。" }, "copy clipboard button field secret api key show once reveal useCopy"),
   comp("field", { en: "Field", "zh-CN": "表单字段", "zh-TW": "表單欄位" }, { en: "Label, hint, error and character count tied to one control.", "zh-CN": "标签、提示、错误与字数，绑定到一个控件。", "zh-TW": "標籤、提示、錯誤與字數，綁定到一個控制項。" }, "field form label hint error required optional character count aria describedby validation"),
   comp("sortable-list", { en: "SortableList", "zh-CN": "可排序列表", "zh-TW": "可排序清單" }, { en: "Drag rows into order, by pointer, touch or keyboard.", "zh-CN": "用指针、触摸或键盘拖动排序。", "zh-TW": "用指標、觸控或鍵盤拖曳排序。" }, "sortable list reorder drag drop handle order useReorder dnd"),
+  comp("tree", { en: "Tree", "zh-CN": "树", "zh-TW": "樹" }, { en: "Files and folders, chosen, renamed and moved.", "zh-CN": "文件与文件夹：选择、改名和移动。", "zh-TW": "檔案與資料夾：選取、改名與移動。" }, "tree treeview files folders categories hierarchy nested expand rename drag"),
   pat("inspector", { en: "Inspector", "zh-CN": "属性面板", "zh-TW": "屬性面板" }, { en: "A small card of properties to adjust.", "zh-CN": "调整属性的小卡片。", "zh-TW": "調整屬性的小卡片。" }, "inspector properties panel scrub number fine tune settings"),
   comp("relative-time", { en: "RelativeTime", "zh-CN": "相对时间", "zh-TW": "相對時間" }, { en: "A time that says how long ago, kept current, with the full date on hover.", "zh-CN": "显示距今多久并保持更新的时间，悬停查看完整日期。", "zh-TW": "顯示距今多久並保持更新的時間，懸停查看完整日期。" }, "relative time ago date timestamp format formatDate formatRelativeTime live"),
   comp("json-input", { en: "JsonInput", "zh-CN": "JSON 输入框", "zh-TW": "JSON 輸入框" }, { en: "A JSON field with checking, the line of the error, format, and your schema errors.", "zh-CN": "带检查、错误行号、格式化和自定义校验的 JSON 字段。", "zh-TW": "帶檢查、錯誤行號、格式化和自訂校驗的 JSON 欄位。" }, "json input textarea validate format schema error line"),
@@ -2179,6 +2183,8 @@ export const docs: DocEntry[] = [
   pat("ranked-list", { en: "RankedList", "zh-CN": "排名列表", "zh-TW": "排名清單" }, { en: "A numbered list of items with a figure on the right.", "zh-CN": "带序号、右侧显示数值的列表。", "zh-TW": "帶序號、右側顯示數值的清單。" }, "ranked list top leaderboard order usage"),
   aiDoc("agent-job-card", { en: "AgentJobCard", "zh-CN": "后台任务卡", "zh-TW": "背景工作卡" }, { en: "A long job an assistant runs in the background, with its steps and a stop.", "zh-CN": "助手在后台执行的长任务，带步骤与停止按钮。", "zh-TW": "助理在背景執行的長工作，帶步驟與停止按鈕。" }, "agent job card background task progress steps cancel"),
   aiDoc("artifact-card", { en: "ArtifactCard", "zh-CN": "产出卡片", "zh-TW": "產出卡片" }, { en: "Something an assistant made: a note, a guide, a quiz, a source.", "zh-CN": "助手产出的内容：笔记、讲义、测验或来源。", "zh-TW": "助理產出的內容：筆記、講義、測驗或來源。" }, "artifact card note guide quiz source output document kind"),
+  aiDoc("artifact-panel", { en: "ArtifactPanel", "zh-CN": "产出面板", "zh-TW": "產出面板" }, { en: "What an assistant made, beside the thread: versions, preview or source, copy, download.", "zh-CN": "助手产出的内容，在对话旁打开：版本、预览或源码、复制、下载。", "zh-TW": "助理產出的內容，在對話旁開啟：版本、預覽或原始碼、複製、下載。" }, "artifact panel canvas side versions preview source download sheet"),
+  aiDoc("command-output", { en: "CommandOutput", "zh-CN": "命令输出", "zh-TW": "指令輸出" }, { en: "A command's output with its colours, following the end, and how it ended.", "zh-CN": "命令输出：保留颜色、跟随末尾，并显示结束状态。", "zh-TW": "指令輸出：保留顏色、跟隨末尾，並顯示結束狀態。" }, "command output terminal log ansi exit code tail console shell"),
   aiDoc("quiz-card", { en: "QuizCard", "zh-CN": "测验卡", "zh-TW": "測驗卡" }, { en: "An interactive quiz: single and multiple choice, true or false, short answer.", "zh-CN": "可互动的测验：单选、多选、是非与简答。", "zh-TW": "可互動的測驗：單選、複選、是非與簡答。" }, "quiz card questions multiple choice true false short answer grade"),
   aiDoc("mistake-card", { en: "MistakeCard", "zh-CN": "错题卡", "zh-TW": "錯題卡" }, { en: "One question answered wrong, with the right answer and why.", "zh-CN": "一道答错的题目，附正确答案与原因。", "zh-TW": "一道答錯的題目，附正確答案與原因。" }, "mistake card wrong answer review study quiz"),
   aiDoc("memory-list", { en: "MemoryList", "zh-CN": "记忆列表", "zh-TW": "記憶清單" }, { en: "What an assistant remembers, each item removable.", "zh-CN": "助手记住的内容，每一项都可以移除。", "zh-TW": "助理記住的內容，每一項都可以移除。" }, "memory list item group remember forget personalization"),
@@ -2236,6 +2242,9 @@ export const groups: DocGroup[] = [
       "components/number-input",
       "components/date-picker",
       "components/sortable-list",
+      "components/tree",
+      "components/context-menu",
+      "components/split-panes",
       "components/password-input",
       "components/search-input",
       "components/copy",
@@ -2305,6 +2314,7 @@ export const groups: DocGroup[] = [
       "components/modal",
       "components/sheet",
       "components/popover",
+      "components/hover-card",
       "components/floating-panel",
       "components/tooltip",
       "components/confirm-modal",
@@ -2433,6 +2443,8 @@ export const groups: DocGroup[] = [
       "ai/tool-call",
       "ai/agent-job-card",
       "ai/artifact-card",
+      "ai/artifact-panel",
+      "ai/command-output",
       "ai/memory-list",
       "ai/model-usage-row",
       "ai/token-usage",

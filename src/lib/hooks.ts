@@ -384,7 +384,7 @@ export function useDismissOnOutside(
  */
 export function useScrollableTabStop(
     ref: RefObject<HTMLElement | null>,
-    axis: "x" | "y" = "x"
+    axis: "x" | "y" | "both" = "x"
 ): 0 | undefined {
     const [overflowing, setOverflowing] = useState(false);
 
@@ -395,11 +395,9 @@ export function useScrollableTabStop(
         const measure = () => {
             // 1px of slack: sub-pixel layout rounding otherwise reports a
             // permanent overflow on tables that visually fit exactly.
-            const over =
-                axis === "x"
-                    ? el.scrollWidth - el.clientWidth > 1
-                    : el.scrollHeight - el.clientHeight > 1;
-            setOverflowing(over);
+            setOverflowing(
+                (axis !== "y" && el.scrollWidth - el.clientWidth > 1) || (axis !== "x" && el.scrollHeight - el.clientHeight > 1)
+            );
         };
 
         measure();

@@ -118,6 +118,7 @@ export {
   useFocusTrap,
   useScrollableTabStop,
 } from "./lib/hooks";
+export { useSkipOffscreen } from "./lib/skip-offscreen";
 // Floating-panel placement. Exported because hand-rolled dropdowns in consumer
 // apps hit the same viewport-collision problem this solves, and were otherwise
 // left to re-derive it (or ship panels that run off the bottom of a phone).

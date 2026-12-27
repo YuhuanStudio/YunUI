@@ -796,7 +796,7 @@ const MORE_ROOM = 24;
 /** Leading mark in a fixed box, so names line up whatever the host's artwork measures. */
 /** A leading icon is decoration: the words beside it are the name. */
 function Mark({ children }: { children: ReactNode }) {
-    return <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{children}</span>;
+    return <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground yunui-fit">{children}</span>;
 }
 
 /** \`still\`: the heading scrolls away with its rows, so it never stands over another group as if empty. */
@@ -877,7 +877,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     {/* The glyphs share the second line: beside the name they took the room that tells two models apart. */}
                     {detail && (
                         <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:shrink-0 [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]">
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground yunui-meta-line [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]">
                                 {typeof option.description === "string" ? <span>{option.description}</span> : option.description}
                             </span>
                             {marks}

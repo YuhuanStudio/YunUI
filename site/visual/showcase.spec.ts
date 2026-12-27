@@ -26,9 +26,13 @@ const setDark = (page: Page) =>
  * first Linux baseline for `#forms` had it sitting across "Segmented select".
  * That makes the baseline fail on any unrelated navbar change. Hide it for
  * element shots; the full-page shots keep it, which is where it belongs.
+ * Examples away from the screen are skipped by the browser: a section taller than it would be mostly blank in the
+ * picture, and a blank baseline guards nothing.
  */
-const hideFixedChrome = (page: Page) =>
-  page.addStyleTag({ content: "nav.fixed{visibility:hidden!important}" });
+const hideFixedChrome = async (page: Page) => {
+  await page.addStyleTag({ content: "nav.fixed{visibility:hidden!important}section[id]>div>*{content-visibility:visible!important}" });
+  await page.waitForTimeout(500);
+};
 
 // Showcase -----------------------------------------------------------------
 test.describe("showcase", () => {

@@ -46,10 +46,17 @@ describe("runViewTransition", () => {
         let ran = 0;
         await runViewTransition(() => {
             ran++;
+        }, "page");
+        expect(ran).toBe(1);
+        expect(seen).toBe("page");
+        expect(document.documentElement.dataset.yunuiVt).toBeUndefined();
+        // a theme changes at once: no fade of the page
+        seen = undefined;
+        await runViewTransition(() => {
+            ran++;
         }, "theme");
         delete doc.startViewTransition;
-        expect(ran).toBe(1);
-        expect(seen).toBe("theme");
-        expect(document.documentElement.dataset.yunuiVt).toBeUndefined();
+        expect(ran).toBe(2);
+        expect(seen).toBeUndefined();
     });
 });

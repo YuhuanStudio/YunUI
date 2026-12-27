@@ -27,7 +27,8 @@ export const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
             type={type ?? "button"}
             aria-pressed={selected}
             className={cn(
-                "card card-interactive group block h-full w-full overflow-hidden p-0 text-left",
+                // a column from the top: a button centres what is in it when a row makes it taller
+                "card card-interactive group flex h-full w-full flex-col items-stretch justify-start overflow-hidden p-0 text-left",
                 "focus-ring",
                 selected && "border-[color:var(--brand-ink,var(--text-primary))]",
                 className,
@@ -35,7 +36,7 @@ export const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
             {...props}
         >
             {media != null && (
-                <span className="block overflow-hidden bg-muted [&>img]:block [&>img]:w-full">{media}</span>
+                <span className="block shrink-0 overflow-hidden bg-muted [&>img]:block [&>img]:w-full">{media}</span>
             )}
             <span className="block px-3 py-2">
                 <span className="line-clamp-2 text-sm font-medium text-foreground">{title}</span>

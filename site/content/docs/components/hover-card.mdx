@@ -1,0 +1,28 @@
+A preview of a person or a thing: the panel of a [Popover](/docs/components/popover), coming by itself. It comes to a pointer that rests on the trigger or to the keyboard, stays while either is inside, and goes by itself. It takes no focus. A press or a tap keeps it open and moves into it; Down does the same from the keyboard; Escape puts it away. A trigger that is a link is still followed by a mouse or Enter, while a tap shows the card first. Words used as a trigger carry the line under them while their card is up.
+
+## Import
+
+```tsx
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="HoverCard">
+  <HoverCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger asChild><a href="/users/ada">Ada</a></HoverCardTrigger>
+  <HoverCardContent>…</HoverCardContent>
+</HoverCard>
+```
+
+`openDelay` (350) and `closeDelay` (150) are in ms.
+
+## Props
+
+<PropsTable name="HoverCard" />

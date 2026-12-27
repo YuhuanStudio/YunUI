@@ -22,6 +22,8 @@ test("nothing endless runs out of sight on the showcase", async ({ page }) => {
   const running = await page.evaluate(() => document.getAnimations().filter((animation) => {
     const target = (animation.effect as KeyframeEffect | null)?.target;
     if (animation.playState !== "running" || animation.effect?.getTiming().iterations !== Infinity || !target) return false;
+    // what the browser skips is not animated, though it still says "running"
+    if (!target.checkVisibility({ contentVisibilityAuto: true })) return false;
     const box = target.getBoundingClientRect();
     return box.bottom < -200 || box.top > window.innerHeight + 200;
   }).length);

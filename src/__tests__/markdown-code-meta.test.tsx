@@ -1,6 +1,14 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render as draw, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MarkdownRenderer } from "../content/markdown-renderer";
+
+// Content with a tag in it suspends until the HTML parser is here, and under a synchronous `act` nothing would run
+// again after that (see markdown-html-late.test.tsx). Awaited, the order in which things arrive does not matter.
+async function render(element: React.ReactElement) {
+  let view!: ReturnType<typeof draw>;
+  await act(async () => { view = draw(element); });
+  return view;
+}
 
 describe("MarkdownRenderer fenced-code metadata", () => {
   it("maps supported fence metadata through MarkdownRenderer into CodeBlock and onCodeEdit", async () => {
@@ -11,7 +19,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
       "await verifyRoutes(routes);",
       "```",
     ].join("\n");
-    const { container } = render(<MarkdownRenderer content={source} onCodeEdit={onCodeEdit} />);
+    const { container } = await render(<MarkdownRenderer content={source} onCodeEdit={onCodeEdit} />);
 
     await waitFor(() => {
       expect(container.querySelectorAll(".highlighted-line")).toHaveLength(1);
@@ -28,7 +36,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
   });
 
   it("bounds huge info-string highlight ranges to the actual fence lines", async () => {
-    const { container } = render(
+    const { container } = await render(
       <MarkdownRenderer content={["```ts showLineNumbers {1-9007199254740991}", "const a = 1;", "const b = 2;", "```"].join("\n")} />,
     );
 
@@ -45,7 +53,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
       "const second = 2;",
       "\`\`\`",
     ].join("\n");
-    const { container } = render(<MarkdownRenderer content={source} onCodeEdit={onCodeEdit} />);
+    const { container } = await render(<MarkdownRenderer content={source} onCodeEdit={onCodeEdit} />);
 
     await waitFor(() => expect(container.querySelectorAll(".highlighted-line")).toHaveLength(1));
     expect(container.querySelector("img,script,iframe")).toBeNull();
@@ -64,7 +72,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
       "const second = 2;",
       "```",
     ].join("\n");
-    const { container } = render(<MarkdownRenderer content={source} />);
+    const { container } = await render(<MarkdownRenderer content={source} />);
 
     await waitFor(() => expect(container.querySelectorAll(".shiki-wrapper .line")).toHaveLength(2));
     expect(container.querySelector(".code-with-line-numbers")).toBeNull();
@@ -77,7 +85,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
   it("preserves supported Unicode filenames through percent encoding", async () => {
     const filename = "文".repeat(124) + ".tsx";
     const onCodeEdit = vi.fn();
-    render(<MarkdownRenderer content={[`\`\`\`tsx filename="${filename}"`, "const a = 1;", "\`\`\`"].join("\n")} onCodeEdit={onCodeEdit} />);
+    await render(<MarkdownRenderer content={[`\`\`\`tsx filename="${filename}"`, "const a = 1;", "\`\`\`"].join("\n")} onCodeEdit={onCodeEdit} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(onCodeEdit).toHaveBeenCalledWith(expect.objectContaining({ filename }));
   });
@@ -85,7 +93,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
   it("ignores oversized filename metadata", async () => {
     const oversized = "x".repeat(129);
     const onCodeEdit = vi.fn();
-    const { container } = render(
+    const { container } = await render(
       <MarkdownRenderer content={[`\`\`\`ts filename="${oversized}"`, "const a = 1;", "\`\`\`"].join("\n")} onCodeEdit={onCodeEdit} />,
     );
 
@@ -96,7 +104,7 @@ describe("MarkdownRenderer fenced-code metadata", () => {
   });
 
   it("keeps sanitizer metadata narrowly scoped for raw code HTML", async () => {
-    const { container } = render(
+    const { container } = await render(
       <MarkdownRenderer
         content={'<pre><code class="language-js showLineNumbers {2} filename-raw%20source.js" onclick="alert(1)" style="color:red">const a = 1;\nconst b = 2;</code></pre>'}
       />,

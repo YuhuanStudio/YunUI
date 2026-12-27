@@ -76,12 +76,12 @@ export function StateMessage({
             data-size={size}
             role={status === "error" ? "alert" : status === "loading" && said ? "status" : undefined}
             aria-busy={status === "loading" || undefined}
-            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-2", size === "screen" && "max-w-none", className)}
+            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-(--state-width,24rem) gap-2", size === "screen" && "max-w-none", className)}
             {...props}
         >
             {mark}
             {(title != null || description != null) && (
-                <div className={cn("min-w-0 max-w-sm", line && "flex flex-wrap items-baseline gap-x-2")}>
+                <div className={cn("min-w-0 max-w-(--state-width,24rem)", line && "flex flex-wrap items-baseline gap-x-2")}>
                     {title != null && (
                         <Title className={cn("m-0 break-words", !line && "text-balance", line || status === "loading" ? "text-ui text-muted-foreground" : size === "panel" ? "text-ui font-medium text-foreground" : "text-sm font-medium text-foreground", line && status === "error" && "text-error")}>{title}</Title>
                     )}

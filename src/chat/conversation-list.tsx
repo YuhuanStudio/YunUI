@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Pin, PinOff, Search, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Pin, PinOff, Search, Trash2, Download } from "lucide-react";
 import { cn } from "../lib/cn";
 import { onDemand } from "../lib/on-demand";
 import { rovingIndex } from "../lib/roving";
@@ -13,6 +13,26 @@ import { StateMessage } from "../primitives/state-message";
 import type { ConversationMenuItem } from "./conversation-extras";
 
 const extras = onDemand(() => import("./conversation-extras"));
+const exporter = onDemand(() => import("./conversation-export"));
+
+/** What one exported conversation holds. `AgentChat`'s `messages` fit as they are. */
+export interface ConversationExport {
+  messages: readonly ConversationExportMessage[];
+  /** Instead of the row's title. */
+  title?: string;
+}
+
+/** Of each field only plain text and dates are written; markers are left out. */
+export interface ConversationExportMessage {
+  role: string;
+  id?: unknown;
+  name?: unknown;
+  content?: unknown;
+  /** In place of `content`: text parts in order, an artifact by its title. */
+  parts?: readonly unknown[];
+  timestamp?: unknown;
+  sources?: readonly unknown[];
+}
 
 export interface Conversation {
   id: string;
@@ -86,6 +106,16 @@ export interface ConversationListLabels {
   error?: string;
   /** @defaultValue "Retry" */
   retry?: string;
+  /** @defaultValue "Export as Markdown" */
+  exportMarkdown?: string;
+  /** @defaultValue "Export as JSON" */
+  exportJson?: string;
+  /** @defaultValue "Could not export the conversation" */
+  exportFailed?: string;
+  /** Headings in an exported Markdown file. @defaultValue "You", "Assistant" and "Sources" */
+  you?: string;
+  assistant?: string;
+  sources?: string;
 }
 
 export interface ConversationListProps {
@@ -113,6 +143,13 @@ export interface ConversationListProps {
   onArchive?: (id: string, archived: boolean) => void;
   /** The host's own rows in a conversation's menu: export, share, move. */
   actions?: (conversation: Conversation) => readonly ConversationMenuItem[];
+  /**
+   * With it a row's menu offers "Export as Markdown" and "Export as JSON": give what was said in that conversation,
+   * now or when it has been fetched. The file is written and downloaded here.
+   */
+  exportConversation?: (id: string) => ConversationExport | Promise<ConversationExport>;
+  /** @defaultValue both */
+  exportFormats?: readonly ("markdown" | "json")[];
   hasMore?: boolean;
   /** Also asked by itself when the end comes into view. */
   onLoadMore?: () => void;
@@ -295,7 +332,7 @@ const later = (draw: (part: typeof import("./conversation-extras")) => React.Rea
  */
 export function ConversationList({
   items, activeId, onSelect, groupBy, now, locale = "en-US", searchable: hasSearch = false, query: queryProp, onQueryChange, filter = true,
-  onRename, onDelete, onRestore, onPin, onArchive, actions, hasMore = false, onLoadMore, loadingMore = false,
+  onRename, onDelete, onRestore, onPin, onArchive, actions, exportConversation, exportFormats = ["markdown", "json"], hasMore = false, onLoadMore, loadingMore = false,
   loading = false, error, onRetry, header, labels, className,
 }: ConversationListProps) {
   const [ownQuery, setOwnQuery] = useState("");
@@ -305,6 +342,7 @@ export function ConversationList({
   const [menu, setMenu] = useState<{ id: string; at: { top: number; left: number; width: number; height: number } } | null>(null);
   const [deleted, setDeleted] = useState<{ id: string; title: string } | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
   const [cursorId, setCursorId] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -377,15 +415,27 @@ export function ConversationList({
     },
   };
 
+  const exportAs = async (item: Conversation, format: "markdown" | "json") => {
+    setExportFailed(false);
+    try {
+      const [part, data] = await Promise.all([exporter(), exportConversation!(item.id)]);
+      if (!part) return setExportFailed(true);
+      part.saveConversation(format, item.title, data, { you: labels?.you ?? "You", assistant: labels?.assistant ?? "Assistant", sources: labels?.sources ?? "Sources" });
+    } catch {
+      setExportFailed(true);
+    }
+  };
+
   const menuItems = (item: Conversation): ConversationMenuItem[] => [
     ...(onRename ? [{ id: "rename", label: labels?.rename ?? "Rename", icon: <Pencil aria-hidden />, onSelect: () => setRenaming(item.id) }] : []),
     // on touch the pin's button is not drawn, so it is here as well
     ...(onPin ? [{ id: "pin", label: item.pinned ? labels?.unpin ?? "Unpin" : labels?.pin ?? "Pin", icon: item.pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />, onSelect: () => onPin(item.id, !item.pinned) }] : []),
+    ...(exportConversation ? exportFormats.map((format) => ({ id: `export-${format}`, label: format === "json" ? labels?.exportJson ?? "Export as JSON" : labels?.exportMarkdown ?? "Export as Markdown", icon: <Download aria-hidden />, onSelect: () => void exportAs(item, format) })) : []),
     ...(actions?.(item) ?? []),
     ...(onArchive ? [{ id: "archive", label: item.archived ? labels?.unarchive ?? "Unarchive" : labels?.archive ?? "Archive", icon: item.archived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />, onSelect: () => onArchive(item.id, !item.archived) }] : []),
     ...(onDelete ? [{ id: "delete", label: labels?.delete ?? "Delete", icon: <Trash2 aria-hidden />, danger: true, onSelect: () => remove(item.id) }] : []),
   ];
-  const hasMenu = Boolean(onRename || onDelete || onArchive || onPin || actions);
+  const hasMenu = Boolean(onRename || onDelete || onArchive || onPin || actions || exportConversation);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const at = (event.target as Element).closest("[data-id]");
@@ -508,6 +558,7 @@ export function ConversationList({
           onDismiss={() => setDeleted(null)}
         />
       ))}
+      {exportFailed && <StateMessage status="error" size="line" title={labels?.exportFailed ?? "Could not export the conversation"} />}
       {menu && menuItem && later(({ ConversationMenu }) => (
         <ConversationMenu
           at={menu.at}

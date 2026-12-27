@@ -27,13 +27,24 @@ const failures = [];
 // `adapters:*` went 2 to 2.3 with the app's own less-motion switch.
 // The gap work: Input carries prefix, unit, suffix and clear; Picker typed tags; ChatComposer the queue, long paste and
 // quote. The other `*` lines grew by the new components in them, each of which a host only pays for when it imports it.
+// `ai:*` 162 to 171 with ArtifactPanel (and its thread of versions) and CommandOutput (and its ANSI reader): each is
+// paid only by a host that imports it, the sheet and the review of changes are fetched late, and AgentChat did not move.
+// `index:*` 172 to 176 with Tree and ContextMenu, `patterns:*` 136 to 141 with SplitPanes and the handle: each is paid only by a
+// host that imports it. DataTable 26 to 27: a right press on a row must be answered at once (1 KB); its panel comes late.
+// `patterns:Sidebar` 14.5 to 16 with folders (the fold, the rail flyout fetched late); `index:*` 176 to 178 with HoverCard,
+// steps across and folding NavItem rows.
+// 2026-12-27: `Tooltip` that waits until it is wanted, menus and cells that are not redrawn, grammars compiled in slices:
+// about 0.3 KB each in what holds a table or a chat (DataTable 27, `index:*` 183).
+// A long thread keeps its far rows as words and draws them near the screen: 4.6 KB in AgentChat (104, `ai:*` 175, `chat:*` 98)
+// for 32,000 elements down to 3,500 at a thousand messages.
+// Every component brings the theme watcher (src/lib/theme-still.ts, about 1.3 KB): the lines it touches went up by it.
 const BUDGET = {
   // [entry file, export or "*"]: limit
-  "index:Button": 11, "index:Card": 10, "index:Input": 12, "index:Badge": 11.5, "index:Picker": 46.5, "index:Dialog": 4,
-  "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:DataTable": 26, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
-  "ai:AgentChat": 99, "chat:ChatComposer": 73.5, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 113,
-  "index:*": 172, "patterns:*": 136, "ai:*": 162, "chat:*": 96.5, "content:*": 128, "code:*": 20, "charts:*": 28,
-  "pickers:*": 47, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "workflow:*": 20, "adapters:*": 2.3, "theme:*": 1.5,
+  "index:Button": 11.75, "index:Card": 10.75, "index:Input": 13.25, "index:Badge": 12.25, "index:Picker": 47.25, "index:Dialog": 4,
+  "index:DropdownMenu": 8, "index:Select": 9.5, "patterns:StatCard": 12.75, "patterns:DataTable": 28, "patterns:Sidebar": 17.25, "ai:Navbar": 20,
+  "ai:AgentChat": 106.5, "chat:ChatComposer": 74.5, "chat:ChatMessage": 13.25, "model:ModelEntity": 15.25, "code:CodeBlock": 21, "content:MarkdownRenderer": 113,
+  "index:*": 185, "patterns:*": 144.5, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21, "charts:*": 28,
+  "pickers:*": 47.5, "model:*": 23.25, "model-card:*": 17.75, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "adapters:*": 2.3, "theme:*": 2.5,
 };
 
 async function weigh(entry, name) {
@@ -70,6 +81,8 @@ for (const [key, limit] of Object.entries(BUDGET)) {
 // Selectors whose last part names no class, id or attribute: the browser tries them on every element of the host's
 // page. These are the ones there are, each on purpose; a new rule needs a class on its last part.
 const ALLOWED = new Set([
+  // what a part sets on whatever is put inside it: one rule for each thing to be said, in place of one per utility
+  ".yunui-fit > *", ".yunui-fit-width > *", ".yunui-lead > *", ".yunui-meta-line *", ".yunui-meta-line > *",
   "*",
   ".card-col > :where(:has(+ .card-footer))",
   ".code-block pre",
@@ -122,9 +135,6 @@ const ALLOWED = new Set([
   "a",
   "body",
   "button",
-  "html[data-yunui-vt=\"theme\"] *",
-  "html[data-yunui-vt=\"theme\"] *::after",
-  "html[data-yunui-vt=\"theme\"] *::before",
   "input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"range\"]):not([type=\"color\"]):not([type=\"file\"])",
   "label",
   "select",

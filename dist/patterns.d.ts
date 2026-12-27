@@ -205,6 +205,13 @@ interface SidebarNavItem {
     icon?: ElementType;
     /** Extra path prefixes that should also mark this item active. */
     match?: string[];
+    /**
+     * Rows inside this one, which then folds: pressing it opens and shuts, and its own `href` only names it. Shut, the
+     * row you are on stays in sight. In the rail the rows open beside it.
+     */
+    items?: SidebarNavItem[];
+    /** A folder that starts open. One that holds the current page does already. */
+    defaultOpen?: boolean;
 }
 interface SidebarSection {
     /** Optional section heading. */
@@ -261,6 +268,13 @@ interface SidebarProps {
     closeLabel?: string;
     /** While true, the nav (and footer slot) render shimmer skeletons. */
     loading?: boolean;
+    /** The folders that are open, by their `href`; without it the sidebar keeps and remembers its own. */
+    openItems?: string[];
+    onOpenItemsChange?: (hrefs: string[]) => void;
+    /** Said of a shut folder that shows only the current page. @defaultValue "2 more hidden" */
+    hiddenLabel?: (count: number) => string;
+    /** localStorage key for which folders were opened and shut. @defaultValue "yunui-sidebar-open" */
+    foldStorageKey?: string;
     /** sessionStorage key for persisting nav scroll position across navigations. */
     scrollStorageKey?: string;
     /** Fixed application rail or an in-flow shell owned by the host layout. */
@@ -277,7 +291,7 @@ interface SidebarProps {
     ariaLabel?: string;
 }
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
-declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
+declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, openItems, onOpenItemsChange, foldStorageKey, hiddenLabel, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
 
 interface PageHeaderProps {
     /** The page's name: words, or a node (a name with a badge, a rename field). */
@@ -1675,13 +1689,23 @@ interface WorkspaceLayoutProps {
     scroll?: boolean;
     /** Accessible name of the inspector region. */
     detailLabel?: string;
+    /** From `xl` up, a handle between the columns sets the inspector's width. `detailWidth` is then where it rests. */
+    resizable?: boolean;
+    /** The width kept by the host; without it the layout keeps its own. */
+    width?: number;
+    onWidthChange?: (width: number) => void;
+    /** @defaultValue 240 and 640 */
+    detailMin?: number;
+    detailMax?: number;
+    /** @defaultValue "Resize inspector" */
+    resizeLabel?: string;
     className?: string;
 }
 /**
  * Master/detail layout: a flexible list and a fixed-width inspector column, `gap-4`, no rules between
  * them. Below `xl` only the list shows (or both stacked with `stackDetail`).
  */
-declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): React$1.JSX.Element;
+declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scroll, detailLabel, resizable, width, onWidthChange, detailMin, detailMax, resizeLabel, className, }: WorkspaceLayoutProps): React$1.JSX.Element;
 interface GroupLabelProps {
     /** The small label above a card. */
     title: ReactNode;
@@ -2066,6 +2090,8 @@ interface DataTableProps<Row> {
     /** Host controls at the start of the toolbar, such as a search field. */
     toolbar?: ReactNode;
     onRowClick?: (row: Row) => void;
+    /** With `rowMenu`, the same rows also come on a right press, a held finger or Shift+F10. @defaultValue true */
+    rowContextMenu?: boolean;
     /** Items of the menu at the end of a row (`DropdownMenuItem`s). Asked for when the menu opens. */
     rowMenu?: (row: Row) => ReactNode;
     /** A cell in the error state gets a retry button. */
@@ -2138,6 +2164,54 @@ interface InsightCardsProps extends Omit<PagerProps, "children" | "labels" | "ti
 /** Findings one at a time, each a sentence with the visual that shows it: a `Pager` of cards. */
 declare function InsightCards({ insights, status, onRetry, labels, className, ...pager }: InsightCardsProps): React$1.JSX.Element;
 
+interface SplitPaneProps {
+    /** Names the pane in `sizes`, and `active`. */
+    id: string;
+    /** Its name: said with its handle, and written on the switch where panes are shown one at a time. */
+    label: string;
+    /**
+     * How large it starts, in px or as a percentage of the whole. A pane without one takes what is left; when all have
+     * one, the last takes what is left.
+     */
+    defaultSize?: number | `${number}%`;
+    /** @defaultValue 120 */
+    min?: number;
+    max?: number;
+    /** It can be shut towards its side: dragged past half its smallest size, or Enter on its handle. */
+    collapsible?: boolean;
+    className?: string;
+    children?: React$1.ReactNode;
+}
+/** One area of `SplitPanes`. It draws nothing by itself. */
+declare function SplitPane(_: SplitPaneProps): null;
+interface SplitPanesProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "children" | "onChange"> {
+    /** Two or three `SplitPane`. */
+    children: React$1.ReactNode;
+    /** `horizontal`: side by side. `vertical`: one above the other, in a box of a given height. */
+    orientation?: "horizontal" | "vertical";
+    /** Sizes in px by pane id; 0 is shut. Keep what `onSizesChange` gives and they come back. */
+    sizes?: Record<string, number>;
+    defaultSizes?: Record<string, number>;
+    onSizesChange?: (sizes: Record<string, number>) => void;
+    /** Narrower than this, side by side panes are shown one at a time under a switch. 0 never. @defaultValue 560 */
+    stackBelow?: number;
+    /** The pane shown where they are shown one at a time. */
+    active?: string;
+    defaultActive?: string;
+    onActiveChange?: (id: string) => void;
+    /** @defaultValue resize: "Resize {name}", view: "Pane" */
+    labels?: {
+        resize?: (name: string) => string;
+        view?: string;
+    };
+}
+/**
+ * Two or three areas with a handle between them: the short line, which waits faint and comes to where it is pointed at.
+ * Arrows move it, Home and End take it to its ends, a double press puts it back, Enter shuts a pane that may be shut.
+ * The host keeps the sizes. On a phone the panes are shown one at a time.
+ */
+declare function SplitPanes({ children, orientation, sizes, defaultSizes, onSizesChange, stackBelow, active, defaultActive, onActiveChange, labels, className, ...props }: SplitPanesProps): React$1.JSX.Element;
+
 interface InspectorProps extends Omit<React$1.HTMLAttributes<HTMLElement>, "title"> {
     /** What is being edited. */
     title?: React$1.ReactNode;
@@ -2156,9 +2230,12 @@ interface InspectorSectionProps extends Omit<React$1.HTMLAttributes<HTMLDivEleme
 }
 /** A group of an `Inspector`: its children in pairs; an `InspectorRow` takes a whole line. */
 declare function InspectorSection({ title, columns, className, children, ...props }: InspectorSectionProps): React$1.JSX.Element;
-type InspectorRowProps = Omit<FieldProps, "layout">;
-/** A label and, at the far end, its control. It is a `Field`, so the two are tied. */
-declare function InspectorRow({ className, children, ...props }: InspectorRowProps): React$1.JSX.Element;
+type InspectorRowProps = Omit<FieldProps, "layout"> & {
+    /** Classes of the box around the control: 128px wide, and down to 80 where the label needs the room. */
+    controlClassName?: string;
+};
+/** A label and, at the far end, its control, which gives way first where the two do not fit. It is a `Field`, so they are tied. */
+declare function InspectorRow({ className, controlClassName, children, ...props }: InspectorRowProps): React$1.JSX.Element;
 
 type ActionBarTone = "neutral" | "warning" | "error";
 interface ActionBarProps {
@@ -2241,4 +2318,4 @@ declare function peaksOf(samples: Float32Array | readonly number[], bars: number
  */
 declare function audioPeaks(source: string | Blob | ArrayBuffer, bars?: number): Promise<number[]>;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableCellState, type DataTableColumn, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };
+export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableCellState, type DataTableColumn, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };

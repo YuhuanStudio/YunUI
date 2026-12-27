@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentTimeline } from "../ai";
 import { ChatComposer } from "../chat";
 import { CodeBlock } from "../content";
@@ -68,6 +68,7 @@ describe("source and package regression contracts", () => {
     });
 
     it("makes scrollable agent output and approval arguments keyboard reachable", () => {
+        const wide = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
         render(
             <AgentTimeline
                 blocks={[
@@ -88,6 +89,7 @@ describe("source and package regression contracts", () => {
 
         expect(screen.getByRole("region", { name: "Run output" })).toHaveAttribute("tabindex", "0");
         expect(screen.getByRole("region", { name: "Approve command: shell" })).toHaveAttribute("tabindex", "0");
+        wide.mockRestore();
     });
 
     it("allows long session names to shrink without displacing status badges", () => {

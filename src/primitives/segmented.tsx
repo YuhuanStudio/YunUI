@@ -51,7 +51,7 @@ export type SegmentedProps<T = string> = SegmentedSingleProps<T> | SegmentedMult
 const GAP = 2;
 const track = "rounded-2xl bg-(--tray-track,var(--bg-elevated)) p-0.5";
 const segment = "inline-flex h-6 items-center justify-center gap-1.5 rounded-full px-2.5 py-0 text-xs font-medium whitespace-nowrap";
-const motion = "transition-[color,background-color] duration-(--dur-fast) ease-(--ease-standard) focus-ring";
+const motion = "transition-[color,background-color] duration-(--dur-fast) ease-(--ease-standard)";
 
 /**
  * A few choices that stay in sight. One of them on is a tray with a sliding highlight; `multiple` makes them
@@ -75,7 +75,7 @@ export function Segmented<T = string>(props: SegmentedProps<T>) {
                             aria-pressed={on}
                             title={opt.desc}
                             onClick={() => props.onChange(on ? props.value.filter((v) => v !== opt.value) : [...props.value, opt.value])}
-                            className={cn(segment, motion, "h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-primary text-primary-foreground [--color-muted-foreground:var(--color-primary-foreground)] [--text-tertiary:var(--color-primary-foreground)]" : "bg-hover text-soft hover:bg-selected hover:text-foreground")}
+                            className={cn(segment, motion, "focus-ring h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-primary text-primary-foreground [--color-muted-foreground:var(--color-primary-foreground)] [--text-tertiary:var(--color-primary-foreground)]" : "bg-hover text-soft hover:bg-selected hover:text-foreground")}
                         >
                             {opt.icon && <opt.icon size={13} aria-hidden />}
                             {opt.label}
@@ -221,7 +221,7 @@ function BalancedSegments<T>({ options, value, onChange, disabled, fill, classNa
                                     title={opt.desc}
                                     onClick={() => onChange(opt.value)}
                                     // a label longer than the whole line breaks inside its capsule, never touching its ends
-                                    className={cn(segment, motion, fill && "h-auto min-h-6 whitespace-normal py-0.5 text-center leading-tight", "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-[color:var(--brand-ink,var(--text-primary))] ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
+                                    className={cn(segment, motion, "focus-ring-inset", fill && "h-auto min-h-6 whitespace-normal py-0.5 text-center leading-tight", "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-[color:var(--brand-ink,var(--text-primary))] ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
                                 >
                                     {body(opt)}
                                 </button>

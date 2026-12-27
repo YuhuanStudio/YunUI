@@ -1,0 +1,37 @@
+A `DropdownMenu` at a point: a right press, a held finger, Shift+F10 or the Menu key. The row it speaks for keeps the line while it is open.
+
+## Import
+
+```tsx
+import { ContextMenu, DropdownMenuItem } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="ContextMenu">
+  <ContextMenuDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+const items = (file) => <DropdownMenuItem onSelect={() => remove(file)}>Delete</DropdownMenuItem>;
+
+<ContextMenu menu={(target) => { const file = fileAt(target); return file ? items(file) : null; }}>
+  <ul>…</ul>
+</ContextMenu>
+```
+
+The items are the `DropdownMenu` parts, so the same function fills a row's "more" button. One `ContextMenu` serves a whole list: `menu` is asked for what was pressed, and `null` leaves the browser's menu. Text fields, links, selected text and anything marked `data-native-menu` keep the browser's menu too.
+
+## In a table and a tree
+
+`DataTable` with `rowMenu` has it already (`rowContextMenu={false}` to leave it out). `Tree` takes `menu`.
+
+<ComponentPreview title="DataTable">
+  <ContextMenuTableDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="ContextMenu" />

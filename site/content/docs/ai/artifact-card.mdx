@@ -41,6 +41,23 @@ import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
 />
 ```
 
+## Reviewing changes
+
+With `review`, each file of `changes`, or each of its `hunks`, is accepted, rejected or left. The row says the answer in place, with a way back, and nothing moves. Keys: A accepts, R rejects, U takes it back, the arrows (or J and K) move; after an answer the next open change is taken. The foot has a square for each change up to nine, shares of nine beyond, the count of what is left and "Accept all". The host keeps `decisions` (or `defaultDecisions`) and applies them; `disabled` holds them while it does.
+
+<ComponentPreview title="Reviewing changes">
+  <ArtifactReviewDemo />
+</ComponentPreview>
+
+```tsx
+<ArtifactCard
+  kind="diff"
+  title="Nightly export"
+  changes={[{ name: "src/schedule.ts", hunks: [{ id: "when", title: "When it runs", lines }] }]}
+  review={{ decisions, onDecisionsChange: setDecisions }}
+/>
+```
+
 ## A file of its own
 
 A change takes `actions`, drawn beside its row, and a `hint` said when the row is pointed at. A long list can be folded again (`changeLabels.fewerFiles`).

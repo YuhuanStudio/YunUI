@@ -1,0 +1,40 @@
+What an assistant made, opened beside the thread that made it: versions, preview or source, copy, download, full width and close. Open it from an [ArtifactCard](/docs/ai/artifact-card); the card that is open takes `active` and wears the line at its left.
+
+## Import
+
+```tsx
+import { ArtifactPanel } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="ArtifactPanel">
+  <ArtifactPanelDemo />
+</ComponentPreview>
+
+## Usage
+
+Give the thread as `children` and the panel opens beside it. The thread is never rebuilt: the handle between them is dragged (or moved with the arrows, Home and End; a double press resets it), and full width covers the thread without changing its width. Where the two have less than 660px, the panel is a sheet: a bottom card on a phone, with the versions and actions at its foot. Without `children` the panel stands alone.
+
+```tsx
+import { AgentChat, ArtifactPanel } from "@yuhuanowo/yunui/ai";
+
+<ArtifactPanel
+  open={open !== null}
+  onOpenChange={(next) => !next && setOpen(null)}
+  title="Release notes"
+  kind="document"
+  filename="release-notes.md"
+  versions={[{ id: "v1", note: "First draft", source: markdown, preview: <MarkdownRenderer content={markdown} /> }]}
+>
+  <AgentChat messages={messages} composer={composer} />
+</ArtifactPanel>
+```
+
+## Versions
+
+`versions` run from the oldest to the newest. Up to twelve, each has a short line of its own, the one on screen in ink; past that they are stepped through as "3 / 14". Left uncontrolled, the panel shows the newest and follows each new one, until the reader goes back to an older one. `note` says in a few words what a version changed, and `streaming` marks the one still being written.
+
+## Props
+
+<PropsTable name="ArtifactPanel" />

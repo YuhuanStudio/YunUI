@@ -1,0 +1,62 @@
+A list of things that hold other things. The host has the nodes; the tree says what is open, chosen, renamed and moved.
+
+A faint branch runs under each folder's arrow, from its first child to its last. A chosen row lights the piece of branch beside it with the short line, chosen neighbours as one length; rows of the top level do the same one step out. Pointing at a row gives it a ground from its own level to the edge, and no line.
+
+## Import
+
+```tsx
+import { Tree, moveTreeNodes } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+Press a row, hold Ctrl or Command and Shift to choose several, double press a name to change it, drag rows into folders, and press with the other button for the menu. Shut a folder that holds a chosen row: its piece of branch keeps a short stub.
+
+<ComponentPreview title="Tree">
+  <TreeDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<Tree
+  aria-label="Project files"
+  nodes={nodes}
+  onRename={rename}
+  onMove={(move) => setNodes((now) => moveTreeNodes(now, move))}
+  onLoadChildren={load}
+  menu={(node, ids) => <DropdownMenuItem onSelect={() => remove(ids)}>Delete</DropdownMenuItem>}
+/>
+```
+
+A node is `{ id, label, icon, children, hasChildren, meta, disabled }`. A folder that is not loaded yet has `hasChildren` and no `children`: `onLoadChildren` is asked when it opens, and the line breathes until the children arrive. A promise that rejects is shown on the row; opening it again asks again.
+
+`expanded`, `selected` and `renaming` can be held by the host, each with its `on…Change`.
+
+## Large trees
+
+From 100 rows only those near sight are drawn, whether the tree scrolls in its own `maxHeight` or with the page. This one has 5,050 rows.
+
+<ComponentPreview title="5,000 nodes">
+  <TreeLargeDemo />
+</ComponentPreview>
+
+## Keyboard
+
+Up and Down move, Right opens a folder or goes into it, Left shuts it or goes out. Home and End go to the ends. Letters go to the next name that starts with them. `*` opens every folder beside this one. Enter opens the thing, F2 changes its name. With several: Space takes or leaves a row, Shift and the arrows take a run, Ctrl or Command A takes all.
+
+Alt and the arrows move rows: Up and Down among their neighbours, Right into the folder above, Left out of the folder. Shift+F10 opens the menu.
+
+On touch a row is dragged by its grip, so the list can still be scrolled.
+
+## Dragging
+
+The row comes up into the hand, with the other chosen rows gathered under it. The rest step aside and one place opens where it would land; the branch they would hang from turns to ink, and the line grows out of it at that place. Move sideways to go a level out or in. Over a folder the row steps beside its name; a shut folder opens after a moment, while its line grows. Letting go lands it; Escape, a refused place or a host that does not change `nodes` sends it home. With less motion asked for, everything is simply where it is.
+
+## Words
+
+`labels={{ empty, emptyFolder, loading, failed, rename, move, holds, moved, menu }}` replaces the English defaults.
+
+## Props
+
+<PropsTable name="Tree" />

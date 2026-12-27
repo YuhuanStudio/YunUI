@@ -2,7 +2,7 @@
 
 /** Live examples for the flow around the messages: turn anchor, queue, long paste, quoting and the history list. */
 import { useEffect, useRef, useState } from "react";
-import { Download, History, SquarePen } from "lucide-react";
+import { History, SquarePen } from "lucide-react";
 import { Button, Popover, PopoverAnchor, PopoverContent, Sheet } from "yunui";
 import { AgentChat, type AgentChatMessage } from "yunui/ai";
 import { ConversationList, type Conversation } from "yunui/conversations";
@@ -153,7 +153,8 @@ function useHistory() {
     onArchive: (id: string, archived: boolean) => patch(id, { archived }),
     onDelete: (id: string) => { const item = items.find((c) => c.id === id); if (item) gone.current.set(id, item); setItems((all) => all.filter((c) => c.id !== id)); },
     onRestore: (id: string) => { const item = gone.current.get(id); if (item) setItems((all) => [...all, item]); },
-    actions: () => [{ id: "export", label: "Export", icon: <Download aria-hidden />, onSelect: () => {} }],
+    // what was said is the host's: here, two lines made from the title
+    exportConversation: (id: string) => ({ messages: [{ role: "user", content: items.find((c) => c.id === id)?.title ?? "" }, { role: "assistant", content: "Here is what I found." }] }),
   };
 }
 

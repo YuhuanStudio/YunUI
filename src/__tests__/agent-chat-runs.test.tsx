@@ -1,8 +1,10 @@
 import { act, fireEvent, render } from "@testing-library/react";
+import { createRef } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { AgentChat, type AgentChatMessage } from "../ai/agent-chat";
+import { ChatMessageList, type ChatMessageListHandle } from "../chat/chat-message-list";
 
 const composer = { value: "", onChange: () => {}, onSend: () => {} };
 const say = (i: number): AgentChatMessage => ({ id: `m${i}`, role: i % 2 ? "assistant" : "user", content: `message ${i}` });
@@ -68,12 +70,12 @@ test("while words stream, a decision that arrives with no click is drawn with th
     />
   );
   try {
-    flushSync(() => root.render(chat("one", "first")));
-    // only words and what a host writes inline changed: this waits for the deferred render
-    flushSync(() => root.render(chat("one two", "second")));
-    expect(host.textContent).toContain("first");
-    await vi.waitFor(() => expect(host.textContent).toContain("second"));
-    flushSync(() => root.render(chat("one two three", "third", "approved")));
+    flushSync(() => root.render(chat("one", "zero")));
+    // words and what a host writes inline: the words go to their answer, the rest waits for a pause
+    flushSync(() => root.render(chat("one two", "first")));
+    expect(host.textContent).toContain("zero");
+    await vi.waitFor(() => expect(host.textContent).toContain("first"));
+    flushSync(() => root.render(chat("one two more three", "third", "approved")));
     expect(host.textContent).toContain("third");
   } finally {
     flushSync(() => root.unmount());
@@ -92,6 +94,7 @@ test("rows far from the screen wait for new handlers, and have them before anyth
     unobserve() {}
     disconnect() {}
   });
+  vi.stubGlobal("CSS", undefined); // every row drawn: this is about the drawn ones
   try {
     const messages = Array.from({ length: 60 }, (_, i) => say(i));
     let drawn = 0, pressed = "";
@@ -136,3 +139,51 @@ test("a prompt of several lines is shown as it was typed", () => {
   const view = render(<AgentChat messages={[{ id: "a", role: "user", content: "first line\nsecond line" }]} composer={composer} />);
   expect(view.getByText(/second line/)).toHaveClass("whitespace-pre-wrap");
 });
+
+test("a streamed word draws no finished row, whatever the host writes inline, and its handlers are still the newest", () => {
+  let drawn = 0, pressed = "";
+  const Mark = () => { drawn += 1; return <span>copy</span>; };
+  const done = Array.from({ length: 30 }, (_, i) => say(i));
+  const chat = (words: string) => <AgentChat composer={composer} messages={[...done, { id: "live", role: "assistant", content: words, streaming: true }]} renderActions={(id) => <button data-id={id} onClick={() => (pressed = `${words} ${id}`)}><Mark /></button>} />;
+  const view = render(chat("one"));
+  drawn = 0;
+  view.rerender(chat("one two"));
+  // the streaming row only
+  expect(drawn).toBeLessThanOrEqual(1);
+  fireEvent.click(view.container.querySelector('[data-id="m1"]')!);
+  expect(pressed).toBe("one two m1");
+});
+
+test("a row is left undrawn only after two frames of its own, however many are waiting", async () => {
+  const frames: (() => void)[] = [];
+  const frame = () => frames.splice(0).forEach((task) => task());
+  vi.stubGlobal("requestAnimationFrame", (task: () => void) => frames.push(task));
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  vi.stubGlobal("CSS", { supports: () => true });
+  try {
+    const rows = (ids: number[]) => <ChatMessageList>{ids.map((id) => <div key={id} className="yunui-chat-row" data-id={id} />)}</ChatMessageList>;
+    const view = render(rows([1]));
+    const marked = (id: number) => view.container.querySelector<HTMLElement>(`[data-id="${id}"]`)!.style.contentVisibility || "";
+    frame();
+    view.rerender(rows([1, 2]));
+    await Promise.resolve();
+    frame();
+    // the first has had its two, but it is still the newest: what is being written is never skipped, or it would keep
+    // an old height while it grows out of sight and move under the reader's finger when they come back
+    expect(marked(1)).toBe("");
+    expect(marked(2)).toBe("");
+    frame();
+    frame();
+    expect(marked(1)).toBe("auto");
+    expect(marked(2)).toBe("");
+    // one loaded above it does not take its place
+    view.rerender(rows([0, 1, 2]));
+    await Promise.resolve();
+    for (let i = 0; i < 4; i++) frame();
+    expect(marked(0)).toBe("auto");
+    expect(marked(2)).toBe("");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+

@@ -18,36 +18,69 @@ import type { ChatSelection, ChatSelectionAction } from "./quote-toolbar";
  * is scrolled back to. Find in page, selection, focus and readers reach the rows all the same. The mark stays on:
  * taking it off the rows near the view laid each one out again as it passed, and cost more than it saved.
  */
-function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>) {
-  const state = useRef({ seen: new WeakSet<HTMLElement>(), fresh: [] as HTMLElement[], frame: 0, count: 0 });
-  const rows = useRef<HTMLCollectionOf<HTMLElement> | null>(null);
-
-  // after every render of the list: rows come with its children
+function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>, hasRows: boolean) {
   useEffect(() => {
     const root = scroller.current;
-    if (!root || typeof CSS === "undefined" || !CSS.supports?.("content-visibility", "auto")) return;
-    const all = (rows.current ??= root.getElementsByClassName("yunui-chat-row") as HTMLCollectionOf<HTMLElement>);
-    const now = state.current;
-    const first = all[0], last = all[all.length - 1];
-    // a streamed word changes no row: look only when rows came or went
-    if (all.length === now.count && (!first || now.seen.has(first)) && (!last || now.seen.has(last))) return;
-    now.count = all.length;
-    for (const row of all) {
-      if (now.seen.has(row)) continue;
-      now.seen.add(row);
-      now.fresh.push(row);
-    }
-    // two frames: the first may be the one that draws the new rows
-    now.frame ||= requestAnimationFrame(() => {
-      now.frame = requestAnimationFrame(() => {
-        now.frame = 0;
-        for (const row of now.fresh.splice(0)) row.style.contentVisibility = "auto";
+    if (!root || typeof MutationObserver === "undefined" || typeof CSS === "undefined" || !CSS.supports?.("content-visibility", "auto")) return;
+    const seen = new WeakSet<HTMLElement>(), fresh: HTMLElement[] = [];
+    let frame = 0;
+    let newest: HTMLElement | undefined;
+    // Two frames, so that a row has been laid out once and its height is remembered. Each lot waits for its own two:
+    // a row that came while another lot was waiting would be marked before it was ever drawn, and stand at the
+    // estimate until scrolled to.
+    const mark = () => {
+      frame ||= requestAnimationFrame(() => {
+        const batch = fresh.splice(0);
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          for (const row of batch) {
+            // The newest one is still being written: skipped while it grows out of sight, it would keep its old height
+            // until the reader came back, and then move under their finger. It is let go when another follows it.
+            if (!newest?.isConnected || newest.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              if (newest) newest.style.contentVisibility = "auto";
+              newest = row;
+            } else row.style.contentVisibility = "auto";
+          }
+          if (fresh.length) mark();
+        });
       });
+    };
+    const take = (one: HTMLElement) => {
+      // rows that come in runs (`AgentChat`) are skipped a run at a time
+      const run = one.parentElement;
+      const row = run?.dataset.yunui === "chat-run" ? run : one;
+      if (seen.has(row)) return;
+      seen.add(row);
+      fresh.push(row);
+      mark();
+    };
+    const look = (node: Node) => {
+      if (!(node instanceof HTMLElement)) return;
+      if (node.classList.contains("yunui-chat-row")) return take(node);
+      for (const row of node.getElementsByClassName("yunui-chat-row")) take(row as HTMLElement);
+    };
+    look(root);
+    // only what is added is looked at: asking a long thread for all its rows after every render walked all of it
+    const watch = new MutationObserver((records) => {
+      for (const record of records) record.addedNodes.forEach(look);
     });
-  });
-
-  useEffect(() => () => { cancelAnimationFrame(state.current.frame); state.current.frame = 0; }, []);
+    watch.observe(root, { childList: true, subtree: true });
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [scroller, hasRows]);
 }
+
+/** What draws rows late plugs into this to learn whose move each scroll was. */
+export interface ChatListMoves {
+  scroller: React.RefObject<HTMLDivElement | null>;
+  /** Rows above the line being read have grown by this much. */
+  shift: (by: number) => void;
+  /** Told of every write of the list's own, and of every scroll. */
+  watcher: { wrote: (to: number) => void; scrolled: (el: HTMLDivElement) => void; tell: () => void } | null;
+}
+export const ChatListMovesContext = React.createContext<ChatListMoves | null>(null);
 
 // only a list whose host does something with a selection fetches the bar for it
 const toolbar = onDemand(() => import("./quote-toolbar"));
@@ -198,7 +231,7 @@ export function ChatMessageList({
   const [fresh, setFresh] = useState(0);
   const hasChildren = React.Children.count(children) > 0;
 
-  useSkipFarRows(scrollRef);
+  useSkipFarRows(scrollRef, hasChildren);
 
   // the scrolling is one object for the life of the list; it reads the newest props from here
   const props = useRef({ autoScroll, turnAnchor, onReachTop, loadingOlder, stickThreshold });
@@ -226,16 +259,8 @@ export function ChatMessageList({
     };
   }, [autoScroll, hasChildren, scroll]);
 
-  const press = (event: React.MouseEvent<HTMLButtonElement>, act: () => void) => {
-    // the control is about to hide: a keyboard user's focus goes to the list, not to nothing
-    if (document.activeElement === event.currentTarget) scrollRef.current?.focus({ preventScroll: true });
-    act();
-  };
-  const previous = labels?.previousTurn ?? "Previous question";
-  const next = labels?.nextTurn ?? "Next question";
-  const floating = "border border-border bg-popover text-foreground shadow-raised";
-
   return (
+    <ChatListMovesContext.Provider value={scroll.moves}>
     <ChatListContext.Provider value={scroll.handle}>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
@@ -269,7 +294,7 @@ export function ChatMessageList({
           )}
         </div>
         {loadingOlder && hasChildren ? (
-          <div role="status" data-yunui="chat-loading-older" className={cn("pointer-events-none absolute left-1/2 top-2 flex h-7 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs", floating)}>
+          <div role="status" data-yunui="chat-loading-older" className={cn("pointer-events-none absolute left-1/2 top-2 flex h-7 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs", FLOATING)}>
             <SpinnerGlyph className="size-3.5 text-muted-foreground" />
             {labels?.loadingOlder ?? "Loading earlier messages"}
           </div>
@@ -280,30 +305,51 @@ export function ChatMessageList({
           </React.Suspense>
         ) : null}
         {autoScroll && hasChildren ? (
-          <div
-            data-yunui="chat-list-jumps"
-            data-visible={away}
-            className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none [&[data-visible=true]>*]:pointer-events-auto"
-          >
-            {turnNavigation ? (
-              <div className={cn("flex h-7 items-center rounded-full px-px", floating)}>
-                <IconAction label={previous} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(-1)}><ArrowUp aria-hidden /></IconAction>
-                <IconAction label={next} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(1)}><ArrowDown aria-hidden /></IconAction>
-              </div>
-            ) : null}
-            <JumpToLatest
-              visible={away}
-              count={away ? fresh : 0}
-              countLabel={labels?.newMessages}
-              label={jumpToLatestLabel}
-              onClick={(event) => press(event, scroll.handle.scrollToLatest)}
-            />
-          </div>
+          <Jumps scroll={scroll} scroller={scrollRef} away={away} fresh={fresh} turnNavigation={turnNavigation} label={jumpToLatestLabel} previous={labels?.previousTurn} next={labels?.nextTurn} countLabel={labels?.newMessages} />
         ) : null}
       </div>
     </ChatListContext.Provider>
+    </ChatListMovesContext.Provider>
   );
 }
+
+/**
+ * The arrows back to the newest words and between questions. Apart from the list, which draws again whenever its
+ * rows do: these change only when the reader leaves or returns, or something arrives below.
+ */
+const Jumps = React.memo(function Jumps({ scroll, scroller, away, fresh, turnNavigation, label, previous = "Previous question", next = "Next question", countLabel }: {
+  scroll: ReturnType<typeof createScroll>;
+  scroller: React.RefObject<HTMLDivElement | null>;
+  away: boolean;
+  fresh: number;
+  turnNavigation: boolean;
+  label: string;
+  previous?: string;
+  next?: string;
+  countLabel?: (count: number) => string;
+}) {
+  const press = (event: React.MouseEvent<HTMLButtonElement>, act: () => void) => {
+    // the control is about to hide: a keyboard user's focus goes to the list, not to nothing
+    if (document.activeElement === event.currentTarget) scroller.current?.focus({ preventScroll: true });
+    act();
+  };
+  return (
+    <div
+      data-yunui="chat-list-jumps"
+      data-visible={away}
+      className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none [&[data-visible=true]>*]:pointer-events-auto"
+    >
+      {turnNavigation ? (
+        <div className={cn("flex h-7 items-center rounded-full px-px", FLOATING)}>
+          <IconAction label={previous} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(-1)}><ArrowUp aria-hidden /></IconAction>
+          <IconAction label={next} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(1)}><ArrowDown aria-hidden /></IconAction>
+        </div>
+      ) : null}
+      <JumpToLatest visible={away} count={away ? fresh : 0} countLabel={countLabel} label={label} onClick={(event) => press(event, scroll.handle.scrollToLatest)} />
+    </div>
+  );
+});
+const FLOATING = "border border-border bg-popover text-foreground shadow-raised";
 
 /**
  * Where the list stands, kept outside React: nothing renders while it scrolls. Three states: following the newest
@@ -330,14 +376,34 @@ function createScroll(
   let last: Element | null = null;
   let asked: Element | null = null;
   let mark: Mark | null = null;
-  let marked: HTMLCollectionOf<Element> | null = null;
-  let markedIn: Element | null = null;
+  /**
+   * The rows, listed once and again only after one came or went. A live collection walks the whole list again after
+   * any change in it, so a long thread was walked for every streamed word and every frame that followed one.
+   */
+  let listed: Element[] | null = null;
+  let watched: Element | null = null;
+  let watch: MutationObserver | null = null;
+  const holdsRows = (node: Node) => node instanceof Element && (node.classList.contains("yunui-chat-row") || node.getElementsByClassName("yunui-chat-row").length > 0);
+  const note = (records: MutationRecord[]) => {
+    if (listed && records.some((record) => Array.from(record.addedNodes).some(holdsRows) || Array.from(record.removedNodes).some(holdsRows))) listed = null;
+  };
 
   /** `AgentChat` boxes each message; a list given plain rows has them as its own children. */
   const rows = (): ArrayLike<Element> => {
     const el = scroller.current!;
-    if (markedIn !== el) marked = (markedIn = el).getElementsByClassName("yunui-chat-row");
-    return marked!.length ? marked! : el.firstElementChild?.children ?? [];
+    if (watched !== el && typeof MutationObserver !== "undefined") {
+      watch?.disconnect();
+      watch = new MutationObserver(note);
+      watch.observe((watched = el), { childList: true, subtree: true });
+      listed = null;
+    }
+    // what changed a moment ago is heard of now, not a task later
+    if (watch) note(watch.takeRecords());
+    if (!listed || !watch) listed = Array.from(el.getElementsByClassName("yunui-chat-row"));
+    // none yet: then these are asked again next time
+    if (listed.length) return listed;
+    listed = null;
+    return el.firstElementChild?.children ?? [];
   };
   const own = (row: Element) => (row.matches(OWN) ? row : row.querySelector(OWN));
   const box = (node: Element) => node.closest(".yunui-chat-row") ?? node;
@@ -353,7 +419,9 @@ function createScroll(
     const el = scroller.current!;
     el.scrollTop = value;
     lastTop = el.scrollTop;
+    moves.watcher?.wrote(lastTop);
   };
+  const moves: ChatListMoves = { scroller, shift: (by) => { put(scroller.current!.scrollTop + by); remember(); }, watcher: null };
   /** The last row there was when the newest was in view: the messages after it are new to the reader. */
   let seen: Element | null = null;
   const tally = () => {
@@ -525,6 +593,7 @@ function createScroll(
 
   return {
     settle,
+    moves,
     start: () => {
       const el = scroller.current;
       if (!el) return;
@@ -535,11 +604,14 @@ function createScroll(
     stop: () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(marking);
+      watch?.disconnect();
+      watch = watched = listed = null;
       frame = marking = 0;
     },
     scrolled: () => {
       const el = scroller.current;
       if (!el) return;
+      moves.watcher?.scrolled(el);
       // moved by someone else (find in page, a scrollbar, the host): a held turn is let go
       if (held && !frame && Math.abs(el.scrollTop - lastTop) > 2) held = false;
       // Our own steps only ever move down while following; a move up is the person reading back.
@@ -549,6 +621,7 @@ function createScroll(
       show();
       reach();
       rememberSoon();
+      moves.watcher?.tell();
     },
     touched: () => {
       held = false;

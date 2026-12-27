@@ -78,6 +78,55 @@ export function useKeptRef<T>(kept: React.RefObject<T | null>, forwarded: React.
     );
 }
 
+type Props = Record<string, unknown>;
+
+/**
+ * The child an `asChild` part can draw itself, without the two components of a Radix `Slot`: one ordinary element.
+ * Null for anything `Slot` has its own answer to (a `Slottable`, a lazy element from the server, a fragment).
+ */
+export function plainChild(children: React.ReactNode): React.ReactElement<Props> | null {
+    if (!React.isValidElement<Props>(children) || children.type === React.Fragment) return null;
+    return typeof children.type === "function" && "__radixId" in children.type ? null : children;
+}
+
+/** `props` laid on `child` as Radix's `Slot` lays them: both handlers (the child's first), styles and classes joined. */
+export function useSlotted(child: React.ReactElement<Props> | null, props: Props, ref: React.RefCallback<HTMLElement>) {
+    const own = child?.props.ref as React.Ref<HTMLElement> | undefined;
+    const both = React.useCallback(
+        (node: HTMLElement | null) => {
+            const left = [ref, own].map((each) => {
+                if (typeof each === "function") {
+                    const cleanup = each(node);
+                    return typeof cleanup === "function" ? cleanup : () => each(null);
+                }
+                if (!each) return undefined;
+                each.current = node;
+                return () => { each.current = null; };
+            });
+            return () => left.forEach((leave) => leave?.());
+        },
+        [ref, own],
+    );
+    if (!child) return null;
+    const merged: Props = { ...props, ...child.props };
+    for (const name in child.props) {
+        const theirs = props[name];
+        const mine = child.props[name];
+        if (/^on[A-Z]/.test(name)) {
+            if (theirs && mine) {
+                merged[name] = (...args: unknown[]) => {
+                    const result = (mine as (...a: unknown[]) => unknown)(...args);
+                    (theirs as (...a: unknown[]) => unknown)(...args);
+                    return result;
+                };
+            } else if (theirs) merged[name] = theirs;
+        } else if (name === "style") merged[name] = { ...(theirs as object), ...(mine as object) };
+        else if (name === "className") merged[name] = [theirs, mine].filter(Boolean).join(" ");
+    }
+    merged.ref = own ? both : ref;
+    return React.cloneElement(child, merged);
+}
+
 /** The host's handler first; ours unless it prevented the default. */
 export function chain<E extends { defaultPrevented: boolean }>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
     return (event: E) => {

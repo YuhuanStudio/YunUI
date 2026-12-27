@@ -18,7 +18,7 @@ export interface InspectorProps extends Omit<React.HTMLAttributes<HTMLElement>, 
 export const Inspector = React.forwardRef<HTMLElement, InspectorProps>(function Inspector({ title, action, className, children, ...props }, ref) {
     const titleId = React.useId();
     return (
-        <section ref={ref} aria-labelledby={title != null ? titleId : undefined} data-yunui="inspector" className={cn("w-full max-w-64 overflow-hidden rounded-2xl border border-border bg-card text-foreground", className)} {...props}>
+        <section ref={ref} aria-labelledby={title != null ? titleId : undefined} data-yunui="inspector" className={cn("w-full max-w-64 in-data-[yunui=split-pane]:max-w-none in-data-resizable:max-w-none overflow-hidden rounded-2xl border border-border bg-card text-foreground", className)} {...props}>
             {title != null || action != null ? (
                 <header className="flex min-h-8 items-center justify-between gap-2 pl-3 pr-2 pt-2">
                     <span id={titleId} className="min-w-0 truncate text-ui font-semibold">{title}</span>
@@ -47,13 +47,17 @@ export function InspectorSection({ title, columns = 2, className, children, ...p
     );
 }
 
-export type InspectorRowProps = Omit<FieldProps, "layout">;
+export type InspectorRowProps = Omit<FieldProps, "layout"> & {
+    /** Classes of the box around the control: 128px wide, and down to 80 where the label needs the room. */
+    controlClassName?: string;
+};
 
-/** A label and, at the far end, its control. It is a `Field`, so the two are tied. */
-export function InspectorRow({ className, children, ...props }: InspectorRowProps) {
+/** A label and, at the far end, its control, which gives way first where the two do not fit. It is a `Field`, so they are tied. */
+export function InspectorRow({ className, controlClassName, children, ...props }: InspectorRowProps) {
+    const box = cn("w-32 min-w-20 shrink", controlClassName);
     return (
-        <Field {...props} layout="row" className={cn("col-span-full [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:py-1", className)}>
-            {typeof children === "function" ? (control) => <div className="w-32 shrink-0">{children(control)}</div> : <div className="flex w-32 shrink-0 justify-end">{children}</div>}
+        <Field {...props} layout="row" className={cn("col-span-full [&>div]:gap-3 [&>div>div]:basis-auto [&>div>span]:min-w-20 [&>div>span]:shrink-[9999] [&_label]:text-xs [&_label]:font-normal [&_label]:text-muted-foreground [&>div]:py-1", className)}>
+            {typeof children === "function" ? (control) => <div className={box}>{children(control)}</div> : <div className={cn("flex justify-end", box)}>{children}</div>}
         </Field>
     );
 }

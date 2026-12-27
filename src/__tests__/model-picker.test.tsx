@@ -72,7 +72,7 @@ describe("ModelSelect (on Picker)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Select a model/ }));
     const detail = (await screen.findByText("an-id")).closest("span")!;
     expect(detail.className).toMatch(/whitespace-nowrap/);
-    expect(detail.className).toContain("[&_*]:text-2xs");
+    expect(detail.className).toContain("yunui-meta-line");
     expect(screen.getByText("18.9 GB").closest("span")!.className).toContain("[&_*]:text-xs");
   });
   it("the filter menu lists the providers and narrows to one", async () => {

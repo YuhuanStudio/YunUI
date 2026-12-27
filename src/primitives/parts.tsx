@@ -81,7 +81,7 @@ export const IconAction = forwardRef<HTMLButtonElement, ActionProps & { label: s
             type="button"
             aria-label={label}
             title={label}
-            className={cn("inline-flex shrink-0 items-center justify-center transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 focus-ring", ICON_ACTION[size], TONE[tone], className)}
+            className={cn("inline-flex shrink-0 items-center justify-center transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 focus-ring-inset", ICON_ACTION[size], TONE[tone], className)}
             {...props}
         >
             {children}
@@ -96,7 +96,7 @@ export const TextAction = forwardRef<HTMLButtonElement, Omit<ActionProps, "size"
         <button
             ref={ref}
             type="button"
-            className={cn("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3 focus-ring", size === "sm" ? "h-6 rounded-full px-2 text-2xs" : "h-7 rounded-full px-2.5 text-xs", TONE[tone], className)}
+            className={cn("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3 focus-ring-inset", size === "sm" ? "h-6 rounded-full px-2 text-2xs" : "h-7 rounded-full px-2.5 text-xs", TONE[tone], className)}
             {...props}
         >
             {children}

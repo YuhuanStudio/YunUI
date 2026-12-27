@@ -41,6 +41,14 @@ Markdown 輸入中的原始 HTML 會在標題 ID 產生後、KaTeX 數學公式�
 <MarkdownRenderer content={markdown} linkOrigin="https://example.com" />
 ```
 
+## 表格
+
+每個表格下方都可以複製，或下載 CSV。一次複製同時寫入兩種格式：試算表或文件得到儲存格（HTML），編輯器或聊天得到 Markdown；不接受 HTML 時只寫入 Markdown。`tableActions={false}` 可關閉這兩個按鈕（在 `AgentChat` 中，設在傳給 `renderContent` 的渲染器上）；`ArtifactPanel` 會為它的預覽關閉。這一列在指標或鍵盤到達時出現（觸控裝置上一直顯示），位置始終預留，不會有任何移動。Markdown 保留連結、程式碼、粗體、斜體、公式與欄位對齊；CSV 只有文字。開頭像試算表公式的儲存格會加上撇號，檔案以 UTF-8 標記開頭。文字取自 `content.copyTable`、`downloadTableCsv`、`tableFileName`、`copied` 與 `copyFailed`。
+
+<ComponentPreview title="回覆中的表格">
+  <ReplyTableDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="MarkdownRenderer" />

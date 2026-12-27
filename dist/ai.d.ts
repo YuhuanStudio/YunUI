@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { a0 as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, X as ReplyNoticeProps, P as MessageEditorLabels, U as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-CvmrhA6C.js';
+import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-BtDCoQn5.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
@@ -651,6 +651,8 @@ interface ArtifactChange {
     removed?: number;
     /** A word beside the counts: "New", "Renamed", "Deleted". */
     tag?: React.ReactNode;
+    /** What happened to the file: its mark at the start of the row, which stands for `tag` where the card is narrow. @defaultValue "modified" */
+    status?: "added" | "deleted" | "renamed" | "modified";
     /** Opens the file in the host instead of its lines here. */
     onOpen?: () => void;
     /** Whether its lines are drawn at first. Default: when it is the only file, or the whole change is short (60 lines). */
@@ -659,6 +661,42 @@ interface ArtifactChange {
     actions?: React.ReactNode;
     /** Said when the row is pointed at or focused: the full path, why it changed. */
     hint?: React.ReactNode;
+    /** Under `review`: the name its decision is kept by. Default: `name`. */
+    id?: string;
+    /** Under `review`: the parts of the file that are answered one by one, instead of `lines`. */
+    hunks?: readonly ArtifactHunk[];
+}
+/** A part of one file's change. */
+interface ArtifactHunk {
+    /** Unique in the whole card. */
+    id: string;
+    lines: readonly CodeLine[];
+    /** Words over it ("Lines 12 to 30", "The retry"). Default: "Change 2 of 3". */
+    title?: React.ReactNode;
+}
+type ArtifactDecision = "accepted" | "rejected";
+interface ArtifactReviewLabels {
+    accept?: string;
+    reject?: string;
+    accepted?: string;
+    rejected?: string;
+    undo?: string;
+    acceptAll?: string;
+    /** @defaultValue "3 of 7 left" */
+    left?: (left: number, total: number) => string;
+    done?: (accepted: number, rejected: number) => string;
+    hunk?: (at: number, count: number) => string;
+}
+interface ArtifactReview {
+    /** By hunk id, or by a file's `id` or `name`. What is not here is still open. */
+    decisions?: Readonly<Record<string, ArtifactDecision>>;
+    defaultDecisions?: Readonly<Record<string, ArtifactDecision>>;
+    onDecisionsChange?: (decisions: Readonly<Record<string, ArtifactDecision>>) => void;
+    /** The ones just answered ("Accept all" sends several); `undefined` when an answer is taken back. */
+    onDecide?: (ids: readonly string[], decision: ArtifactDecision | undefined) => void;
+    /** The changes can be read and not answered: while the host applies them. */
+    disabled?: boolean;
+    labels?: ArtifactReviewLabels;
 }
 interface ArtifactCardProps {
     title: React.ReactNode;
@@ -688,10 +726,17 @@ interface ArtifactCardProps {
     actions?: React.ReactNode;
     onOpen?: () => void;
     openLabel?: string;
+    /** It is the one open in the panel beside the thread: it takes the line at its left. */
+    active?: boolean;
+    /**
+     * With `changes`, each file (or each of its `hunks`) can be accepted, rejected or left: A and R answer, the arrows
+     * move, and "Accept all" takes what is left. `card` only.
+     */
+    review?: ArtifactReview;
     className?: string;
 }
 /** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
-declare function ArtifactCard({ title, kind, variant, meta, preview, changes, maxFiles, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element;
+declare function ArtifactCard({ title, kind, variant, meta, preview, changes, maxFiles, changeLabels, icon, actions, onOpen, openLabel, active, review, className }: ArtifactCardProps): React.JSX.Element;
 
 interface JsonViewLabels {
     copy?: string;
@@ -1266,6 +1311,144 @@ interface AccountMenuProps {
  */
 declare function AccountMenu({ user, items, signInHref, onSignOut, labels, className, }: AccountMenuProps): React.JSX.Element;
 
+interface ArtifactVersion {
+    id: string;
+    /** The text of it: shown as source, copied and downloaded. */
+    source?: string;
+    /** What it looks like (rendered Markdown, a page, a picture). With both, the reader switches between them. */
+    preview?: React.ReactNode;
+    /** What changed, in a few words ("Shorter introduction"). */
+    note?: React.ReactNode;
+    /** The name a download gets; the panel's `filename` otherwise. */
+    filename?: string;
+    /** Still being written: its line breathes. */
+    streaming?: boolean;
+}
+type ArtifactView = "preview" | "source";
+interface ArtifactPanelLabels {
+    /** Name of the panel for a screen reader where the title is not a string. @defaultValue "Artifact" */
+    panel?: string;
+    preview?: string;
+    source?: string;
+    view?: string;
+    versions?: string;
+    /** What a screen reader hears, and each line's tooltip. @defaultValue "Version 3 of 3" */
+    version?: (at: number, count: number) => string;
+    /** The words beside the lines. @defaultValue "Version 3" */
+    versionName?: (at: number) => string;
+    previousVersion?: string;
+    nextVersion?: string;
+    copy?: string;
+    copied?: string;
+    copyFailed?: string;
+    download?: string;
+    expand?: string;
+    collapse?: string;
+    close?: string;
+    /** Name of the handle that changes the width. */
+    resize?: string;
+}
+interface ArtifactPanelProps {
+    /**
+     * Open from the start, it stands beside the thread; where it would be a sheet over everything it stays away and
+     * `onOpenChange(false)` says so, until the reader asks for it. @defaultValue true
+     */
+    open?: boolean;
+    /** With it the panel has a close button, and Escape inside it closes. */
+    onOpenChange?: (open: boolean) => void;
+    title: React.ReactNode;
+    /** Quiet words after the title ("Document"). */
+    meta?: React.ReactNode;
+    kind?: ArtifactKind;
+    icon?: React.ReactNode;
+    /** Oldest first. */
+    versions: readonly ArtifactVersion[];
+    /** Left out, the newest is shown, and so is each newer one as it comes, until the reader goes back. */
+    version?: string;
+    defaultVersion?: string;
+    onVersionChange?: (id: string) => void;
+    view?: ArtifactView;
+    defaultView?: ArtifactView;
+    onViewChange?: (view: ArtifactView) => void;
+    /** Width beside the thread, in px. The thread always keeps 320. @defaultValue 480 */
+    width?: number;
+    defaultWidth?: number;
+    onWidthChange?: (width: number) => void;
+    /** Over the whole space, thread included. */
+    expanded?: boolean;
+    defaultExpanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
+    filename?: string;
+    /** Instead of the download of `source` as a file. */
+    onDownload?: (version: ArtifactVersion) => void;
+    /** The host's own actions, before copy and download. */
+    actions?: React.ReactNode;
+    labels?: ArtifactPanelLabels;
+    /**
+     * The thread. The panel then opens beside it, or over it as a sheet where the space is under 660px. Without it the
+     * panel is the whole thing.
+     */
+    children?: React.ReactNode;
+    className?: string;
+}
+/**
+ * What an assistant made, opened beside the thread that made it: its versions, preview or source, copy, download,
+ * full width and close. The thread is not rebuilt and keeps its place when the panel opens, closes or is dragged.
+ */
+declare function ArtifactPanel({ open, onOpenChange, title, meta, kind, icon, versions, version, defaultVersion, onVersionChange, view: givenView, defaultView, onViewChange, width: givenWidth, defaultWidth, onWidthChange, expanded: givenExpanded, defaultExpanded, onExpandedChange, filename, onDownload, actions, labels, children, className }: ArtifactPanelProps): React.JSX.Element | null;
+
+interface CommandOutputLabels {
+    /** Name of the scrolling region. @defaultValue "Command output" */
+    region?: string;
+    running?: string;
+    /** @defaultValue "Exit 0" */
+    exit?: (code: number) => string;
+    stopped?: string;
+    /** While it runs and has said nothing. */
+    waiting?: string;
+    /** When it ended and said nothing. */
+    empty?: string;
+    showHidden?: (lines: number) => string;
+    hideAgain?: (lines: number) => string;
+    jump?: string;
+    newLines?: (lines: number) => string;
+    copy?: string;
+    copied?: string;
+    copyFailed?: string;
+}
+interface CommandOutputProps {
+    /** Everything written so far, ANSI colours and all. Give the whole text each time; only what is new is read. */
+    output: string;
+    /** The command itself, drawn over its output. Leave it out under a row that already says it. */
+    command?: string;
+    /** Still writing: the line beside the command breathes and the view follows the newest words. */
+    running?: boolean;
+    /** How it ended. 0 is said quietly, anything else with a red dot. */
+    exitCode?: number | null;
+    /** Ended by someone, not by itself. */
+    stopped?: boolean;
+    /** Host-formatted time ("12.4s"). */
+    duration?: string;
+    /** Lines kept in view at the start and at the end of a long output; the middle is folded. @defaultValue 20 and 100 */
+    head?: number;
+    tail?: number;
+    /** The folded middle. */
+    expanded?: boolean;
+    defaultExpanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
+    /** @defaultValue true */
+    copyable?: boolean;
+    labels?: CommandOutputLabels;
+    /** A height class for the scrolling part. @defaultValue "max-h-72" */
+    heightClass?: string;
+    className?: string;
+}
+/**
+ * What a command writes, as it writes it. It follows the newest words until the reader scrolls up, folds the middle
+ * of a long run, and says how it ended. For the output of a `ToolCall` or a timeline step (`outputContent`), or alone.
+ */
+declare function CommandOutput({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, copyable, labels, heightClass, className }: CommandOutputProps): React.JSX.Element;
+
 type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
 type AgentAvatarState = "idle" | "working" | "waiting";
 interface AgentAvatarProps {
@@ -1813,6 +1996,8 @@ interface ToolCallProps {
     input?: string;
     /** The result, verbatim. */
     output?: string;
+    /** The result drawn by the host, instead of `output`: a `CommandOutput`, a table. */
+    outputContent?: ReactNode;
     /** Lines shown before "Show more". @defaultValue 8 */
     maxLines?: number;
     open?: boolean;
@@ -1834,7 +2019,7 @@ interface ToolCallProps {
  * Interaction model studied from public documentation of Arc's tool-call row;
  * implementation is original.
  */
-declare function ToolCall({ title, status, mark, summary, duration, reason, input, output, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): React.JSX.Element;
+declare function ToolCall({ title, status, mark, summary, duration, reason, input, output, outputContent, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): React.JSX.Element;
 interface ToolCallGroupLabels {
     /** "Used 4 tools" once finished. */
     used?: (count: number) => string;
@@ -2072,4 +2257,4 @@ interface AgentScreenProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" 
  */
 declare function AgentScreen({ status, title, address, src, mediaType, children, aspectRatio, pointer, controlledBy, onTakeOver, onHandBack, recording, recordingStartedAt, onRecordingChange, onRetry, message, actions, open, defaultOpen, onOpenChange, labels, className, ...props }: AgentScreenProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentActivity, type AgentActivityProps, AgentAnswer, AgentAnswerAttributes, AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupMember, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentHandoff, type AgentHandoffProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, type AutomationRule, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type AutomationSuggestion, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, type FumadocsButtonVariant, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type Recommendation, RecommendationCard, type RecommendationCardLabels, type RecommendationCardProps, type RecommendationConfidence, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentActivity, type AgentActivityProps, AgentAnswer, AgentAnswerAttributes, AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupMember, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentHandoff, type AgentHandoffProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactDecision, type ArtifactHunk, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, ArtifactPanel, type ArtifactPanelLabels, type ArtifactPanelProps, type ArtifactReview, type ArtifactReviewLabels, type ArtifactVersion, type ArtifactView, type AutomationPart, type AutomationRule, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type AutomationSuggestion, type ButtonProps, CapabilitySelector, CommandOutput, type CommandOutputLabels, type CommandOutputProps, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, type FumadocsButtonVariant, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type Recommendation, RecommendationCard, type RecommendationCardLabels, type RecommendationCardProps, type RecommendationConfidence, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

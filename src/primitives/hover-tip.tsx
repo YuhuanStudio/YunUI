@@ -3,7 +3,7 @@
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { TooltipContent } from "./tooltip";
+import { TooltipBubble } from "./tooltip-bubble";
 
 // A tooltip that is not there until it is wanted. A Radix tooltip around every icon button was nineteen
 // components drawn again on each render of the page; at rest this is the element itself and nothing else.
@@ -43,7 +43,7 @@ function moved(event: PointerEvent<HTMLElement>) {
     return event.clientX !== wasX || event.clientY !== wasY;
 }
 
-type BubbleProps = Omit<ComponentProps<typeof TooltipContent>, "content">;
+type BubbleProps = Omit<ComponentProps<typeof TooltipBubble>, "content">;
 export type HoverTipOptions = BubbleProps & {
     content: ReactNode;
     delay?: number;
@@ -170,7 +170,7 @@ function Bubble({ element, now, gone, content, delay = 300, describes = false, o
                     </TooltipPrimitive.Trigger>,
                     document.body,
                 )}
-                <TooltipContent {...bubble} onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => set(false)}>{content}</TooltipContent>
+                <TooltipBubble {...bubble} onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => set(false)}>{content}</TooltipBubble>
             </TooltipPrimitive.Root>
         </TooltipPrimitive.Provider>
     );

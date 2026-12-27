@@ -538,7 +538,7 @@ const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, 
       style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
     >
       {/* the picture is the tile: its own corners, no card around it */}
-      <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-muted">
+      <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-muted [content-visibility:auto]">
         {body()}
         {press}
         {box && (

@@ -1,0 +1,33 @@
+What a command writes, as it writes it: it follows the newest words, keeps ANSI colours on the theme's own, folds the middle of a long run and says how it ended.
+
+## Import
+
+```tsx
+import { CommandOutput } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="CommandOutput">
+  <CommandOutputDemo />
+</ComponentPreview>
+
+## Usage
+
+Give `output` the whole text each time; only what was added is read. The view follows the end until the reader scrolls up, then holds still and counts the new lines in a button that goes back. A carriage return rewrites its line, as a progress bar does; other escape sequences are dropped, and hidden or direction characters are written out.
+
+Past `head` plus `tail` lines (20 and 100) the middle is folded behind one row, which stays where it is when opened. Lines out of sight are not drawn, so ten thousand stay usable. Copy takes the text without the colours.
+
+## In a tool call or a step
+
+Leave `command` out under a row that already says it. `ToolCall` takes it as `outputContent`, and so does a tool entry of `AgentTimeline`.
+
+```tsx
+<CommandOutput command="pnpm build" output={output} running={running} exitCode={exitCode} duration="8.3s" />
+
+<ToolCall title="Ran the tests" status="warning" outputContent={<CommandOutput output={output} />} />
+```
+
+## Props
+
+<PropsTable name="CommandOutput" />

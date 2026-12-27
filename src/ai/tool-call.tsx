@@ -14,6 +14,7 @@ import {
 } from "react";
 import { Check, Copy, RotateCw } from "lucide-react";
 import { cn } from "../lib/cn";
+import { ScrollPre } from "../lib/scroll-pre";
 import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
@@ -79,6 +80,8 @@ export interface ToolCallProps {
   input?: string;
   /** The result, verbatim. */
   output?: string;
+  /** The result drawn by the host, instead of `output`: a `CommandOutput`, a table. */
+  outputContent?: ReactNode;
   /** Lines shown before "Show more". @defaultValue 8 */
   maxLines?: number;
   open?: boolean;
@@ -121,7 +124,7 @@ function Block({ title, text, maxLines, labels }: { title: string; text: string;
         <span className="text-2xs font-medium text-muted-foreground">{title}</span>
         <CopyButton text={text} label={labels.copy} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
       </div>
-      <pre tabIndex={0} className={cn(agentMonoClass, "mt-1")}><RevealedText>{shown}</RevealedText></pre>
+      <ScrollPre className={cn(agentMonoClass, "mt-1")}><RevealedText>{shown}</RevealedText></ScrollPre>
       {long ? (
         <TextAction aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1">
           {expanded ? labels.showLess : labels.showMore}
@@ -148,6 +151,7 @@ export function ToolCall({
   reason,
   input,
   output,
+  outputContent,
   maxLines = 8,
   open,
   defaultOpen = false,
@@ -164,7 +168,7 @@ export function ToolCall({
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const controlled = open !== undefined;
   const isOpen = controlled ? open : internalOpen;
-  const hasDetails = Boolean(input || output);
+  const hasDetails = Boolean(input || output || outputContent != null);
   const toggle = () => {
     if (!hasDetails) return;
     if (!controlled) setInternalOpen(!isOpen);
@@ -225,7 +229,7 @@ export function ToolCall({
         <AgentDisclosure id={detailsId} open={isOpen}>
           <div className={cn("flex flex-col gap-2 pb-2 pr-2 pt-1", indent)}>
             {input ? <Block title={copy.input} text={input} maxLines={maxLines} labels={copy} /> : null}
-            {output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null}
+            {outputContent ?? (output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null)}
           </div>
         </AgentDisclosure>
       ) : null}

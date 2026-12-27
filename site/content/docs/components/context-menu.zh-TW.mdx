@@ -1,0 +1,37 @@
+出現在某一點的 `DropdownMenu`：右鍵、長按、Shift+F10 或選單鍵。選單開著時，它所指的那一列帶著短線。
+
+## 引入
+
+```tsx
+import { ContextMenu, DropdownMenuItem } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="ContextMenu">
+  <ContextMenuDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+const items = (file) => <DropdownMenuItem onSelect={() => remove(file)}>刪除</DropdownMenuItem>;
+
+<ContextMenu menu={(target) => { const file = fileAt(target); return file ? items(file) : null; }}>
+  <ul>…</ul>
+</ContextMenu>
+```
+
+選單項目就是 `DropdownMenu` 的部件，同一個函式也能填列尾的「更多」按鈕。一個 `ContextMenu` 管整個清單：`menu` 依被按下的元素提問，回傳 `null` 則保留瀏覽器選單。輸入框、連結、選取的文字和帶 `data-native-menu` 的元素也保留瀏覽器選單。
+
+## 表格與樹
+
+給了 `rowMenu` 的 `DataTable` 自動就有（`rowContextMenu={false}` 可關掉）；`Tree` 用 `menu`。
+
+<ComponentPreview title="DataTable">
+  <ContextMenuTableDemo />
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="ContextMenu" />

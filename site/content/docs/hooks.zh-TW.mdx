@@ -13,6 +13,7 @@ import {
   useBodyScrollLock,
   useModalBehavior,
   useScrollableTabStop,
+  useSkipOffscreen,
   usePresence,
 } from "@yuhuanowo/yunui";
 ```
@@ -86,6 +87,19 @@ return present ? <div data-shown={shown}>…</div> : null;
 在 `active` 期間讓 <Kbd>Tab</Kbd> 在容器內循環，並在結束時把焦點還給打開它之前的元素。
 
 ## 版面
+
+### `useSkipOffscreen(ref, parts?)`
+
+讓長頁面只為畫面附近的內容付出代價：較遠的部分保留位置，但在接近之前，瀏覽器不會計算它的樣式、版面或循環動畫。在一個有 11,000 個元素的頁面上，切換主題從 165 毫秒降到約 30 毫秒。
+
+```tsx
+const page = useRef<HTMLDivElement>(null);
+useSkipOffscreen(page); // 該元素的子元素
+// useSkipOffscreen(page, "section > article"); // 或其中的這些元素
+return <div ref={page}>{sections}</div>;
+```
+
+每個部分在第一次略過之前都已量過，所以錨點位置準確；頁內搜尋、選取與螢幕閱讀器仍然找得到。每個部分以半個畫面以上為宜。
 
 ### `useScrollableTabStop(ref, axis?)`
 

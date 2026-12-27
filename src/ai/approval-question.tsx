@@ -322,7 +322,7 @@ export function ApprovalQuestion({
 
     // In the place of "Question 1 of 2": it says where you are and takes you elsewhere.
     const marks = pageMarks && questions.length > 1 ? (
-                <nav aria-label={labels?.pages ?? "Questions"} className="-ml-1.5 mb-1 flex flex-wrap gap-0.5">
+                <nav aria-label={labels?.pages ?? "Questions"} className="mb-1 flex flex-wrap gap-0.5">
                     {questions.map((item, index) => (
                         <button
                             key={item.id}
@@ -334,7 +334,7 @@ export function ApprovalQuestion({
                             disabled={locked || !onActiveQuestionChange}
                             onClick={() => onActiveQuestionChange?.(item.id)}
                             className={cn(
-                                "inline-flex size-6 items-center justify-center rounded-full text-2xs font-medium tabular-nums text-muted-foreground hover:bg-hover disabled:pointer-events-none focus-ring",
+                                "inline-flex size-6 items-center justify-center rounded-full text-2xs font-medium tabular-nums text-muted-foreground hover:bg-hover disabled:pointer-events-none focus-ring-inset",
                                 answered(item) && "border border-edge text-foreground",
                                 index === questionIndex && "bg-selected text-foreground",
                             )}

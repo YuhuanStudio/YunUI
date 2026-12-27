@@ -41,6 +41,23 @@ import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
 />
 ```
 
+## 審閱改動
+
+傳入 `review` 後，`changes` 裡的每個檔案（或它的每個 `hunks`）都可以接受、拒絕或保留不答。回答就寫在該列原處，可以復原，任何東西都不移動。按鍵：A 接受，R 拒絕，U 復原，方向鍵（或 J、K）移動；回答後自動跳到下一處未答的改動。底部在九處以內每處一個小方塊，超過則按比例分配九格，並顯示剩餘數量與「全部接受」。`decisions`（或 `defaultDecisions`）由宿主保存並套用；套用期間用 `disabled` 鎖住。
+
+<ComponentPreview title="審閱改動">
+  <ArtifactReviewDemo />
+</ComponentPreview>
+
+```tsx
+<ArtifactCard
+  kind="diff"
+  title="Nightly export"
+  changes={[{ name: "src/schedule.ts", hunks: [{ id: "when", title: "When it runs", lines }] }]}
+  review={{ decisions, onDecisionsChange: setDecisions }}
+/>
+```
+
 ## 單一檔案的操作
 
 每個改動可帶 `actions`（放在該列旁邊）與 `hint`（指向該列時顯示）。展開的長清單可以再收起（`changeLabels.fewerFiles`）。

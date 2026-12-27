@@ -140,6 +140,13 @@
   outline-offset: -2px;
   &:focus-visible { outline-color: var(--color-ring); }
 }
+/* The one control of a block that is pressed anywhere: it reaches over its positioned parent and the ring lies there. */
+@utility focus-ring-cover {
+  outline: none;
+  border-radius: inherit;
+  &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; outline: 2px solid transparent; outline-offset: -2px; }
+  &:focus-visible::after { outline-color: var(--color-ring); }
+}
 /* Focus of a field: its own edge darkens and a soft halo follows. For the input, or `within` for a box around one. */
 @utility field-focus {
   outline: none;
@@ -454,7 +461,8 @@
   --accent-ink: var(--function-accent-400);
 }
 [data-accent-source="brand"]:is(.dark, .true-black, [data-theme="dark"], [data-theme="true-black"]),
-[data-accent-source="brand"] :is(.dark, .true-black) {
+[data-accent-source="brand"] .dark,
+[data-accent-source="brand"] .true-black {
   --brand-ink: var(--function-brand-700);
   --accent-ink: var(--function-accent-700);
 }
@@ -736,7 +744,7 @@ summary {
 }
 
 .card-interactive:focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -860,9 +868,11 @@ summary {
 /* Keyboard focus ring — applies to every .btn variant. Uses :focus-visible so
    it only shows for keyboard users, not on mouse click. */
 .btn:focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+/* A ghost stands close to its neighbours: its ring lies on its own shape, not on theirs. */
+.btn-ghost:focus-visible { outline-offset: -2px; }
 
 /* Primary - solid ink. The one strong button of a view. */
 .btn-primary {
@@ -1282,10 +1292,12 @@ select.input:focus,
   padding: 0;
 }
 /* The one line is for the row that is open or current. A chosen row has its box, and no second mark. */
-.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child:not(.yunui-dt-pin) {
+.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child:not(.yunui-dt-pin),
+.yunui-data-table .yunui-dt-row[data-menu-for] > .yunui-dt-cell:first-child:not(.yunui-dt-pin) {
   position: relative;
 }
-.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child::after {
+.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child::after,
+.yunui-data-table .yunui-dt-row[data-menu-for] > .yunui-dt-cell:first-child::after {
   content: "";
   position: absolute;
   inset-inline-start: 0.1875rem;
@@ -1749,7 +1761,7 @@ select.input option,
 }
 
 .nav-item:focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
   color: var(--text-primary);
 }
@@ -2028,7 +2040,7 @@ select.input option,
 }
 
 .nav-tab:focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
   color: var(--text-primary);
 }
@@ -3057,6 +3069,23 @@ select.input option,
 
 } /* end @layer components */
 
+/* A modal layer's scroll lock, where the body need not be positioned for it (see lib/page-shield.tsx). Stronger than
+   the lock's own `body[data-scroll-locked]`, which is `!important` too. */
+html body[data-scroll-locked][data-yunui-still-body] {
+  position: static !important;
+}
+
+/* What a part sets on whatever is put inside it. A rule like these is tried on every element of the page at every
+   restyle, a host's theme switch included, so there is one for each thing to be said and not one for each utility
+   (`[&>*]:max-h-5`, `[&>*]:max-w-4`, ... were a rule each). In the utilities layer, where those utilities were. */
+@layer utilities {
+  .yunui-fit > * { max-height: 100%; max-width: 100%; }
+  .yunui-fit-width > * { max-width: 100%; }
+  .yunui-lead > * { min-height: calc(var(--spacing) * 5); --tw-leading: calc(var(--spacing) * 5); line-height: calc(var(--spacing) * 5); }
+  .yunui-meta-line * { flex-wrap: nowrap; white-space: nowrap; background-color: transparent; padding: 0; font-size: var(--text-2xs); line-height: var(--tw-leading, var(--text-2xs--line-height)); }
+  .yunui-meta-line > * { margin: 0; flex-shrink: 0; }
+}
+
 /* =====================================================
    UNLAYERED OVERRIDES
    Rules here deliberately sit outside every `@layer`, because unlayered CSS
@@ -3824,25 +3853,11 @@ body,
 
 /* View transitions (document.startViewTransition via useViewTransition). The helper sets
    html[data-yunui-vt] for the duration; without the API the change is just instant. */
-html[data-yunui-vt="theme"] *,
-html[data-yunui-vt="theme"] *::before,
-html[data-yunui-vt="theme"] *::after {
-  transition: none !important;
-}
 html[data-yunui-vt]::view-transition-group(root),
 html[data-yunui-vt]::view-transition-group(yunui-page) {
   animation-duration: 0s;
 }
 /* Theme: the whole page cross-fades once. */
-html[data-yunui-vt="theme"]::view-transition-old(root),
-html[data-yunui-vt="theme"]::view-transition-new(root) {
-  animation-duration: var(--dur-base);
-  animation-timing-function: var(--ease-standard);
-  mix-blend-mode: normal;
-}
-html[data-yunui-vt="theme"]::view-transition-old(root) {
-  animation-name: yunui-vt-fade-out;
-}
 /* Page: only the element marked .yunui-vt-page changes (fast fade-out, soft entrance); chrome and
    live data around it keep running. */
 html[data-yunui-vt="page"] .yunui-vt-page {
@@ -4324,4 +4339,435 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 /* what stood open above keeps its body off the next row */
 [data-yunui="disclosure-card"][data-state="open"] + [data-yunui="disclosure-card"] {
   padding-block-start: 6px;
+}
+
+/* The handle between two areas (lib/split-handle): the short line, standing in the gap. */
+.yunui-split-handle {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  touch-action: none;
+  user-select: none;
+  border-radius: 999px;
+  --split-long: 1.5rem;
+}
+.yunui-split-handle[data-axis="x"] { cursor: col-resize; }
+.yunui-split-handle[data-axis="y"] { cursor: row-resize; }
+/* a wider place to take hold of than what is drawn */
+.yunui-split-handle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -4px;
+  z-index: 1;
+}
+.yunui-split-handle[data-axis="y"]::before {
+  inset-block: -4px;
+  inset-inline: 0;
+}
+.yunui-split-line {
+  position: absolute;
+  left: 50%;
+  top: var(--split-at, 50%);
+  width: var(--line);
+  height: var(--split-long);
+  translate: -50% -50%;
+  border-radius: var(--line-end);
+  background: var(--text-tertiary);
+  opacity: 0.22;
+  transition:
+    top var(--dur-base) var(--ease-standard),
+    left var(--dur-base) var(--ease-standard),
+    height var(--dur-base) var(--ease-standard),
+    width var(--dur-base) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+.yunui-split-handle[data-axis="y"] > .yunui-split-line {
+  top: 50%;
+  left: var(--split-at, 50%);
+  width: var(--split-long);
+  height: var(--line);
+}
+@media (hover: hover) {
+  .yunui-split-handle:hover > .yunui-split-line { opacity: 0.75; }
+}
+/* the line is the focus mark: longer, heavier and in ink; a ring as tall as the area said far too much */
+.yunui-split-handle { outline: 2px solid transparent; }
+.yunui-split-handle:focus-visible { --split-long: 3rem; }
+.yunui-split-handle:focus-visible > .yunui-split-line { scale: 1.6 1; }
+.yunui-split-handle[data-axis="y"]:focus-visible > .yunui-split-line { scale: 1 1.6; }
+.yunui-split-handle:focus-visible > .yunui-split-line,
+.yunui-split-handle[data-held] > .yunui-split-line {
+  opacity: 1;
+  background: var(--line-ink);
+}
+/* held, the line keeps up with the hand */
+.yunui-split-handle[data-held] > .yunui-split-line {
+  transition-property: height, width, opacity, background-color;
+}
+/* no further this way */
+.yunui-split-handle[data-held] { --split-long: 2.5rem; }
+.yunui-split-handle[data-end] { --split-long: 1rem; }
+/* shut: a longer line says there is something here */
+.yunui-split-handle[data-shut] { --split-long: 3rem; }
+.yunui-split-handle[data-shut] > .yunui-split-line { opacity: 0.6; }
+.yunui-split-handle[aria-disabled="true"] { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .yunui-split-line { transition: none; }
+}
+
+/* Tree (primitives/tree): rows of 32px, one level 20px. A faint branch runs under each folder's arrow; where one is
+   chosen, the piece of its parent's branch beside it is lit with the short line (the top level: one step out). The
+   ground of a row (pointed at, focused, spoken for, dropped into) starts at the node's own level, so the line stands
+   outside it. */
+.yunui-tree .yunui-tree-row {
+  --nav-indent: 1.25rem;
+  --rail: var(--border-default);
+  /* where the parent's branch is, from the start of the row */
+  --branch: calc(var(--row-x) + 7px + (var(--nav-depth, 0) - 1) * var(--nav-indent));
+  isolation: isolate;
+  gap: 0.375rem;
+  height: 2rem;
+  padding-block: 0;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  outline: none;
+}
+/* `.nav-item` twice over: a brand colour paints `.nav-item.active::before`, which here is the ground */
+.yunui-tree .nav-item.yunui-tree-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 1px;
+  inset-inline: calc(var(--row-x) - 4px + var(--nav-depth, 0) * var(--nav-indent)) 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  /* none until the keyboard is here: forced colours paint a transparent outline too */
+  outline: 0 solid transparent;
+  outline-offset: -2px;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.yunui-tree .yunui-tree-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--rails);
+}
+@media (hover: hover) {
+  .yunui-tree .yunui-tree-row:hover { background: none; }
+  .yunui-tree .yunui-tree-row:hover::before { background: var(--color-hover); }
+  /* the line says where one is: pointing is the ground alone */
+  .yunui-tree .yunui-tree-row:hover > .nav-state-indicator:not([data-active="true"], [data-running="true"], [data-holds]) { opacity: 0; }
+}
+.yunui-tree .yunui-tree-row:focus-visible { outline: none; }
+.yunui-tree .yunui-tree-row:focus-visible::before { outline: 2px solid var(--color-ring); }
+.yunui-tree .yunui-tree-row > .nav-state-indicator {
+  z-index: 1;
+  left: calc(var(--branch) - 1px);
+  transform: translateY(-50%);
+}
+[dir="rtl"] .yunui-tree .yunui-tree-row {
+  padding-left: var(--row-x);
+  padding-right: calc(var(--row-x) + var(--nav-depth, 0) * var(--nav-indent));
+}
+[dir="rtl"] .yunui-tree .yunui-tree-row::after { transform: scaleX(-1); }
+[dir="rtl"] .yunui-tree .yunui-tree-row > .nav-state-indicator {
+  left: auto;
+  right: calc(var(--branch) - 1px);
+}
+.yunui-tree-twist {
+  display: flex;
+  width: 0.875rem;
+  height: 100%;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  position: relative;
+}
+/* the mark is small; the place to press it is not */
+.yunui-tree-twist[data-twist]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline: -0.3125rem;
+}
+/* chosen rows that follow each other have one line */
+.yunui-tree-row[data-join-before] > .nav-state-indicator[data-active="true"] {
+  /* a pixel into its neighbour: at 1.5x the two ends otherwise show a seam */
+  top: -1px;
+  height: calc(50% + 10px);
+  transform: none;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.yunui-tree-row[data-join-after] > .nav-state-indicator[data-active="true"] {
+  top: calc(50% - 9px);
+  height: calc(50% + 10px);
+  transform: none;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.yunui-tree-row[data-join-before][data-join-after] > .nav-state-indicator[data-active="true"] {
+  top: -1px;
+  height: calc(100% + 2px);
+}
+/* the row a menu speaks for */
+.yunui-tree .yunui-tree-row[data-menu-for]::before { background: var(--color-hover); }
+/* a shut folder with the chosen row inside: the line, short */
+.yunui-tree-row.nav-item > .nav-state-indicator[data-holds]:not([data-running="true"]) {
+  transform: translateY(-50%);
+  height: 8px;
+  opacity: 1;
+}
+/* carried: its place is closed, and the copy in the hand stands for it */
+.yunui-tree [data-moving] { opacity: 0; pointer-events: none; }
+/* moved by the keys, it rides over the others on a ground of its own */
+.yunui-tree .yunui-tree-row[data-lifted] { z-index: 1; }
+.yunui-tree .yunui-tree-row[data-lifted]::before { background: var(--color-card); transition: none; }
+/* rows glide by script (primitives/tree-motion); their own transition is for colour only */
+.yunui-tree .yunui-tree-row { transition-property: color; }
+.yunui-tree [data-dragging] .yunui-tree-row { cursor: grabbing; }
+@media (hover: hover) {
+  .yunui-tree [data-dragging] .yunui-tree-row:hover:not([data-drop-into])::before { background: transparent; }
+}
+.yunui-tree .yunui-tree-row[data-drop-into] { color: var(--text-primary); }
+.yunui-tree .yunui-tree-row[data-drop-into]::before { background: var(--color-selected, var(--color-hover)); }
+.yunui-tree-row[data-drop-into] > .nav-state-indicator {
+  height: 18px;
+  opacity: 1;
+}
+/* A shut folder about to open under what is held: its line grows for as long as it takes. */
+.yunui-tree-row[data-waiting] > .nav-state-indicator {
+  opacity: 1;
+  height: 18px;
+  --tree-wait: 700ms;
+  animation: yunui-tree-wait var(--tree-wait) linear forwards;
+}
+@keyframes yunui-tree-wait {
+  from { transform: translateY(-50%) scaleY(0.15); }
+  to { transform: translateY(-50%) scaleY(1); }
+}
+/* Where they would land: the branch they would hang from in ink, and our line growing out of it at the open place.
+   Placed by script; the pieces are clipped by the list. */
+.yunui-tree-drop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --rail: var(--border-default);
+}
+.yunui-tree-drop[hidden] { display: none; }
+.yunui-tree-drop-stem,
+.yunui-tree-drop-twig,
+.yunui-tree-drop-through {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+}
+.yunui-tree-drop-twig { transition: transform calc(var(--dur-base) * 0.8) ease-out; }
+/* sized, not scaled: WebKit does not paint a 1px box again when it is scaled up */
+.yunui-tree-drop-stem {
+  width: 1px;
+  height: 0;
+  background: var(--line-ink);
+  transition: transform calc(var(--dur-base) * 0.8) ease-out, height calc(var(--dur-base) * 0.8) ease-out;
+}
+/* quieter than the line that stands: thinner, and gone along the row, so that its start on the branch is read */
+.yunui-tree-drop-twig {
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--line-ink) 0 33%, transparent);
+}
+[dir="rtl"] .yunui-tree-drop-twig { background: linear-gradient(to left, var(--line-ink) 0 33%, transparent); }
+.yunui-tree-drop-through {
+  width: 100%;
+  height: 2rem;
+  background: var(--rails);
+}
+[dir="rtl"] .yunui-tree-drop-through { transform-origin: center; scale: -1 1; }
+/* what is held: placed on the screen by script */
+.yunui-tree-held {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: max-content;
+  pointer-events: none;
+  cursor: grabbing;
+}
+.yunui-tree-held-body {
+  position: relative;
+  height: 100%;
+  transition: scale calc(var(--dur-base) * 0.8) ease-out, translate calc(var(--dur-base) * 0.8) ease-out;
+}
+.yunui-tree-held[data-into] > .yunui-tree-held-body { scale: 0.92; transform-origin: left center; }
+.yunui-tree-held-under { position: absolute; inset: 0; }
+.yunui-tree-held-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0.875rem;
+  white-space: nowrap;
+}
+.yunui-tree-held-card [data-icon] { display: flex; color: var(--text-tertiary); }
+.yunui-tree-held-glyph.yunui-tree-held-glyph { width: 0.875rem; height: 0.875rem; }
+.yunui-tree-held-line {
+  position: absolute;
+  inset-inline-start: var(--line-x);
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--line);
+  height: var(--line-length);
+  border-radius: var(--line-end);
+  background: var(--line-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-tree-drop-stem,
+  .yunui-tree-drop-twig,
+  .yunui-tree-held-body { transition: none; }
+  .yunui-tree-row[data-waiting] > .nav-state-indicator { animation: none; }
+}
+/* forced colours take backgrounds away, and here the backgrounds are the lines */
+@media (forced-colors: active) {
+  .yunui-tree .yunui-tree-row::after,
+  .yunui-tree-drop-through {
+    forced-color-adjust: none;
+    --rail: GrayText;
+  }
+  .yunui-tree .yunui-tree-row > .nav-state-indicator,
+  .yunui-tree-drop-stem,
+  .yunui-tree-drop-twig,
+  .yunui-tree-held-line {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  @media (hover: hover) {
+    .yunui-tree .yunui-tree-row:hover::before { outline: 1px solid Highlight; }
+  }
+  .yunui-tree .yunui-tree-row[data-menu-for]::before,
+  .yunui-tree .yunui-tree-row[data-drop-into]::before { outline-color: Highlight; outline-width: 1px; }
+  .yunui-tree .yunui-tree-row:focus-visible::before { outline: 2px solid Highlight; }
+}
+.yunui-tree-grip { display: none; }
+@media (pointer: coarse) {
+  /* seen only on a chosen row (the same grip down every row says nothing); its room is always kept, so nothing moves */
+  .yunui-tree-row.active > .yunui-tree-grip { visibility: visible; }
+  .yunui-tree-grip {
+    display: flex;
+    visibility: hidden;
+    flex: none;
+    height: 100%;
+    align-items: center;
+    margin-inline-end: -0.375rem;
+    padding-inline: 0.375rem;
+    color: var(--text-tertiary);
+    touch-action: none;
+  }
+}
+[data-context-area] { -webkit-touch-callout: none; }
+/* a list row of the host's own, spoken for by a menu */
+[data-context-area] [data-menu-for] > .nav-item { background: var(--color-hover); }
+[data-context-area] [data-menu-for] > .nav-item > .nav-state-indicator:not([data-active="true"], [data-running="true"]) {
+  transform: translateY(-50%);
+  opacity: 0.6;
+}
+
+/* A hover card's trigger of plain words (primitives/popover): the short line lies down under them, the whole of their
+   width while the card is up, so it is plain whose card this is. */
+[data-hover-card="words"] {
+  text-decoration: underline 1px var(--border-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--dur-fast) var(--ease-standard);
+}
+[data-hover-card="words"][data-state="open"] {
+  text-decoration-color: var(--line-ink);
+  text-decoration-thickness: var(--line);
+}
+
+/* Folding rows of navigation (lib/nav-fold). Rows inside one start under its words. */
+.yunui-fold-list .nav-item {
+  --nav-indent: 1.5rem;
+}
+.yunui-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0.125rem;
+  transition:
+    grid-template-rows var(--dur-base) var(--ease-standard),
+    padding-top var(--dur-base) var(--ease-standard),
+    visibility var(--dur-base);
+}
+.yunui-fold-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.yunui-fold[data-folded] {
+  grid-template-rows: 0fr;
+  padding-top: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-fold { transition: none; }
+}
+@container yunui-sidebar (max-width: 5rem) {
+  .yunui-sidebar-rail .yunui-fold-list {
+    display: none;
+  }
+  /* the page is one of the rows inside: the line, short */
+  .yunui-sidebar-rail .nav-item > .nav-state-indicator[data-holds] {
+    transform: translateY(-50%);
+    height: 8px;
+    opacity: 1;
+  }
+}
+
+/* Steps (primitives/steps): each one a length of the line. */
+.yunui-step-line {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: var(--line);
+  border-radius: var(--line-end);
+  background: var(--border-strong);
+}
+.yunui-step-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--line-ink);
+  transform-origin: top;
+  transform: scaleY(var(--step-fill));
+  transition: transform var(--dur-slow) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+[data-orientation="horizontal"] .yunui-step-line {
+  width: auto;
+  height: var(--line);
+}
+[data-orientation="horizontal"] .yunui-step-fill {
+  transform-origin: left;
+  transform: scaleX(var(--step-fill));
+}
+[dir="rtl"] [data-orientation="horizontal"] .yunui-step-fill {
+  transform-origin: right;
+}
+.yunui-step-line[data-state="failed"] .yunui-step-fill {
+  background: var(--error);
+}
+/* may be passed over: a broken line */
+.yunui-step-line[data-broken] {
+  background: repeating-linear-gradient(to bottom, var(--border-strong) 0 3px, transparent 3px 6px);
+}
+[data-orientation="horizontal"] .yunui-step-line[data-broken] {
+  background: repeating-linear-gradient(to right, var(--border-strong) 0 6px, transparent 6px 10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-step-fill { transition: none; }
 }

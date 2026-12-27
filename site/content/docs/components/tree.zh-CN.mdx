@@ -1,0 +1,62 @@
+一层套一层的清单。数据由宿主保管；树负责展开、选择、改名和移动。
+
+每个文件夹的箭头下方有一条很淡的枝线，从第一个子项到最后一个。选中的行把旁边那段枝线点亮成短线，相邻的选中行连成一段；顶层的行在外侧一级同样处理。指针停在行上时，只从该层级起铺一块底色到边缘，不出现短线。
+
+## 引入
+
+```tsx
+import { Tree, moveTreeNodes } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+点一行即选中，按住 Ctrl、Command 或 Shift 可多选；双击名称改名；拖动可放进文件夹；右键出菜单。把含有选中行的文件夹收起，它仍带着一小截短线。
+
+<ComponentPreview title="Tree">
+  <TreeDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Tree
+  aria-label="项目文件"
+  nodes={nodes}
+  onRename={rename}
+  onMove={(move) => setNodes((now) => moveTreeNodes(now, move))}
+  onLoadChildren={load}
+  menu={(node, ids) => <DropdownMenuItem onSelect={() => remove(ids)}>删除</DropdownMenuItem>}
+/>
+```
+
+节点是 `{ id, label, icon, children, hasChildren, meta, disabled }`。尚未载入的文件夹只给 `hasChildren`、不给 `children`：展开时会调用 `onLoadChildren`，数据到达前短线缓缓明暗。Promise 失败会标在这一行上，再展开一次即重试。
+
+`expanded`、`selected`、`renaming` 都可由宿主持有，各有对应的 `on…Change`。
+
+## 大量节点
+
+超过 100 行时只绘制视线附近的部分，不论树在自己的 `maxHeight` 里滚动还是随页面滚动。下面有 5,050 行。
+
+<ComponentPreview title="5,000 个节点">
+  <TreeLargeDemo />
+</ComponentPreview>
+
+## 键盘
+
+上下移动；右键展开文件夹或进入，左键收起或回到上一层；Home、End 到首尾；输入字母跳到以它开头的名称；`*` 展开同层所有文件夹；Enter 打开，F2 改名。多选时：空格选或取消，Shift 加方向键连选，Ctrl 或 Command 加 A 全选。
+
+Alt 加方向键移动行：上下在同层移动，右移进上面的文件夹，左移出文件夹。Shift+F10 打开菜单。
+
+触摸屏上用行尾的握把拖动，列表本身照常滚动。
+
+## 拖动
+
+按住的行提到手里，其他选中的行收在它下面。其余的行让开，在落点空出一行；它将挂上的那条枝线变为实色，横线从枝线上伸进空位。左右移动即可退出或进入一层。停在文件夹上，手里的行让到名称旁边；收起的文件夹稍后展开，期间它的短线逐渐变长。松手落位；按 Escape、落点不被允许，或宿主没有改 `nodes`，它会回到原处。系统要求减弱动效时，一切直接到位。
+
+## 文字
+
+`labels={{ empty, emptyFolder, loading, failed, rename, move, holds, moved, menu }}` 可替换默认英文。
+
+## 属性
+
+<PropsTable name="Tree" />

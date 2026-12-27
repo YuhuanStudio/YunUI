@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState, useEffect, useMemo, useCallback, useRef, useId } from "react";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { Edit3 } from "lucide-react";
 import type { HighlighterGeneric, ShikiTransformer } from "shiki/core";
 import { revealHidden } from "../lib/reveal-hidden";
@@ -12,6 +13,7 @@ import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
 import { useContentDarkMode } from "./use-content-dark-mode";
 import { afterPaint } from "./after-paint";
+import { grammarPatterns, warmPatterns } from "./warm-grammar";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
   codeLineCount,
@@ -190,12 +192,18 @@ type ContentHighlighter = HighlighterGeneric<ShikiLanguage, ShikiTheme>;
 let contentHighlighterPromise: Promise<ContentHighlighter> | undefined;
 const languageLoadPromises = new Map<ShikiLanguage, Promise<void>>();
 const themeLoadPromises = new Map<ShikiTheme, Promise<void>>();
+/** The engine's compiled regexes, filled ahead of the first colouring (see warm-grammar.ts). */
+const regexCache = new Map<string, RegExp | Error>();
+let constructRegex: ((pattern: string) => RegExp) | undefined;
 
 function getContentHighlighter(): Promise<ContentHighlighter> {
   // Shiki itself is fetched with the first block that is coloured, not with the component. The JavaScript regex
   // engine avoids a WASM payload and is sufficient for the curated grammar set above.
   contentHighlighterPromise ??= Promise.all([import("shiki/core"), import("shiki/engine/javascript")])
-    .then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }]) => createHighlighterCore({ engine: createJavaScriptRegexEngine() })) as Promise<ContentHighlighter>;
+    .then(([{ createHighlighterCore }, { createJavaScriptRegexEngine, defaultJavaScriptRegexConstructor }]) => {
+            constructRegex = (pattern) => defaultJavaScriptRegexConstructor(pattern, { target: "auto" });
+            return createHighlighterCore({ engine: createJavaScriptRegexEngine({ cache: regexCache }) });
+        }) as Promise<ContentHighlighter>;
   // a chunk that failed to arrive is asked for again by the next block
   contentHighlighterPromise.catch(() => { contentHighlighterPromise = undefined; });
   return contentHighlighterPromise;
@@ -205,7 +213,8 @@ async function ensureLanguage(
   highlighter: ContentHighlighter,
   language: ShikiLanguage | "plaintext",
 ) {
-  if (language === "plaintext" || highlighter.getLoadedLanguages().includes(language)) {
+  // a language the highlighter lists may still be warming: the promise below is what says it is ready
+  if (language === "plaintext" || (!languageLoadPromises.has(language) && highlighter.getLoadedLanguages().includes(language))) {
     return;
   }
   let pending = languageLoadPromises.get(language);
@@ -213,6 +222,8 @@ async function ensureLanguage(
     pending = (async () => {
       const registration = (await shikiLanguages[language]()).default;
       await highlighter.loadLanguage(registration);
+      // the last registration is the language itself, those before it the ones it embeds
+      await warmPatterns(grammarPatterns(registration.at(-1)), regexCache, constructRegex!);
     })();
     languageLoadPromises.set(language, pending);
     pending.catch(() => languageLoadPromises.delete(language));
@@ -232,6 +243,16 @@ async function ensureTheme(highlighter: ContentHighlighter, theme: ShikiTheme) {
     pending.catch(() => themeLoadPromises.delete(theme));
   }
   await pending;
+}
+
+/**
+ * Coloured lines, then text that came after them: the rest of the last line, and further lines as the highlighter
+ * writes its own, since a coloured block shows line breaks only between such spans.
+ */
+function withPlainTail(html: string, tail: string, numbered?: number) {
+  const [rest, ...lines] = tail.split("\n").map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;"));
+  const more = lines.map((line, i) => `\n<span class="line"${numbered ? ` data-line="${numbered + i + 1}"` : ""}>${line}</span>`);
+  return html.replace(/<\/span><\/code><\/pre>\s*$/, () => `${rest}</span>${more.join("")}</code></pre>`);
 }
 
 async function highlightToHtml(
@@ -395,13 +416,20 @@ export function CodeBlock({
     }
     // a result for text the block has since grown past is still the best there is; one for other text is not
     if (!alive.current || !latest.current.code.startsWith(job.code)) return;
+    // what arrived while this was coloured stands after it, plain, until the next run: text never leaves the screen
+    const since = latest.current.code.slice(job.code.length);
+    if (since) html = withPlainTail(html, since, job.showLineNumbers ? job.code.split("\n").length : undefined);
     setHighlightedCode(html);
     setIsLoading(false);
   }, []);
 
+  // At the commit, not after it: a result that lands between a commit and its effects must already know what is on
+  // screen, or it puts an older, shorter text back.
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { code: shownCode, language, showLineNumbers, highlightLines, label: codeRegionLabel };
+  });
   useEffect(() => {
     if (ready || !near) return;
-    latest.current = { code: shownCode, language, showLineNumbers, highlightLines, label: codeRegionLabel };
     if (pending.current !== undefined) return;
     pending.current = setTimeout(() => {
       pending.current = undefined;
@@ -422,7 +450,7 @@ export function CodeBlock({
 
   const handleCodeKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const region = event.target;
-    if (region instanceof HTMLElement && region.tagName === "PRE" && region.tabIndex >= 0) onCodeKey(event, region);
+    if (region instanceof HTMLElement && region.tagName === "PRE" && region.hasAttribute("tabindex")) onCodeKey(event, region);
   };
 
   return (

@@ -1,7 +1,10 @@
 "use client";
 
-import { useContext, useRef, type CSSProperties, type ReactNode } from "react";
+import { useContext, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
 import { RailContext } from "../lib/rail-context";
+import { NavFlyout, NavFold } from "../lib/nav-fold";
+import { useOpenState } from "../lib/lazy-overlay";
+import { Chevron } from "./parts";
 import { useOffScreen } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
@@ -40,15 +43,63 @@ export interface NavItemProps {
      * Several buttons (a fragment) stand side by side; the row makes room for as many as there are, up to four.
      */
     action?: ReactNode;
+    /**
+     * Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in
+     * sight. In a rail they open beside it.
+     */
+    items?: (NavItemProps & { key?: string })[];
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
+    hiddenLabel?: (count: number) => string;
     className?: string;
 }
+
+const holdsActive = (items: NavItemProps[]): boolean => items.some((item) => item.active || holdsActive(item.items ?? []));
 
 /**
  * A sidebar navigation row built on the `.nav-item` class. It is a button (in-page action or
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
  * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
  */
-export function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className }: NavItemProps) {
+export function NavItem(props: NavItemProps) {
+    return props.items ? <NavFolder {...props} /> : <NavRow {...props} />;
+}
+
+function NavFolder({ items = [], open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, ...row }: NavItemProps) {
+    const rail = useContext(RailContext);
+    const inside = holdsActive(items);
+    const [open, , toggle] = useOpenState(given, defaultOpen ?? inside, onOpenChange);
+    const stays = (item: NavItemProps) => !!item.active || holdsActive(item.items ?? []);
+    const kept = items.filter(stays).length;
+    const more = !open && !rail && kept > 0 ? items.length - kept : 0;
+    const key = (item: NavItemProps & { key?: string }, i: number) => item.key ?? item.href ?? (typeof item.label === "string" ? item.label : i);
+    const own = (
+        <NavRow {...row} href={undefined} depth={depth} holds={rail && inside} expanded={rail ? undefined : open} onClick={() => { row.onClick?.(); if (!rail) toggle(); }}
+            chevron={more > 0 ? (
+                <span className="flex items-center gap-1.5">
+                    <span aria-hidden className="yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground">+{more}</span>
+                    <span className="sr-only">{hiddenLabel(more)}</span>
+                    {chevron ?? <Chevron open={open} />}
+                </span>
+            ) : chevron ?? <Chevron open={open} />} />
+    );
+    return (
+        <div data-slot="nav-folder">
+            {rail ? <NavFlyout title={row.label} trigger={own}>{items.map((item, i) => <NavItem {...item} key={key(item, i)} />)}</NavFlyout> : own}
+            <div className="yunui-fold-list">
+                {items.map((item, i) => (
+                    <NavFold key={key(item, i)} folded={!open && !stays(item)}>
+                        <NavItem {...item} depth={item.depth ?? depth + 1} />
+                    </NavFold>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, ref, ...rest }: NavItemProps & { holds?: boolean; ref?: Ref<HTMLButtonElement> }) {
     const { Link } = useYunUI();
     // in a sidebar narrowed to its icons the name is out of sight: the row carries it as a tooltip
     const tip = useContext(RailContext) && typeof label === "string" ? label : undefined;
@@ -59,7 +110,7 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
     const style = depth > 0 ? ({ "--nav-depth": depth } as CSSProperties) : undefined;
     const content = (
         <>
-            <span ref={line} className="nav-state-indicator" data-active={active ? "true" : "false"} data-running={running ? "true" : undefined} data-offscreen={offScreen ? "" : undefined} aria-hidden="true" />
+            <span ref={line} className="nav-state-indicator" data-active={active ? "true" : "false"} data-running={running ? "true" : undefined} data-offscreen={offScreen ? "" : undefined} data-holds={holds || undefined} aria-hidden="true" />
             {icon}
             <span className="yunui-nav-label min-w-0 flex-1 truncate" onPointerEnter={nameWhenCut}>{label}</span>
             {running && <span className="sr-only">{runningLabel}</span>}
@@ -73,6 +124,9 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
         </Link>
     ) : (
         <button
+            // what a flyout hangs on it: hover, focus and its own state
+            {...rest}
+            ref={ref}
             type="button"
             onClick={onClick}
             title={tip}

@@ -39,6 +39,14 @@ Raw HTML in the Markdown input is sanitized after heading IDs are generated and 
 <MarkdownRenderer content={markdown} linkOrigin="https://example.com" />
 ```
 
+## Tables
+
+Under every table: copy, and download as CSV. One copy puts both forms on the clipboard: a spreadsheet or a document gets the cells (HTML), an editor or a chat gets Markdown; where HTML is refused, Markdown alone. `tableActions={false}` turns the two off (in `AgentChat`, on the renderer you give to `renderContent`); an `ArtifactPanel` does so for its preview. The row comes with the pointer or the keyboard (it is always there on touch), and its room is kept, so nothing moves. Markdown keeps links, code, bold, italic, formulas and the alignment of columns; CSV is the words alone. A cell that starts like a spreadsheet formula is written with an apostrophe, and the file starts with a UTF-8 mark. The words are `content.copyTable`, `downloadTableCsv`, `tableFileName`, `copied` and `copyFailed`.
+
+<ComponentPreview title="Tables in replies">
+  <ReplyTableDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="MarkdownRenderer" />

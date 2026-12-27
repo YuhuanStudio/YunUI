@@ -1,0 +1,46 @@
+寬度或高度由讀者決定的區域。把手就是那條短線：不用時很淡，指到哪裡它就到哪裡。
+
+## 引入
+
+```tsx
+import { SplitPanes, SplitPane } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="SplitPanes">
+  <SplitPanesDemo />
+</ComponentPreview>
+
+## 上下排列
+
+<ComponentPreview title="上下">
+  <SplitPanesVerticalDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<SplitPanes sizes={sizes} onSizesChange={save}>
+  <SplitPane id="files" label="檔案" defaultSize={220} min={160} collapsible>…</SplitPane>
+  <SplitPane id="page" label="頁面">…</SplitPane>
+</SplitPanes>
+```
+
+`defaultSize` 用 px 或百分比；沒給的那一欄占剩下的位置。`onSizesChange` 按欄的 `id` 給出 px，收起為 0；存下來再作為 `sizes` 傳回即可。
+
+比 `stackBelow`（560）窄時一次只顯示一欄，上方可切換；各欄仍在頁面裡，內容不會遺失。
+
+`WorkspaceLayout` 加 `resizable` 即可在檢視欄旁用同一個把手，`ArtifactPanel` 用的也是它。
+
+## 鍵盤與指標
+
+方向鍵移動把手（按住 Shift 移得更遠），Home、End 到兩端，Enter 收起可收起的欄並再打開。雙擊復位，Escape 放棄拖曳。拖到起始寬度附近會吸住。
+
+## 文字
+
+`labels={{ resize, view }}` 可替換預設英文。
+
+## 屬性
+
+<PropsTable name="SplitPanes" />

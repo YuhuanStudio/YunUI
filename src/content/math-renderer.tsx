@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Suspense, use, useMemo } from "react";
+import { Suspense, use, useMemo, useRef, type ComponentPropsWithoutRef } from "react";
 import { loadMath } from "./math-engine";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useScrollableTabStop } from "../lib/hooks";
 import { useContentT } from "./use-content-t";
 
 export interface MathRendererProps {
@@ -81,10 +82,7 @@ function Typeset({ math, block = false, className }: MathRendererProps) {
 
   if (block) {
     return (
-      <div
-        /* A long display equation scrolls sideways; without this the tail of
-           it is pointer-only. WCAG 2.1.1. */
-        tabIndex={0}
+      <Display
         className={cn(
           "my-4 overflow-x-auto rounded-md py-4 text-center focus-ring-inset",
           "[&_.katex]:text-lg",
@@ -92,7 +90,7 @@ function Typeset({ math, block = false, className }: MathRendererProps) {
         )}
       >
         <span dangerouslySetInnerHTML={drawn} />
-      </div>
+      </Display>
     );
   }
 
@@ -109,4 +107,10 @@ export function InlineMath({ value }: { value: string }) {
 /** Block/display math (`$$…$$`) — used by the markdown renderer's math plugin. */
 export function BlockMath({ value }: { value: string }) {
   return <MathRenderer math={value} block />;
+}
+
+/** A long equation scrolls sideways: a stop for Tab while it does, or its tail is for the pointer only (WCAG 2.1.1). */
+function Display(props: ComponentPropsWithoutRef<"div">) {
+  const ref = useRef<HTMLDivElement>(null);
+  return <div ref={ref} tabIndex={useScrollableTabStop(ref)} {...props} />;
 }

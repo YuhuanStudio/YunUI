@@ -38,7 +38,7 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                 aria-pressed={pressed}
                 className={cn(
                     "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium whitespace-nowrap pointer-coarse:h-9 transition-colors duration-(--dur-fast) ease-(--ease-standard)",
-                    "disabled:pointer-events-none disabled:opacity-50 focus-ring",
+                    "disabled:pointer-events-none disabled:opacity-50 focus-ring-inset",
                     showLabel || children ? "px-2.5" : "w-7 pointer-coarse:w-9",
                     emphasis
                         ? "bg-primary text-primary-foreground hover:bg-primary/90"

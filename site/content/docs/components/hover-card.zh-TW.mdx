@@ -1,0 +1,28 @@
+人或事物的預覽：用 [Popover](/docs/components/popover) 的同一個面板，會自己出現。指標停在觸發元素上或鍵盤焦點到達時出現，指標或焦點在其中時保留，之後自行消失，不搶焦點。點按或輕觸會讓它停住並進入卡片；鍵盤按向下鍵同樣進入；Escape 關閉。連結作觸發元素時，滑鼠與 Enter 照常前往，手指輕觸則先看卡片。以文字作觸發元素時，卡片開啟期間文字下方有一條線。
+
+## 匯入
+
+```tsx
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="懸停卡片">
+  <HoverCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger asChild><a href="/users/ada">Ada</a></HoverCardTrigger>
+  <HoverCardContent>…</HoverCardContent>
+</HoverCard>
+```
+
+`openDelay`（350）與 `closeDelay`（150）單位為毫秒。
+
+## 屬性
+
+<PropsTable name="HoverCard" />

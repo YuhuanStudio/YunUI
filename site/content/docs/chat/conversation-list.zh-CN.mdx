@@ -22,6 +22,14 @@ import { ConversationList } from "@yuhuanowo/yunui/conversations";
 - 服务器端搜索：传入 `query`、`onQueryChange` 和 `filter={false}`，把结果作为 `items`。
 - 分页：`hasMore`、`onLoadMore`、`loadingMore`。滚到末尾时也会自动请求下一页。
 
+## 导出
+
+传入 `exportConversation` 后，行菜单提供“导出为 Markdown”与“导出为 JSON”（`exportFormats` 可只保留其一）。返回对话内容即可，可以立即返回或取回后返回；`AgentChat` 的 `messages` 可直接使用。只写入纯文本、名称、时间与来源；分隔标记略去，产出内容以标题标示。取不到时列表会说明。
+
+```tsx
+<ConversationList items={items} exportConversation={async (id) => ({ messages: await loadMessages(id) })} />
+```
+
 ## 键盘
 
 整个列表只占一个 Tab 停靠点。上、下、Home、End 在行间移动，Enter 打开，F2 改名，Delete 删除，Shift + F10 打开菜单。从某行按 Tab 可到达它的两个按钮。

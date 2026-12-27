@@ -13,6 +13,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- Opening a menu, `Select` or `Dialog` over a very large page is a little quicker: the page behind keeps its position.
 - `ConfirmModal` `warning` (the default) shows a warning triangle, as `Alert` does, not the arrows of a refresh; `icon` replaces it.
 - `ToolCallGroup` `duration` takes a node, for a coloured `+9 −1`.
 - `AgentPlan`: "Run plan" and "Edit" stand under the steps while it is proposed. `DiffTable` writes its rows as "Remove …" and "Add …"; name a column to keep the table. `ConnectRequest` says how many more wait in words. In `ApprovalQuestion` the "Other" row is itself the field.
@@ -48,9 +49,62 @@ patch = fixes, anything may change between 0.x releases).
 - Under reduced motion only movement and fading keep a transition: a theme switch on a large page went from seconds to under 100 ms. `transitionend` no longer fires there for colour changes.
 - Section links (`SectionNav`, `MarketingHero`) ask for smooth scrolling themselves.
 - The public entries no longer carry `"use client"` (their modules do), with a second copy for webpack: a Next server component importing one component from the root now sends only that one with Turbopack.
+- **A change of theme, brand or accent is direct**: no colour fades from one to the other, whoever makes the change (`applyTheme`, next-themes, a class of the host), and `runViewTransition(…, "theme")` no longer cross-fades the page. On a large page it is painted about four times sooner. Hover and press keep their transitions.
+- A shut `Select` is its button, its words and the native select (8 components, 46 before); the list is built when it opens.
+- **A long chat is light.** `AgentChat` opens at its end and keeps far messages as their words: find in page, selection, copy and print still reach all of them, and each is drawn in full as you come near. A thousand messages open in about 0.3 s instead of 1.9 on a slow machine and stay near 3,500 elements instead of 32,000. A server-rendered thread is a quarter of the size and hydrates about ten times faster.
+- In `AgentChat` a streamed word goes to the one answer that writes it, and a keystroke leaves the transcript alone. While words stream or the reader types, inline renderers and actions of the other rows are brought up to date at the next pause, press or focus. Buttons of far messages are not in the page until the message is near, and the browser skips runs of messages out of sight, so scrolling a long thread costs less than half.
+- **Vertical `Steps` are drawn as lengths of a line** instead of numbered circles and a connector.
+- Tables whose rows are written inline update faster: unchanged shut menus, plain cells and badges are not redrawn. `Tooltip` builds its machinery when someone comes to it. `MediaGallery` skips tiles out of sight. The first `CodeBlock` in a language no longer freezes the page while its grammar compiles.
+- **Round shapes (what looks different after upgrading).** Buttons, fields, chips, tabs and other one-line controls and labels are capsules; cards, panels, dialogs and textareas turn on 18 px, rows and boxes inside them on 12 px. `rounded-xl` / `2xl` / `3xl` are now 12 / 18 / 24 px, including in your own markup.
+- A `Badge` status variant is a coloured dot and ordinary words, with no tinted box.
+- No capitals with tracking: table heads, `Label`, `.text-label` and section names are sentence case. `TableHead` `uppercase` is now off by default.
+- `StatCard` has one layout (icon and label, number, note) and `tone` colours only the number. `inline` and `valueFirst` are still accepted and have no effect.
+- Pages, headers and footers stand on one page colour.
+- **Smaller, tighter sizes.** `Card` pads 16 px (was 20) with a 14 px title (was 16); page titles are 24 px (were 32); `MarketingHero` titles top out at 60 px (were 72). Tables, rows, menus and notes use 13 / 11 px text, and many controls are 28 or 36 px. Check screens that depend on the old heights.
+- A chosen row is marked by the line at its left and nothing else: check marks are gone from `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `ModelSelect`, `ModelMultiSelect`, the `ChatComposer` menus and other lists.
+- `SegmentedSelect` without `wrap` or `fill` is now a tray and a **tab list** (`role="tab"`, `aria-selected`), not a group of pressed buttons. Tests that query it by button need updating.
+- Wrappers keep their names and props and now draw the shared component: `CustomSelect`, `ModelSelect`, `ModelMultiSelect` (`Picker`; `Combobox` draws its rows), `SegmentedSelect`, `SegmentedMultiSelect`, `SegmentedTray` (`Segmented`), `BlogPagination`, `SimplePagination` (`Pagination`), `EmptyState`, `PageLoadingState`, `PageErrorState`, `PageEmptyState`, `PageLoader`, `TableState` (`StateMessage`).
+- `useT` without a provider returns built-in English, not the key. A host's own `useT` is unchanged.
+- Dialogs, sheets, modals and the command palette share one header, footer and scrim. The toolbar, bento cards, feature cards and dialogs no longer blur what is behind them.
+- Charts share one tooltip, legend, track and empty state.
+- `ShinyButton` is 44 px tall (was 48), the `lg` button. `MemoryGroup` labels are `h3`.
+- `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 44 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
+- `AgentTimeline`, `ToolCall`, `ThinkingBlock` and `AgentJobCard` share one row: 32 px, a 14 px mark, the chevron at the end, the line at the left breathing while it runs (no spinner), and words for failed, waiting and denied. An answered approval folds. Allow is the one solid button, and the order is Allow, Deny everywhere.
+- `AgentJobCard`: one line for the title and status, a hairline for progress, compact steps that fold once the job is over (they stayed open).
+- `QuizCard` and `MistakeCard` are learning components, moved to `src/ai/learning` (imports are unchanged) and grouped apart in the docs. The radio or checkbox is the only mark of a choice, and a result is an icon and text. The labels no longer add a full-width colon.
+- `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions are centred outline pills; the follow-ups of `StreamingText` are quiet lines with an arrow. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
+- `StepSlider` fills with the foreground colour, like `Slider`; the brand colour is opt-in with `data-accent-source="brand"`.
+- `ChatNudgeBubble` is opaque, like every other YunUI panel.
+- `ModelSelect` / `ModelMultiSelect`: from 100 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
+- **Formulas, code colouring and the HTML parser are fetched when an answer needs them.** `MarkdownRenderer` alone was 280 KB gzip, with two versions of KaTeX in it, and is 107 KB. The server still renders formulas and HTML. The peer dependency `rehype-katex` is no longer needed. In a page rendered only in the browser, the first formula or HTML tag shows its source for a moment.
+- **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
+- **Colour themes reach the components.** With a brand set, buttons, links, active rows and tabs follow it, and the neutral palettes tint the greys. A brand's solid fill in light mode is now its 500 step.
+- Rows that carry the line at the left (`.dropdown-item`, `.nav-item`, `Picker`, `Sidebar`, menus) have the same 14 px at both ends, set by `--row-x`. They had 20 px at the left and 8 to 12 at the right.
+- The source and command menus of `ChatComposer` are at most 28 rem wide, with the description beside the name where it fits.
+- `ConfirmModal`: `danger` and `warning` open with the focus on Cancel, so a second Enter destroys nothing. `info` and `success` open on the confirm button.
+- `ErrorBoundary` never shows the error's own message. `labels.message` may be `(error) => string` for a host that wants it.
+- Deprecated, since they never had an effect: `SelectScrollUpButton`, `SelectScrollDownButton`, and `solid` and `surface` in `applyTheme()`.
+- `Picker` chips fold into "+N" by the field's width.
+- `Tag`, `Banner`, `FAQ` and `StackedProgress` are now built on `Badge`, `Alert`, `Accordion` and `SegmentedBar`. Names, props and looks are unchanged; `FAQ` questions are headings and answer to the arrow keys.
+- `AccountMenu` shows initials when there is no picture. `ModelUsageRow` writes short token counts ("128K"). `ThemeToggle` names its themes Light, Dark, Black and System, and `variant` no longer changes its look.
+- Deprecated: `HoverRow` (use `ListItem`) and `useAnchoredPosition` (use `FloatingPanel`).
+- `ApprovalQuestion`: a single choice goes on to the next question by itself (never the last), and buttons that cannot be used are not drawn.
+- One set of words and marks for agent states: "Failed" and "Denied" in place of "Error" and "Rejected", "Regenerate" where nothing failed. A row that waits for approval cannot be folded, and the title is the last thing to give way on a phone.
+- `AgentAvatar` draws other marks than before for every seed: abstract shapes that read the same upside down, told apart in black alone.
+- `AgentPlan` says its progress once, with Stop in the head. `ThinkingBlock` has no sparkle. `GenerationStats` writes a second or more in seconds. A closed `ChatSources` without favicons shows one globe. `MistakeCard`'s button says "Got it". A failed `ChatAttachment` is an ordinary box.
+- A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
+- The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
+- `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
 
 ### Added
 
+- `Tree` and `moveTreeNodes`: files and folders with branches, chosen, renamed, dragged with motion, moved by keys, loaded late.
+- `SplitPanes` / `SplitPane`, and `resizable` on `WorkspaceLayout`. `ContextMenu`, which `DataTable` rows with `rowMenu` open on a right press or a held finger. `HoverCard`, and `container` on `PopoverContent`.
+- Folding `items` in `Sidebar` and `NavItem`. Horizontal, pressable `Steps` with failed and optional states.
+- `ArtifactPanel`: what was made, beside the thread, with its versions, source, copy and download. `ArtifactCard`: `active` and `review` (each change accepted or rejected). `CommandOutput`, and `ToolCall` `outputContent`.
+- Tables in replies can be copied and downloaded as CSV (`tableActions={false}` turns it off). `ConversationList`: `exportConversation` and `exportFormats`.
+- `useSkipOffscreen(ref, parts?)`: on a long page only what is near the screen costs style, layout and animation. A change of theme on 11,000 elements went from 165 to about 30 ms.
+- `ArtifactChange.status` (`added`, `deleted`, `renamed`): the mark at the start of a changed file's row, which stands for its `tag` where the card is narrow.
 - `AgentAvatarGroup` (`/ai`): a group of agents as one mark, drawn by how many there are: two to nine share the nine squares, more grow a denser field, a `lead` is drawn whole and wears the others as a badge. `AgentAvatar` `progress`, `AgentHandoff` and `AgentActivity` speak in the same squares.
 - `AgentAvatar` `tone="color"` has clearer colours; yellow and green were muddy.
 - `YunUIProvider` `shadowRoots`: the shadow roots that hold YunUI components, so that `reducedMotion` stills their CSS too.
@@ -116,51 +170,19 @@ patch = fixes, anything may change between 0.x releases).
 - `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
 - `Picker`: `footer` may be a node, always shown.
 
-### Changed
-
-- **Round shapes (what looks different after upgrading).** Buttons, fields, chips, tabs and other one-line controls and labels are capsules; cards, panels, dialogs and textareas turn on 18 px, rows and boxes inside them on 12 px. `rounded-xl` / `2xl` / `3xl` are now 12 / 18 / 24 px, including in your own markup.
-- A `Badge` status variant is a coloured dot and ordinary words, with no tinted box.
-- No capitals with tracking: table heads, `Label`, `.text-label` and section names are sentence case. `TableHead` `uppercase` is now off by default.
-- `StatCard` has one layout (icon and label, number, note) and `tone` colours only the number. `inline` and `valueFirst` are still accepted and have no effect.
-- Pages, headers and footers stand on one page colour.
-- **Smaller, tighter sizes.** `Card` pads 16 px (was 20) with a 14 px title (was 16); page titles are 24 px (were 32); `MarketingHero` titles top out at 60 px (were 72). Tables, rows, menus and notes use 13 / 11 px text, and many controls are 28 or 36 px. Check screens that depend on the old heights.
-- A chosen row is marked by the line at its left and nothing else: check marks are gone from `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `ModelSelect`, `ModelMultiSelect`, the `ChatComposer` menus and other lists.
-- `SegmentedSelect` without `wrap` or `fill` is now a tray and a **tab list** (`role="tab"`, `aria-selected`), not a group of pressed buttons. Tests that query it by button need updating.
-- Wrappers keep their names and props and now draw the shared component: `CustomSelect`, `ModelSelect`, `ModelMultiSelect` (`Picker`; `Combobox` draws its rows), `SegmentedSelect`, `SegmentedMultiSelect`, `SegmentedTray` (`Segmented`), `BlogPagination`, `SimplePagination` (`Pagination`), `EmptyState`, `PageLoadingState`, `PageErrorState`, `PageEmptyState`, `PageLoader`, `TableState` (`StateMessage`).
-- `useT` without a provider returns built-in English, not the key. A host's own `useT` is unchanged.
-- Dialogs, sheets, modals and the command palette share one header, footer and scrim. The toolbar, bento cards, feature cards and dialogs no longer blur what is behind them.
-- Charts share one tooltip, legend, track and empty state.
-- `ShinyButton` is 44 px tall (was 48), the `lg` button. `MemoryGroup` labels are `h3`.
-- `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 44 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
-- `AgentTimeline`, `ToolCall`, `ThinkingBlock` and `AgentJobCard` share one row: 32 px, a 14 px mark, the chevron at the end, the line at the left breathing while it runs (no spinner), and words for failed, waiting and denied. An answered approval folds. Allow is the one solid button, and the order is Allow, Deny everywhere.
-- `AgentJobCard`: one line for the title and status, a hairline for progress, compact steps that fold once the job is over (they stayed open).
-- `QuizCard` and `MistakeCard` are learning components, moved to `src/ai/learning` (imports are unchanged) and grouped apart in the docs. The radio or checkbox is the only mark of a choice, and a result is an icon and text. The labels no longer add a full-width colon.
-- `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions are centred outline pills; the follow-ups of `StreamingText` are quiet lines with an arrow. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
-- `StepSlider` fills with the foreground colour, like `Slider`; the brand colour is opt-in with `data-accent-source="brand"`.
-- `ChatNudgeBubble` is opaque, like every other YunUI panel.
-- `ModelSelect` / `ModelMultiSelect`: from 100 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
-- **Formulas, code colouring and the HTML parser are fetched when an answer needs them.** `MarkdownRenderer` alone was 280 KB gzip, with two versions of KaTeX in it, and is 107 KB. The server still renders formulas and HTML. The peer dependency `rehype-katex` is no longer needed. In a page rendered only in the browser, the first formula or HTML tag shows its source for a moment.
-- **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
-- **Colour themes reach the components.** With a brand set, buttons, links, active rows and tabs follow it, and the neutral palettes tint the greys. A brand's solid fill in light mode is now its 500 step.
-- Rows that carry the line at the left (`.dropdown-item`, `.nav-item`, `Picker`, `Sidebar`, menus) have the same 14 px at both ends, set by `--row-x`. They had 20 px at the left and 8 to 12 at the right.
-- The source and command menus of `ChatComposer` are at most 28 rem wide, with the description beside the name where it fits.
-- `ConfirmModal`: `danger` and `warning` open with the focus on Cancel, so a second Enter destroys nothing. `info` and `success` open on the confirm button.
-- `ErrorBoundary` never shows the error's own message. `labels.message` may be `(error) => string` for a host that wants it.
-- Deprecated, since they never had an effect: `SelectScrollUpButton`, `SelectScrollDownButton`, and `solid` and `surface` in `applyTheme()`.
-- `Picker` chips fold into "+N" by the field's width.
-- `Tag`, `Banner`, `FAQ` and `StackedProgress` are now built on `Badge`, `Alert`, `Accordion` and `SegmentedBar`. Names, props and looks are unchanged; `FAQ` questions are headings and answer to the arrow keys.
-- `AccountMenu` shows initials when there is no picture. `ModelUsageRow` writes short token counts ("128K"). `ThemeToggle` names its themes Light, Dark, Black and System, and `variant` no longer changes its look.
-- Deprecated: `HoverRow` (use `ListItem`) and `useAnchoredPosition` (use `FloatingPanel`).
-- `ApprovalQuestion`: a single choice goes on to the next question by itself (never the last), and buttons that cannot be used are not drawn.
-- One set of words and marks for agent states: "Failed" and "Denied" in place of "Error" and "Rejected", "Regenerate" where nothing failed. A row that waits for approval cannot be folded, and the title is the last thing to give way on a phone.
-- `AgentAvatar` draws other marks than before for every seed: abstract shapes that read the same upside down, told apart in black alone.
-- `AgentPlan` says its progress once, with Stop in the head. `ThinkingBlock` has no sparkle. `GenerationStats` writes a second or more in seconds. A closed `ChatSources` without favicons shows one globe. `MistakeCard`'s button says "Got it". A failed `ChatAttachment` is an ordinary box.
-- A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
-- The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
-- `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
-
 ### Fixed
 
+- A code block in a streamed reply no longer loses its newest lines for a moment when its colouring arrives late.
+- `AgentChat`: a reply that grew while the chat was out of sight took its new height only when the reader came back, and moved under their finger.
+- `ChoiceCard`: cards made equally tall by their row have their titles on one line.
+- `SettingsGroup`: the heading and its action are on one line of sight. `ApprovalQuestion`: the question marks start on the title's edge.
+- `InspectorRow`: the control gives way (128 px down to 80) before the label wraps; `controlClassName` sets it.
+- `ArtifactPanel` open from the start no longer covers a phone's page as a sheet; it comes when the reader asks.
+- `MermaidDiagram` no longer redraws diagrams out of sight on a change of theme, which froze a long page for half a second.
+- Keyboard focus: buttons and navigation rows had a ring too faint to see on white; every control now has the one focus colour. The ring of small, tightly packed controls (icon buttons, segments, tabs, pages, days, chips, ghost buttons) lies on their own shape instead of on their neighbour.
+- A code block, table, equation or output is a stop for Tab only while there is something in it to scroll to.
+- `ArtifactCard` with `onOpen` is pressed anywhere on its head, not on its words alone.
+- `ChatEmptyState`: its words may be 512px wide, so a sentence that fits a wide chat stays on one line.
 - `TabsList` never shows a scrollbar: one a few pixels too long had its tabs pressed into the upper half by it.
 - What is in a `ChatMessageList`, `ConversationList`, `Sidebar`, `SettingsShell` or `DialogContent` no longer moves when it grows past its height and a scrollbar comes. Hosts whose scrollbars are not YunUI's 6 px set `--yunui-scrollbar` to their width, and `--yunui-scroll: auto` for the system's own bars.
 - A date without a time (`"2026-01-15"`) is that day for every reader: `BlogCard`, `BlogPostHeader`, `formatDate`, `formatShortDate`, `formatLongDate` and `formatDateTime` showed the day before to readers in America.
@@ -209,16 +231,6 @@ patch = fixes, anything may change between 0.x releases).
 - `ChatComposer`: the border and the "Drop files" hint of a file being dragged over it used a class that emitted no CSS.
 - Docs: the AgentLoading, ToolCall and ScrollArea pages answered 500.
 - `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
-
-### Removed
-
-Global classes and keyframes in `styles/yunui.css` that no YunUI component used. A host that wrote these class names itself needs its own copy.
-
-- Animation: `.animate-fade`, `.animate-float`, `.animate-slide`, `.fade-in-up`, `.scale-in`, `.delay-1`–`5`, `.stagger-1`–`6`, `.typewriter-text`, `.typing-cursor`, `.counter-animate`, `.particle`, `.magnetic`, `.underline-animated`, `.badge-pulse`, `.btn-shimmer`, `.yunui-pop-in`.
-- Decoration: `.hero-gradient`, `.gradient-card`, `.gradient-card-inner`, `.gradient-text-animated`, `.glow-text`, `.glow-hover`, `.glow-accent`, `.border-glow`, `.grid-pattern`, `.noise-overlay`, `.blur-circle`, `.blur-circle-1` / `-2`, `.pricing-featured`, `.glass-dark`, `.glass-card-enhanced`, `.input-glass`.
-- Surfaces, text and states: `.bg-surface`, `.bg-surface-elevated` / `-hover` / `-active`, `.bg-overlay`, `.text-default`, `.text-subtle`, `.text-inverted`, `.hover-surface`, `.hover-surface-strong`, `.divide-hairline`, `.scrollbar-hide`, `.modal-backdrop`, `.modal-content`, `.tab-active`, `.tab-inactive`, `.table-row-hover`, `.toggle-track`, `.toggle-thumb`, `.empty-icon`, the `.syntax-*` colours, and the true-black overrides of `ring-offset-white`, `from-gray-900`, `to-gray-800`.
-- `MetricChart` internals: `.yunui-metric-head`, `-empty`, `-key`, `-legend*`, `-tip*`, `-tool*`.
-- Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
 - Menus and popovers inside a shadow root closed on a press inside themselves.
 - Under a brand colour, `Progress`, `Slider`, the line under the current `Navbar` link and the chosen `Segmented` tab stayed in the ink: the brand rule was in the components layer and lost to a utility class on the same element. They now read `--fill-ink`, `--line-ink` and `--brand-ink`.
 - `Picker`: `filters` show with a short list too, and a list with pinned rows opens at its top.
@@ -237,6 +249,16 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - Closing a `Modal`, `Sheet` or `CommandPalette` on a touch device scrolled the page back from the top, in sight.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
+
+### Removed
+
+Global classes and keyframes in `styles/yunui.css` that no YunUI component used. A host that wrote these class names itself needs its own copy.
+
+- Animation: `.animate-fade`, `.animate-float`, `.animate-slide`, `.fade-in-up`, `.scale-in`, `.delay-1`–`5`, `.stagger-1`–`6`, `.typewriter-text`, `.typing-cursor`, `.counter-animate`, `.particle`, `.magnetic`, `.underline-animated`, `.badge-pulse`, `.btn-shimmer`, `.yunui-pop-in`.
+- Decoration: `.hero-gradient`, `.gradient-card`, `.gradient-card-inner`, `.gradient-text-animated`, `.glow-text`, `.glow-hover`, `.glow-accent`, `.border-glow`, `.grid-pattern`, `.noise-overlay`, `.blur-circle`, `.blur-circle-1` / `-2`, `.pricing-featured`, `.glass-dark`, `.glass-card-enhanced`, `.input-glass`.
+- Surfaces, text and states: `.bg-surface`, `.bg-surface-elevated` / `-hover` / `-active`, `.bg-overlay`, `.text-default`, `.text-subtle`, `.text-inverted`, `.hover-surface`, `.hover-surface-strong`, `.divide-hairline`, `.scrollbar-hide`, `.modal-backdrop`, `.modal-content`, `.tab-active`, `.tab-inactive`, `.table-row-hover`, `.toggle-track`, `.toggle-thumb`, `.empty-icon`, the `.syntax-*` colours, and the true-black overrides of `ring-offset-white`, `from-gray-900`, `to-gray-800`.
+- `MetricChart` internals: `.yunui-metric-head`, `-empty`, `-key`, `-legend*`, `-tip*`, `-tool*`.
+- Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
 
 ## [0.2.21] - 2026-12-22
 

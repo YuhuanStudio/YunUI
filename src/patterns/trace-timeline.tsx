@@ -201,7 +201,7 @@ const Lane = memo(function Lane({ track: t, row, openIds, tabbable, axis, marker
                               onKeyDown={(e) => actions.keyDown(e, s)}
                               className={cn(
                                 // design-ok: a bar on a time axis, square so its ends mark its times
-                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md text-left text-2xs font-medium text-foreground transition-colors focus-ring-inset",
                                 // the mark that says where it starts: an island inside the bar, never on its edge
                                 "before:absolute before:inset-y-1 before:left-0.5 before:w-0.5 before:rounded-full before:bg-(--span-ink)",
                                 s.end == null && "border-r border-dashed",

@@ -141,7 +141,9 @@ export {
     type AccountMenuUser,
     type AccountMenuItem,
 } from "./account-menu";
-export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactChange, type ArtifactKind } from "./artifact-card";
+export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, type ArtifactHunk, type ArtifactDecision, type ArtifactReview, type ArtifactReviewLabels } from "./artifact-card";
+export { ArtifactPanel, type ArtifactPanelProps, type ArtifactVersion, type ArtifactView, type ArtifactPanelLabels } from "./artifact-panel";
+export { CommandOutput, type CommandOutputProps, type CommandOutputLabels } from "./command-output";
 export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanRunStatus, type AgentPlanLabels } from "./agent-plan";
 export { AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, type AgentAvatarGroupMember } from "./agent-avatar";
 export { AgentHandoff, AgentActivity, type AgentHandoffProps, type AgentActivityProps } from "./agent-squares";

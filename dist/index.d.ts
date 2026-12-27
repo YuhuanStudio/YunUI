@@ -11,6 +11,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-BKwWSQBJ.js';
@@ -22,7 +23,6 @@ export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProp
 import { c as SparklineTone } from './sparkline-BhWXaztC.js';
 export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
 import * as Primitive from '@radix-ui/react-collapsible';
-import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 export { b as formatBytes } from './format-DtzacNxY.js';
 import { ToasterProps } from 'sonner';
@@ -390,7 +390,9 @@ interface BadgeProps extends React$1.HTMLAttributes<HTMLSpanElement> {
  * A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a
  * coloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.
  */
-declare function Badge({ className, variant, icon, size, onRemove, removeLabel, children, ...props }: BadgeProps): React$1.JSX.Element;
+declare function BadgeImpl({ className, variant, icon, size, onRemove, removeLabel, children, ...props }: BadgeProps): React$1.JSX.Element;
+/** A few words beside something else; see the variants. */
+declare const Badge: React$1.MemoExoticComponent<typeof BadgeImpl>;
 
 interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
     orientation?: "horizontal" | "vertical";
@@ -477,15 +479,41 @@ interface Step {
     title: React$1.ReactNode;
     /** Optional second line under the title. */
     description?: React$1.ReactNode;
+    /** It may be passed over: its line is broken until it is done. */
+    optional?: boolean;
+    /** It failed, in a few words: they stand where the description did. */
+    error?: React$1.ReactNode;
+    /** Finished, although it lies ahead (the reader went back). Steps before `current` are done already. */
+    done?: boolean;
+    /** How far the current step is, 0 to 1. @defaultValue 0.5 */
+    progress?: number;
+}
+interface StepsLabels {
+    done?: string;
+    failed?: string;
+    optional?: string;
+    position?: (step: number, total: number) => string;
+    /** A step that failed, named where only one line has room. @defaultValue "Payment: Card declined" */
+    failure?: (step: React$1.ReactNode, error: React$1.ReactNode) => React$1.ReactNode;
 }
 interface StepsProps extends Omit<React$1.HTMLAttributes<HTMLOListElement>, "children"> {
     /** The milestones, in order, from first to last. */
     steps: Step[];
     /** Zero-based index of the active step; earlier steps render as completed. */
     current?: number;
+    /** `horizontal` puts them side by side; where the names have no room, one line under them says which. @defaultValue "vertical" */
+    orientation?: "vertical" | "horizontal";
+    /** Steps can be pressed: those done, failed or behind the current one. */
+    onStepChange?: (index: number) => void;
+    /** Only in order. `false`: any step can be pressed. @defaultValue true */
+    linear?: boolean;
+    labels?: StepsLabels;
 }
-/** Vertical progress stepper: completed / active / upcoming states with a connector. */
-declare function Steps({ steps, current, className, ...props }: StepsProps): React$1.JSX.Element;
+/**
+ * Progress through stages. Each step is a length of the short line: full when it is done, part full while it is the one,
+ * empty ahead, broken where it may be passed over, red where it failed. Down the side, or lying across.
+ */
+declare function Steps({ steps, current, orientation, onStepChange, linear, labels, className, ...props }: StepsProps): React$1.JSX.Element;
 
 /**
  * Radix Dialog root — controls open state for a modal dialog. Compose with Dialog* parts.
@@ -532,27 +560,38 @@ declare function DialogFooter({ className, ...props }: React$1.HTMLAttributes<HT
  * - `SegmentedSelect`: a small inline segmented control (2-5 visible choices),
  *   not a dropdown.
  *
- * A shut select nobody is at draws only its chosen option (the label in the trigger). The rest are drawn once the
- * trigger has the focus (for typing on it), in a form (for the native select) and while open.
+ * A shut select nobody has touched is its button, the chosen words and, in a form, the browser's own select
+ * (select-rest.tsx), where its parts are written out: a `SelectTrigger` and a `SelectContent` of `SelectItem`s,
+ * groups, labels and separators. With anything else in there, or `position="item-aligned"`, Radix is there from the start.
  */
-declare function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: React$1.ComponentProps<typeof SelectPrimitive.Root>): React$1.JSX.Element;
+declare function Select(props: React$1.ComponentProps<typeof SelectPrimitive.Root>): React$1.JSX.Element;
 /** Renders the selected value (or placeholder) inside the trigger. */
-declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & React$1.RefAttributes<HTMLSpanElement>>;
+declare const SelectValue: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectValueProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & React$1.RefAttributes<HTMLSpanElement>>;
 /** Groups related SelectItems together. */
 declare const SelectGroup: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Button that opens the select dropdown and shows the current value. */
 declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
     /** `md` (default) is the 36 px trigger; `sm` is a 28 px compact trigger for dense toolbars. */
     size?: "md" | "sm";
-} & React$1.RefAttributes<HTMLButtonElement>>;
+} & React$1.RefAttributes<HTMLButtonElement>> & {
+    yunuiSelect: string;
+};
 /** Portalled, animated dropdown panel holding the SelectItems. */
-declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>> & {
+    yunuiSelect: string;
+};
 /** A selectable option in the dropdown. The line at its left marks the chosen one. */
-declare const SelectItem: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const SelectItem: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>> & {
+    yunuiSelect: string;
+};
 /** Non-selectable heading for a group of options. */
-declare const SelectLabel: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const SelectLabel: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>> & {
+    yunuiSelect: string;
+};
 /** Divider between option groups. */
-declare const SelectSeparator: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const SelectSeparator: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>> & {
+    yunuiSelect: string;
+};
 /**
  * Auto-scroll affordance shown at the top of a long, scrollable list.
  * @deprecated `SelectContent` scrolls by itself. It puts its children inside the scrolling viewport,
@@ -642,12 +681,13 @@ interface AvatarGroupProps extends React$1.HTMLAttributes<HTMLDivElement> {
 /** Overlapping row of `Avatar`s with an optional "+N" overflow chip. */
 declare function AvatarGroup({ className, max, children, ...props }: AvatarGroupProps): React$1.JSX.Element;
 
+type RootProps$1 = React$1.ComponentProps<typeof TooltipPrimitive.Root>;
 /** Wraps tooltips to share open/close timing; place once near the app root. */
 declare function TooltipProvider(props: React$1.ComponentProps<typeof TooltipPrimitive.Provider>): React$1.JSX.Element;
 /** Pairs a trigger with its content. Without a `TooltipProvider` above it brings its own, where Radix would throw. */
-declare function Tooltip(props: React$1.ComponentProps<typeof TooltipPrimitive.Root>): React$1.JSX.Element;
+declare function Tooltip(props: RootProps$1): React$1.JSX.Element;
 /** Element that shows the tooltip on hover/focus. */
-declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+declare const TooltipTrigger: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 /** The floating tooltip bubble. */
 declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
@@ -839,6 +879,131 @@ interface DropdownMenuSearchProps extends Omit<React$1.InputHTMLAttributes<HTMLI
  * the first one. The items are the host's: filter them by the text.
  */
 declare function DropdownMenuSearch({ value, defaultValue, onValueChange, labels, className, autoFocus, onKeyDown, ...props }: DropdownMenuSearchProps): React$1.JSX.Element;
+
+interface ContextMenuProps {
+    /**
+     * The rows of the menu: the same `DropdownMenuItem`, `DropdownMenuSub`, checkbox and radio parts a `DropdownMenu`
+     * takes. As a function it is asked for what was pressed, so one `ContextMenu` serves a whole list; `null` leaves the
+     * browser's own menu there.
+     */
+    menu: React$1.ReactNode | ((target: HTMLElement) => React$1.ReactNode);
+    /** The one element that is pressed. It takes the handlers and the ref; no wrapper is added. */
+    children: React$1.ReactElement;
+    disabled?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Classes of the panel, for its width. */
+    className?: string;
+    /** @defaultValue "Context menu" */
+    labels?: {
+        menu?: string;
+    };
+}
+/**
+ * A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or
+ * the Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a
+ * row's "more" button too. The row it was opened on keeps the line at its left until the menu has gone.
+ */
+declare const ContextMenu: React$1.ForwardRefExoticComponent<ContextMenuProps & Omit<React$1.HTMLAttributes<HTMLElement>, "children"> & React$1.RefAttributes<HTMLElement>>;
+
+interface HoverCardProps {
+    children?: React$1.ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** @defaultValue 350 */
+    openDelay?: number;
+    /** Long enough to carry the pointer across. @defaultValue 150 */
+    closeDelay?: number;
+}
+/**
+ * A preview of a person, a model, a thing: it comes while a pointer rests on its trigger or the keyboard is on it, and
+ * stays while either is inside. It takes no focus. A press (or a tap) keeps it and moves in; Escape puts it away.
+ */
+declare function HoverCard({ children, open: given, defaultOpen, onOpenChange, openDelay, closeDelay }: HoverCardProps): React$1.JSX.Element;
+/** What the card previews: with `asChild`, a link, a name, an avatar. */
+declare const HoverCardTrigger: React$1.ForwardRefExoticComponent<Omit<Omit<PopoverPrimitive.PopoverTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+/** The panel: `PopoverContent`, staying while the pointer or the focus is in it. */
+declare const HoverCardContent: React$1.ForwardRefExoticComponent<Omit<Omit<PopoverPrimitive.PopoverContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    container?: Element | DocumentFragment | null;
+} & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+
+interface TreeNode {
+    id: string;
+    /** The name: shown, searched by typing, and changed in place. */
+    label: string;
+    /** 14px, before the name. */
+    icon?: React$1.ReactNode;
+    /** Its contents. Left out on a leaf, and on a folder that is not loaded yet (`hasChildren`). */
+    children?: TreeNode[];
+    /** A folder whose contents have not come: `onLoadChildren` is asked when it is opened. */
+    hasChildren?: boolean;
+    /** Quiet words at the far end: a count, a size. */
+    meta?: React$1.ReactNode;
+    /** Cannot be chosen, renamed or moved. It can still be opened. */
+    disabled?: boolean;
+}
+interface TreeMove {
+    /** The rows that were moved, in the order they stood. */
+    ids: string[];
+    /** The folder they go into; null is the top. */
+    parentId: string | null;
+    /** Their place among its children, counted without them. */
+    index: number;
+}
+
+interface TreeLabels {
+    empty?: string;
+    /** Said at the end of an open folder with nothing in it. */
+    emptyFolder?: string;
+    loading?: string;
+    failed?: string;
+    rename?: (name: string) => string;
+    move?: (name: string) => string;
+    /** At the end of a shut folder that holds more than one chosen row. */
+    holds?: (count: number) => string;
+    /** Spoken after a move. */
+    moved?: (name: string, folder: string | null, position: number) => string;
+    menu?: string;
+}
+interface TreeProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "children" | "onSelect"> {
+    nodes: TreeNode[];
+    /** Open folders. */
+    expanded?: string[];
+    defaultExpanded?: string[];
+    onExpandedChange?: (ids: string[]) => void;
+    selected?: string[];
+    defaultSelected?: string[];
+    onSelectedChange?: (ids: string[]) => void;
+    /** `multiple` adds Ctrl or Command and Shift with a press, Space, and Shift with the arrows. @defaultValue "single" */
+    selectionMode?: "single" | "multiple" | "none";
+    /** Enter, or a plain press: open the thing. */
+    onActivate?: (node: TreeNode) => void;
+    /** Asked once when a folder with `hasChildren` and no `children` opens; give the new `nodes` back. A promise that rejects is shown, and opening it again asks again. */
+    onLoadChildren?: (node: TreeNode) => void | Promise<unknown>;
+    /** Names can be changed: F2 or a double press on the name. */
+    onRename?: (id: string, name: string) => void;
+    /** The row whose name is being changed, so a menu can start it. */
+    renaming?: string | null;
+    onRenamingChange?: (id: string | null) => void;
+    /** Rows can be dragged (on touch by their grip) and moved with Alt and the arrows. `moveTreeNodes` applies it. */
+    onMove?: (move: TreeMove) => void;
+    canMove?: (move: TreeMove) => boolean;
+    /** `DropdownMenu` rows for a right press, a held finger or Shift+F10. `ids` is every chosen row when the pressed one is among them. */
+    menu?: (node: TreeNode, ids: string[]) => React$1.ReactNode;
+    /** The tree scrolls inside this height; without it the page scrolls it. From 100 rows only those near sight are drawn. */
+    maxHeight?: number | string;
+    labels?: TreeLabels;
+}
+/** `nodes` with a move applied: for hosts that keep the tree in state. */
+declare function moveTreeNodes(nodes: TreeNode[], { ids, parentId, index }: TreeMove): TreeNode[];
+/**
+ * Files, folders, categories: the WAI-ARIA tree. The host holds the nodes; open and chosen rows may be its too.
+ *
+ * A faint branch a level says how deep, and the short line lives on it: a chosen row lights the piece of its parent's
+ * branch beside it, chosen neighbours as one length; a shut folder that holds the choice keeps a stub; a folder being
+ * loaded breathes its piece; and while rows are dragged, the branch they would hang from turns to ink.
+ */
+declare const Tree: React$1.ForwardRefExoticComponent<TreeProps & React$1.RefAttributes<HTMLDivElement>>;
 
 interface ComboboxOption {
     /** The value reported to `onChange` when selected. */
@@ -1062,11 +1227,13 @@ declare const TableHead: React$1.ForwardRefExoticComponent<React$1.ThHTMLAttribu
     trailing?: React$1.ReactNode;
 } & React$1.RefAttributes<HTMLTableCellElement>>;
 /** Standard data cell (`<td>`). */
-declare const TableCell: React$1.ForwardRefExoticComponent<React$1.TdHTMLAttributes<HTMLTableCellElement> & {
+/** Standard data cell (`<td>`). */
+declare const TableCell: React$1.MemoExoticComponent<({ className, label, ...props }: React$1.TdHTMLAttributes<HTMLTableCellElement> & {
     /** Column label shown beside the value when the parent `<Table responsive>`
      *  stacks rows into cards on narrow screens. */
     label?: string;
-} & React$1.RefAttributes<HTMLTableCellElement>>;
+    ref?: React$1.Ref<HTMLTableCellElement>;
+}) => React$1.JSX.Element>;
 /** Caption (`<caption>`) rendered below the table; muted helper text. */
 declare const TableCaption: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableCaptionElement> & React$1.RefAttributes<HTMLTableCaptionElement>>;
 
@@ -2141,6 +2308,18 @@ interface NavItemProps {
      * Several buttons (a fragment) stand side by side; the row makes room for as many as there are, up to four.
      */
     action?: ReactNode;
+    /**
+     * Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in
+     * sight. In a rail they open beside it.
+     */
+    items?: (NavItemProps & {
+        key?: string;
+    })[];
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
+    hiddenLabel?: (count: number) => string;
     className?: string;
 }
 /**
@@ -2148,7 +2327,7 @@ interface NavItemProps {
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
  * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
  */
-declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, depth, running, runningLabel, action, className }: NavItemProps): React$1.JSX.Element;
+declare function NavItem(props: NavItemProps): React$1.JSX.Element;
 
 interface ListItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Render the single child element with the row styling instead of a <button> (e.g. a routing link). */
@@ -2284,7 +2463,10 @@ declare const CollapsibleContent: React$1.ForwardRefExoticComponent<Primitive.Co
 
 declare function Popover({ children, open: openProp, defaultOpen, onOpenChange, modal }: React$1.ComponentProps<typeof PopoverPrimitive.Root>): React$1.JSX.Element;
 declare const PopoverTrigger: React$1.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
-declare const PopoverContent: React$1.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const PopoverContent: React$1.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Where the panel is drawn instead of `<body>`: a shadow root, a fullscreen element. */
+    container?: Element | DocumentFragment | null;
+} & React$1.RefAttributes<HTMLDivElement>>;
 declare const PopoverClose: React$1.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverCloseProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 declare const PopoverAnchor: React$1.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverAnchorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
@@ -2396,12 +2578,11 @@ declare function MotionNumber({ value, decimals, prefix, suffix, format, groupin
 
 type ViewTransitionKind = "page" | "theme";
 /**
- * Run a synchronous DOM-changing `update` (typically a React state change) inside
- * `document.startViewTransition` where it exists, so the old and new states cross-fade
- * (`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every
- * element transition switched off for the duration, so nothing flashes). Without the API, or
- * under `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the
- * snapshot callback. Resolves when the transition has finished.
+ * Run a synchronous DOM-changing `update` (typically a React state change). `page` goes through
+ * `document.startViewTransition` where it exists: the outgoing page leaves in 120 ms and the incoming one does the
+ * soft entrance. `theme` changes at once, with no fade of the page or of any element. Without the API, or under
+ * `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the snapshot callback.
+ * Resolves when the transition has finished.
  */
 declare function runViewTransition(update: () => void, kind?: ViewTransitionKind): Promise<void>;
 /** `const { start } = useViewTransition(); start(() => setTheme("dark"), "theme")`. */
@@ -3035,7 +3216,7 @@ declare function useDismissOnOutside(open: boolean, onDismiss: () => void, ref: 
  * return <div ref={ref} tabIndex={tabIndex} className="overflow-x-auto">…</div>;
  * ```
  */
-declare function useScrollableTabStop(ref: RefObject<HTMLElement | null>, axis?: "x" | "y"): 0 | undefined;
+declare function useScrollableTabStop(ref: RefObject<HTMLElement | null>, axis?: "x" | "y" | "both"): 0 | undefined;
 /**
  * Presence without a motion library: `present` keeps a floating panel mounted while its exit
  * transition runs, `shown` drives the CSS (opacity / transform) so it enters one frame after mount
@@ -3045,6 +3226,21 @@ declare function usePresence(open: boolean, exitMs?: number): {
     present: boolean;
     shown: boolean;
 };
+
+/**
+ * On a long page the browser works only on what is near the screen: parts further away keep their place but cost no
+ * style, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick
+ * as on a short one. Give it the element around the parts; `parts` says which of its descendants they are.
+ *
+ *     const page = useRef<HTMLDivElement>(null);
+ *     useSkipOffscreen(page);                       // its children
+ *     useSkipOffscreen(page, "section > article");  // or these
+ *
+ * A part is measured before it is first skipped, so the page keeps its height and anchors land where they should.
+ * Find in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what
+ * hangs over its edge is not cut.
+ */
+declare function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts?: string): void;
 
 interface AnchoredPosition {
     /** Horizontal nudge (px) to keep the panel on-screen. Apply as `marginLeft`
@@ -3251,4 +3447,4 @@ interface SortableListProps<T> extends Omit<React$1.HTMLAttributes<HTMLUListElem
  */
 declare function SortableList<T>({ items: itemsProp, defaultItems, onReorder, getKey, getName, canMove, renderItem, variant, disabled, labels, className, ...props }: SortableListProps<T>): React$1.JSX.Element;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmHost, ConfirmModal, type ConfirmModalVariant, type ConfirmOptions, CopyButtonLabels, CopyField, type CopyFieldLabels, type CopyFieldProps, type CopyState, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, type DateRange, type DateRangePickerProps, type DateRangePreset, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, type DropdownMenuSearchProps, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, type FieldControlOptions, FileDropzone, type FileDropzoneLabels, type FileDropzoneProps, type FileRefusal, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, type JsonErrorCode, JsonInput, type JsonInputLabels, type JsonInputProps, type JsonIssue, type JsonPath, type JsonState, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, type NumberInputProps, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, type RefusedFile, RegenerateConfirmModal, RelativeTime, type RelativeTimeProps, ReorderLabels, ReorderMove, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, SortableList, type SortableListLabels, type SortableListProps, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type UploadItem, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, confirm, copyToClipboard, fadeIn, formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate, hasMoreBelow, mayAnimate, meterPosition, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useCopy, useDismissOnOutside, useEscapeKey, useFieldControl, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmHost, ConfirmModal, type ConfirmModalVariant, type ConfirmOptions, ContextMenu, type ContextMenuProps, CopyButtonLabels, CopyField, type CopyFieldLabels, type CopyFieldProps, type CopyState, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, type DateRange, type DateRangePickerProps, type DateRangePreset, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, type DropdownMenuSearchProps, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, type FieldControlOptions, FileDropzone, type FileDropzoneLabels, type FileDropzoneProps, type FileRefusal, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HoverCard, HoverCardContent, type HoverCardProps, HoverCardTrigger, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, type JsonErrorCode, JsonInput, type JsonInputLabels, type JsonInputProps, type JsonIssue, type JsonPath, type JsonState, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, type NumberInputProps, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, type RefusedFile, RegenerateConfirmModal, RelativeTime, type RelativeTimeProps, ReorderLabels, ReorderMove, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, SortableList, type SortableListLabels, type SortableListProps, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, Tree, type TreeLabels, type TreeMove, type TreeNode, type TreeProps, UnitValue, type UnitValueProps, type UploadItem, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, confirm, copyToClipboard, fadeIn, formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate, hasMoreBelow, mayAnimate, meterPosition, moveTreeNodes, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useCopy, useDismissOnOutside, useEscapeKey, useFieldControl, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSkipOffscreen, useSlidingPill, useViewTransition };

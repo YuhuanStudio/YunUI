@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { createContext, Suspense, use, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, Suspense, use, useContext, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -23,6 +23,8 @@ import { rehypeChunkFade, type ChunkFadeState } from "./rehype-chunk-fade";
 import { decodeCodeFilenameClass, remarkCodeMeta } from "./remark-code-meta";
 import { Formula } from "./formula";
 import { loadMath } from "./math-engine";
+import { ReplyTable } from "./reply-table";
+import { TableActions } from "../lib/table-actions";
 
 export interface MarkdownRendererProps {
   content: string;
@@ -71,6 +73,8 @@ export interface MarkdownRendererProps {
    * before it is drawn and nothing under it moves.
    */
   diagramSize?: (chart: string) => { width: number; height: number } | undefined;
+  /** Copy and CSV download under each table. @defaultValue true */
+  tableActions?: boolean;
 }
 
 // What the host passes reaches the three elements that need it through these, not through the element map: a map made
@@ -280,11 +284,7 @@ const ELEMENTS: Components = {
     );
   },
 
-  table: ({ children }) => (
-    <div className="my-4 overflow-x-auto rounded-2xl border border-border bg-card focus-ring-inset" tabIndex={0}>
-      <table className="min-w-full">{children}</table>
-    </div>
-  ),
+  table: ({ children }) => <ReplyTable>{children}</ReplyTable>,
   thead: ({ children }) => <thead>{children}</thead>,
   // `style` carries the column's alignment
   th: ({ children, style }) => (
@@ -403,7 +403,10 @@ export function MarkdownRenderer({
   renderLink,
   streaming = false,
   diagramSize,
+  tableActions = true,
 }: MarkdownRendererProps) {
+  // a place around it that has its own actions has the last word
+  const offered = useContext(TableActions) && tableActions;
   // Each top-level block is parsed on its own, so a token re-parses only the block it lands in.
   const { blocks, open } = useMemo(() => splitBlocks(content), [content]);
   // the first dollar sign of an answer fetches KaTeX, before the formula it opens has closed
@@ -437,6 +440,7 @@ export function MarkdownRenderer({
         className,
       )}
     >
+      <TableActions.Provider value={offered}>
       <LinkHost.Provider value={renderLink}>
         <PageHost.Provider value={pageHost}>
           <CodeHost.Provider value={codeHost}>
@@ -454,15 +458,38 @@ export function MarkdownRenderer({
           </CodeHost.Provider>
         </PageHost.Provider>
       </LinkHost.Provider>
+      </TableActions.Provider>
     </div>
   );
 }
 
 interface Parse { text: string; repeats: number; streaming: boolean; fade: ChunkFadeState; urlTransform: (url: string) => string }
 
-function Parsed({ html, text, repeats, streaming, fade, urlTransform }: Parse & { html: boolean }) {
+const never = () => () => {};
+
+/**
+ * The HTML parser for a block that has tags, undefined until it is here. A server and the hydration that follows wait
+ * for it, so the server's HTML stands. A block drawn in the browser does not: waiting would put a stand-in up and
+ * then build the whole block anew, and a code block in it would fold again and be coloured twice.
+ */
+function useHtmlParser(wanted: boolean) {
+  const hydrating = useSyncExternalStore(never, () => false, () => true);
+  const [, arrived] = useReducer((n: number) => n + 1, 0);
   // once rehype-raw is in, this reads it without suspending
-  const raw = html ? use(loadHtml()) : undefined;
+  const loading = wanted ? loadHtml() : undefined;
+  const settled = loading as { status?: string; value?: Awaited<ReturnType<typeof loadHtml>> } | undefined;
+  const ready = settled?.status === "fulfilled";
+  useEffect(() => {
+    if (!loading || ready) return;
+    let gone = false;
+    void loading.then(() => { if (!gone) arrived(); });
+    return () => { gone = true; };
+  }, [loading, ready]);
+  return loading && (hydrating ? use(loading) : settled?.value);
+}
+
+function Parsed({ html, text, repeats, streaming, fade, urlTransform }: Parse & { html: boolean }) {
+  const raw = useHtmlParser(html);
   return (
     <ReactMarkdown
       // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
@@ -505,7 +532,7 @@ const MarkdownBlock = React.memo(function MarkdownBlock({ text, repeats, unfinis
   const parsed: Parse = { text, repeats, streaming, fade: fade.current, urlTransform };
   return (
     <Unfinished.Provider value={unfinished}>
-      {/* until the parser is here, tags read as text; the boundary is always there so a tag remounts nothing later */}
+      {/* until the parser is here, tags read as text; only hydration ever waits at this boundary */}
       <Suspense fallback={<Parsed html={false} {...parsed} />}>
         <Parsed html={HTML.test(text)} {...parsed} />
       </Suspense>

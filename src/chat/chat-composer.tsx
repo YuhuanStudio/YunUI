@@ -371,7 +371,7 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
       className={cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", "min-h-8 py-1", chosen && "active", className)}
       {...props}
     >
-      {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{item.icon}</span>}
+      {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground yunui-fit">{item.icon}</span>}
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
         <span title={item.label} className="max-w-full truncate">{item.label}</span>
         {detail && <span id={descriptionId} className="line-clamp-2 min-w-0 whitespace-normal text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
@@ -919,7 +919,7 @@ export function ChatComposer({
           {!toolsFolded && connectors && (
             <TextAction ref={connectorsButton} size="md" disabled={disabled} data-yunui="chat-composer-connectors-trigger" aria-haspopup="dialog" aria-expanded={connectorsOpen} aria-label={connectorsOn.length ? `${connectorsLabel}: ${labels?.connectorsOn?.(connectorsOn.length) ?? `${connectorsOn.length} on`}` : connectorsLabel} title={connectorsLabel} onClick={() => setConnectorsOpen((open) => !open)} className={cn(connectorsOn.length ? cn(toolClass, "gap-1 bg-muted-soft px-2") : roundClass, connectorsOpen && "bg-selected text-foreground")}>
               {connectorsOn.length === 0 && <Plug aria-hidden />}
-              {connectorsOn.slice(0, 3).map((item) => <span key={item.id} aria-hidden className="flex size-3.5 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{item.icon ?? <Plug />}</span>)}
+              {connectorsOn.slice(0, 3).map((item) => <span key={item.id} aria-hidden className="flex size-3.5 items-center justify-center yunui-fit">{item.icon ?? <Plug />}</span>)}
               {connectorsOn.length > 3 && <span aria-hidden className="text-2xs tabular-nums">+{connectorsOn.length - 3}</span>}
             </TextAction>
           )}

@@ -47,7 +47,7 @@ const STATUS = {
  * A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a
  * coloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.
  */
-export function Badge({ className, variant = "default", icon, size = "sm", onRemove, removeLabel, children, ...props }: BadgeProps) {
+function BadgeImpl({ className, variant = "default", icon, size = "sm", onRemove, removeLabel, children, ...props }: BadgeProps) {
     const status = variant in STATUS ? STATUS[variant as keyof typeof STATUS] : undefined;
     return (
         <span
@@ -60,7 +60,10 @@ export function Badge({ className, variant = "default", icon, size = "sm", onRem
             )}
             {...props}
         >
-            {status ? <span aria-hidden="true" className={cn("inline-flex shrink-0", status)}>{icon || <span className="size-1.5 rounded-full bg-current" />}</span> : icon}
+            {/* the dot is one element; a glyph in its place gets the box that holds it at its size */}
+            {!status ? icon : icon
+                ? <span aria-hidden="true" className={cn("inline-flex shrink-0", status)}>{icon}</span>
+                : <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full bg-current", status)} />}
             {typeof children === "string" && (size === "md" || onRemove) ? <span className="min-w-0 truncate" title={children}>{children}</span> : children}
             {onRemove && (
                 <button
@@ -75,3 +78,8 @@ export function Badge({ className, variant = "default", icon, size = "sm", onRem
         </span>
     );
 }
+
+// It draws from its props alone: given the same plain words again, React leaves it where it is.
+/** A few words beside something else; see the variants. */
+export const Badge = React.memo(BadgeImpl);
+Badge.displayName = "Badge";

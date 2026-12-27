@@ -194,21 +194,23 @@ export const TableHead = React.forwardRef<
 TableHead.displayName = "TableHead";
 
 /** Standard data cell (`<td>`). */
-export const TableCell = React.forwardRef<
-    HTMLTableCellElement,
-    React.TdHTMLAttributes<HTMLTableCellElement> & {
-        /** Column label shown beside the value when the parent `<Table responsive>`
-         *  stacks rows into cards on narrow screens. */
-        label?: string;
-    }
->(({ className, label, ...props }, ref) => (
-    <td
-        ref={ref}
-        data-label={label}
-        className={cn("yunui-td px-3 py-2.5 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className)}
-        {...props}
-    />
-));
+// memo: a cell given the same plain words and classes again is left where it is. A function rather than a
+// forwardRef (React 19 hands `ref` over as a prop), so that it is one component per cell and not two.
+/** Standard data cell (`<td>`). */
+export const TableCell = React.memo(function TableCell({ className, label, ...props }: React.TdHTMLAttributes<HTMLTableCellElement> & {
+    /** Column label shown beside the value when the parent `<Table responsive>`
+     *  stacks rows into cards on narrow screens. */
+    label?: string;
+    ref?: React.Ref<HTMLTableCellElement>;
+}) {
+    return (
+        <td
+            data-label={label}
+            className={cn("yunui-td px-3 py-2.5 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className)}
+            {...props}
+        />
+    );
+});
 TableCell.displayName = "TableCell";
 
 /** Caption (`<caption>`) rendered below the table; muted helper text. */

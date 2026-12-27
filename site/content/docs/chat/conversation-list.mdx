@@ -22,6 +22,14 @@ It fills the height of what holds it and scrolls inside, so give it a column: un
 - Searching on a server: pass `query`, `onQueryChange` and `filter={false}`, and give the matches as `items`.
 - Pages: `hasMore`, `onLoadMore`, `loadingMore`. The next page is also asked for when the end comes into view.
 
+## Exporting
+
+With `exportConversation`, a row's menu offers "Export as Markdown" and "Export as JSON" (`exportFormats` keeps one of them). Return what was said, at once or when fetched; `AgentChat`'s `messages` fit as they are. Only plain text, names, times and sources are written; markers are left out, and an artifact is named by its title. If it cannot be had, the list says so.
+
+```tsx
+<ConversationList items={items} exportConversation={async (id) => ({ messages: await loadMessages(id) })} />
+```
+
 ## Keyboard
 
 The list is one tab stop. Up, Down, Home and End move between rows, Enter opens, F2 renames, Delete deletes, Shift + F10 opens the menu. Tab from a row reaches its two buttons.

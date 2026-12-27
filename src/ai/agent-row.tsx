@@ -119,7 +119,7 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
         <>
             <NavStateIndicator active={live || marked} running={live} style={{ left: 0 }} />
             {mark != null ? <span className={cn("flex min-h-4 min-w-3.5 shrink-0 items-center justify-center text-muted-foreground", wraps && "h-5")}>{mark}</span> : null}
-            <span className={cn("flex min-w-0 flex-auto items-center gap-2", wraps && "items-start [&>*]:min-h-5 [&>*]:leading-5 [&>svg]:mt-[3px] [&>svg]:min-h-0")}>
+            <span className={cn("flex min-w-0 flex-auto items-center gap-2", wraps && "items-start yunui-lead [&>svg]:mt-[3px] [&>svg]:min-h-0")}>
                 {live && text !== undefined
                     ? <TextShimmer text={text} title={text} className={titleClass} {...titleProps} />
                     : <span key={text} title={text} className={titleClass} {...titleProps}>{title}</span>}

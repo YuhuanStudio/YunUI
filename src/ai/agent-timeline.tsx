@@ -5,6 +5,7 @@ import {
     Brain, FileText, Globe, Image as ImageIcon, Pencil, Search, Terminal, Wrench,
 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { ScrollPre } from "../lib/scroll-pre";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { RevealedText } from "../lib/reveal-hidden";
@@ -511,7 +512,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                 <AgentDisclosure id={detailId} open={open}>
                     <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true))}>
                         {approval?.message != null ? <p className="m-0 text-ui text-muted-foreground">{approval.message}</p> : null}
-                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}><RevealedText>{approval.argsText}</RevealedText></pre> : null}
+                        {approval?.argsText ? <ScrollPre role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}><RevealedText>{approval.argsText}</RevealedText></ScrollPre> : null}
                         {approval?.content}
                         {pending && approval?.expiresIn != null ? <p className="m-0 text-xs tabular-nums text-muted-foreground">{approval.expiresIn}</p> : null}
                         {expired && approval ? <Expired state={expired} id={approvalId} label={approval.decidedLabel} askedAt={approval.askedAt} labels={labels} onAskAgain={onAskAgain} /> : null}
@@ -537,7 +538,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                         {block.outputContent != null ? (
                             <div role="region" aria-label={outputName} className="min-w-0">{block.outputContent}</div>
                         ) : block.output ? (
-                            <pre role="region" aria-label={outputName} tabIndex={0} className={agentMonoClass}>{block.output}</pre>
+                            <ScrollPre role="region" aria-label={outputName} className={agentMonoClass}>{block.output}</ScrollPre>
                         ) : null}
                         {block.details?.length ? (
                             <div className="flex flex-col gap-1">
@@ -564,9 +565,9 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                             ) : <span className={fileChip}>{chip}</span>}
                                             {file.lines?.length ? (
                                                 <AgentDisclosure open={fileOpen} id={diffId}>
-                                                    <pre tabIndex={0} aria-label={file.file} className="m-0 mt-1 max-h-48 min-w-0 overflow-auto rounded-xl bg-muted-soft px-3 py-2 text-xs leading-5 focus-ring-inset">
+                                                    <ScrollPre aria-label={file.file} className="m-0 mt-1 max-h-48 min-w-0 overflow-auto rounded-xl bg-muted-soft px-3 py-2 text-xs leading-5 focus-ring-inset">
                                                         <CodeLines lines={diffLines(file.lines)} marks={{ add: labels.addedLine ?? "Added:", remove: labels.removedLine ?? "Removed:", highlight: "" }} />
-                                                    </pre>
+                                                    </ScrollPre>
                                                 </AgentDisclosure>
                                             ) : null}
                                         </span>
@@ -647,7 +648,7 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAn
             {block.message != null || block.argsText || block.content != null || !block.decision || expired ? (
                 <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2", agentIndent(true))}>
                     {block.message != null ? <p className="m-0 text-ui text-muted-foreground">{block.message}</p> : null}
-                    {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}><RevealedText>{block.argsText}</RevealedText></pre> : null}
+                    {block.argsText ? <ScrollPre role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}><RevealedText>{block.argsText}</RevealedText></ScrollPre> : null}
                     {block.content}
                     {!block.decision && block.expiresIn != null ? <p className="m-0 text-xs tabular-nums text-muted-foreground">{block.expiresIn}</p> : null}
                     {expired ? <Expired state={expired} id={block.id} label={block.decidedLabel} askedAt={block.askedAt} labels={labels ?? {}} onAskAgain={onAskAgain} /> : null}

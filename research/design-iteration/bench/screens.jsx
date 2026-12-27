@@ -4,6 +4,7 @@ import * as P from "../../../dist/patterns.js";
 import * as C from "../../../dist/charts.js";
 import * as A from "../../../dist/ai.js";
 import { MarkdownRenderer } from "../../../dist/content.js";
+import { CodeScreen, DataTableScreen, Gallery, PickerScreen } from "./large.jsx";
 
 // Props are passed as the hosts pass them: arrays and handlers made in render.
 const md = (i) => `Answer ${i} with **bold**, a [link](https://a.example) and a list:\n\n- first point about the thing\n- second point, \`inline code\`\n\n${i % 3 === 0 ? "```ts\nexport const add = (a: number, b: number) => a + b;\nconsole.log(add(1, 2));\n```\n\n" : ""}${i % 5 === 0 ? "| name | value |\n| --- | --- |\n| alpha | 1 |\n| beta | 2 |\n" : ""}`;
@@ -69,7 +70,7 @@ function Dashboard() {
 // ?v=plain: the same rows as plain elements with the same classes; ?v=nomenu: without the row menu; ?v=button: its trigger alone
 const variant = new URLSearchParams(location.search).get("v");
 function Lists() {
-  const rows = useMemo(() => Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Item ${i}`, state: i % 3 ? "Active" : "Paused" })), []);
+  const rows = useMemo(() => Array.from({ length: Number(new URLSearchParams(location.search).get("n") ?? 1000) }, (_, i) => ({ id: i, name: `Item ${i}`, state: i % 3 ? "Active" : "Paused" })), []);
   const [sort, setSort] = useState(1);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState(() => new Set());
@@ -134,4 +135,4 @@ function Shell() {
   </div>;
 }
 
-export const screens = { chat: Chat, agent: Agent, dashboard: Dashboard, lists: Lists, forms: Forms, shell: Shell };
+export const screens = { chat: Chat, agent: Agent, dashboard: Dashboard, lists: Lists, forms: Forms, shell: Shell, datatable: DataTableScreen, gallery: Gallery, picker: PickerScreen, code: CodeScreen };

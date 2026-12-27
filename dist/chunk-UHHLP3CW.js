@@ -1,0 +1,91 @@
+"use client";
+import { NavFlyout, NavFold } from './chunk-DXQVOF6F.js';
+import { nameWhenCut } from './chunk-R4YZM4QU.js';
+import { RailContext } from './chunk-Q56XPUAI.js';
+import { useOpenState } from './chunk-KIVJMQSJ.js';
+import { useOffScreen } from './chunk-5NWAOVJR.js';
+import { Chevron } from './chunk-5SRFDTM5.js';
+import { useYunUI } from './chunk-5BLBDAAO.js';
+import { cn } from './chunk-C6SLNSSK.js';
+import { useContext, createElement, useRef } from 'react';
+import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+
+var holdsActive = (items) => items.some((item) => item.active || holdsActive(item.items ?? []));
+function NavItem(props) {
+  return props.items ? /* @__PURE__ */ jsx(NavFolder, { ...props }) : /* @__PURE__ */ jsx(NavRow, { ...props });
+}
+function NavFolder({ items = [], open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, ...row }) {
+  const rail = useContext(RailContext);
+  const inside = holdsActive(items);
+  const [open, , toggle] = useOpenState(given, defaultOpen ?? inside, onOpenChange);
+  const stays = (item) => !!item.active || holdsActive(item.items ?? []);
+  const kept = items.filter(stays).length;
+  const more = !open && !rail && kept > 0 ? items.length - kept : 0;
+  const key = (item, i) => item.key ?? item.href ?? (typeof item.label === "string" ? item.label : i);
+  const own = /* @__PURE__ */ jsx(
+    NavRow,
+    {
+      ...row,
+      href: void 0,
+      depth,
+      holds: rail && inside,
+      expanded: rail ? void 0 : open,
+      onClick: () => {
+        row.onClick?.();
+        if (!rail) toggle();
+      },
+      chevron: more > 0 ? /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1.5", children: [
+        /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground", children: [
+          "+",
+          more
+        ] }),
+        /* @__PURE__ */ jsx("span", { className: "sr-only", children: hiddenLabel(more) }),
+        chevron ?? /* @__PURE__ */ jsx(Chevron, { open })
+      ] }) : chevron ?? /* @__PURE__ */ jsx(Chevron, { open })
+    }
+  );
+  return /* @__PURE__ */ jsxs("div", { "data-slot": "nav-folder", children: [
+    rail ? /* @__PURE__ */ jsx(NavFlyout, { title: row.label, trigger: own, children: items.map((item, i) => /* @__PURE__ */ createElement(NavItem, { ...item, key: key(item, i) })) }) : own,
+    /* @__PURE__ */ jsx("div", { className: "yunui-fold-list", children: items.map((item, i) => /* @__PURE__ */ jsx(NavFold, { folded: !open && !stays(item), children: /* @__PURE__ */ jsx(NavItem, { ...item, depth: item.depth ?? depth + 1 }) }, key(item, i))) })
+  ] });
+}
+function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, ref, ...rest }) {
+  const { Link } = useYunUI();
+  const tip = useContext(RailContext) && typeof label === "string" ? label : void 0;
+  const line = useRef(null);
+  const offScreen = useOffScreen(line, running, true);
+  const cls = cn("nav-item w-full text-left", active && "active", className);
+  const style = depth > 0 ? { "--nav-depth": depth } : void 0;
+  const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { ref: line, className: "nav-state-indicator", "data-active": active ? "true" : "false", "data-running": running ? "true" : void 0, "data-offscreen": offScreen ? "" : void 0, "data-holds": holds || void 0, "aria-hidden": "true" }),
+    icon,
+    /* @__PURE__ */ jsx("span", { className: "yunui-nav-label min-w-0 flex-1 truncate", onPointerEnter: nameWhenCut, children: label }),
+    running && /* @__PURE__ */ jsx("span", { className: "sr-only", children: runningLabel }),
+    chevron && /* @__PURE__ */ jsx("span", { className: "ml-auto flex shrink-0 items-center", children: chevron })
+  ] });
+  const row = href ? /* @__PURE__ */ jsx(Link, { href, title: tip, className: cls, style, "aria-current": active ? "page" : void 0, "aria-expanded": expanded, "aria-busy": running || void 0, children: content }) : /* @__PURE__ */ jsx(
+    "button",
+    {
+      ...rest,
+      ref,
+      type: "button",
+      onClick,
+      title: tip,
+      className: cls,
+      style,
+      "aria-current": active ? "true" : void 0,
+      "aria-expanded": expanded,
+      "aria-busy": running || void 0,
+      children: content
+    }
+  );
+  if (action == null) return row;
+  return /* @__PURE__ */ jsxs("div", { className: "nav-item-row", children: [
+    row,
+    /* @__PURE__ */ jsx("div", { className: "nav-item-action", children: action })
+  ] });
+}
+
+export { NavItem };
+//# sourceMappingURL=chunk-UHHLP3CW.js.map
+//# sourceMappingURL=chunk-UHHLP3CW.js.map

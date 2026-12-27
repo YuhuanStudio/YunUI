@@ -1,0 +1,62 @@
+一層套一層的清單。資料由宿主保管；樹負責展開、選取、改名與移動。
+
+每個資料夾的箭頭下方有一條很淡的枝線，從第一個子項到最後一個。選取的列把旁邊那段枝線點亮成短線，相鄰的選取列連成一段；頂層的列在外側一級同樣處理。指標停在列上時，只從該層級起鋪一塊底色到邊緣，不出現短線。
+
+## 引入
+
+```tsx
+import { Tree, moveTreeNodes } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+點一列即選取，按住 Ctrl、Command 或 Shift 可多選；雙擊名稱改名；拖曳可放進資料夾；右鍵開選單。把含有選取列的資料夾收起，它仍帶著一小截短線。
+
+<ComponentPreview title="Tree">
+  <TreeDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Tree
+  aria-label="專案檔案"
+  nodes={nodes}
+  onRename={rename}
+  onMove={(move) => setNodes((now) => moveTreeNodes(now, move))}
+  onLoadChildren={load}
+  menu={(node, ids) => <DropdownMenuItem onSelect={() => remove(ids)}>刪除</DropdownMenuItem>}
+/>
+```
+
+節點是 `{ id, label, icon, children, hasChildren, meta, disabled }`。尚未載入的資料夾只給 `hasChildren`、不給 `children`：展開時會呼叫 `onLoadChildren`，資料到達前短線緩緩明暗。Promise 失敗會標在這一列上，再展開一次即重試。
+
+`expanded`、`selected`、`renaming` 都可由宿主持有，各有對應的 `on…Change`。
+
+## 大量節點
+
+超過 100 列時只繪製視線附近的部分，不論樹在自己的 `maxHeight` 裡捲動還是隨頁面捲動。下面有 5,050 列。
+
+<ComponentPreview title="5,000 個節點">
+  <TreeLargeDemo />
+</ComponentPreview>
+
+## 鍵盤
+
+上下移動；右鍵展開資料夾或進入，左鍵收起或回到上一層；Home、End 到首尾；輸入字母跳到以它開頭的名稱；`*` 展開同層所有資料夾；Enter 開啟，F2 改名。多選時：空白鍵選或取消，Shift 加方向鍵連選，Ctrl 或 Command 加 A 全選。
+
+Alt 加方向鍵移動列：上下在同層移動，右移進上面的資料夾，左移出資料夾。Shift+F10 開啟選單。
+
+觸控螢幕上用列尾的握把拖曳，清單本身照常捲動。
+
+## 拖曳
+
+按住的列提到手裡，其他選取的列收在它下面。其餘的列讓開，在落點空出一列；它將掛上的那條枝線變為實色，橫線從枝線上伸進空位。左右移動即可退出或進入一層。停在資料夾上，手裡的列讓到名稱旁邊；收起的資料夾稍後展開，期間它的短線逐漸變長。放開即落位；按 Escape、落點不被允許，或宿主沒有改 `nodes`，它會回到原處。系統要求減弱動態效果時，一切直接到位。
+
+## 文字
+
+`labels={{ empty, emptyFolder, loading, failed, rename, move, holds, moved, menu }}` 可替換預設英文。
+
+## 屬性
+
+<PropsTable name="Tree" />

@@ -52,7 +52,7 @@ export function InlineCitation({
       content={
           <div className="flex min-w-0 items-start gap-2">
             {icon ? (
-              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-4 [&>*]:max-w-4">
+              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center overflow-hidden text-muted-foreground yunui-fit">
                 {icon}
               </span>
             ) : null}
@@ -80,7 +80,7 @@ export function InlineCitation({
             className={cn(sourceChipClass, sourceChipActionClass, "mx-1 max-w-40 align-middle", className)}
             aria-label={`${label}: ${title}${meta ? `, ${meta}` : ""}`}
           >
-            {icon ? <span className="flex size-3 shrink-0 items-center justify-center overflow-hidden [&>*]:max-h-3 [&>*]:max-w-3">{icon}</span> : null}
+            {icon ? <span className="flex size-3 shrink-0 items-center justify-center overflow-hidden yunui-fit">{icon}</span> : null}
             <span className="truncate">{label}</span>
           </button>
     </HoverTip>

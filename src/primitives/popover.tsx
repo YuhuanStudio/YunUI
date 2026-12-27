@@ -90,13 +90,16 @@ PopoverTrigger.displayName = 'PopoverTrigger';
 
 const PopoverContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = 'center', sideOffset = 4, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    /** Where the panel is drawn instead of `<body>`: a shadow root, a fullscreen element. */
+    container?: Element | DocumentFragment | null;
+  }
+>(({ className, align = 'center', sideOffset = 4, container, ...props }, ref) => {
   const popover = React.useContext(PopoverContext);
   const lazy = !!popover && !popover.hosted;
   const wanted = useLatch(lazy && (popover.open || !!props.forceMount));
   const content = (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container as HTMLElement | null | undefined}>
       <PopoverPrimitive.Content
         ref={ref}
         // the trigger is ours, so this has to say the name it points at

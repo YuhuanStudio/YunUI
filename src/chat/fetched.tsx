@@ -13,11 +13,14 @@ export function fetched<P extends object>(fetchIt: () => Promise<React.Component
     const Component = React.use(load()) as React.ComponentType<P> | undefined;
     return Component ? <Component {...props} /> : <>{fallback}</>;
   }
-  return function Fetched(props: P) {
+  function Fetched(props: P) {
     return (
       <React.Suspense fallback={fallback}>
         <Loaded {...props} />
       </React.Suspense>
     );
-  };
+  }
+  /** Fetches it ahead of the click that will draw it. */
+  Fetched.preload = () => void load();
+  return Fetched;
 }

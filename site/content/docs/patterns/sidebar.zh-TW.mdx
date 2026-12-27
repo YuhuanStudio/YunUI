@@ -67,6 +67,14 @@ import { Sidebar } from "@yuhuanowo/yunui/patterns";
   <SidebarRailDemo />
 </ComponentPreview>
 
+## 資料夾
+
+帶 `items` 的項目可收合。收合後目前頁面仍顯示在它下面。含目前頁面的預設展開；讀者的展開與收合記在 `localStorage`（`foldStorageKey`），也可由宿主用 `openItems` 與 `onOpenItemsChange` 持有。資料夾的 `href` 只用來識別。在窄欄中子項在旁邊彈出，短線表示目前頁面在裡面。
+
+<ComponentPreview title="資料夾">
+  <SidebarNestedDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="Sidebar" />

@@ -86,7 +86,8 @@ export const tabsListClass = (indicator: boolean, className?: string) =>
 export const tabsTriggerClass = (className?: string) =>
     cn(
         "inline-flex items-center justify-center gap-1.5 h-full whitespace-nowrap rounded-full px-3 text-ui font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
-        "focus-ring",
+        // inside its own pill: a ring outside it would leave the tray and lie on the next tab
+        "focus-ring-inset",
         "disabled:pointer-events-none disabled:opacity-50",
         "data-[state=active]:bg-(--tray-selected,var(--bg-card)) data-[state=active]:shadow-xs",
         // Inactive tabs sit on bg-muted. The general muted-foreground token

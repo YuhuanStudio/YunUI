@@ -3,6 +3,7 @@
 import * as React from "react";
 import { SpinnerGlyph } from "./spinner";
 import { cn } from "../lib/cn";
+import { fromProps } from "../lib/shut-parts";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
@@ -29,34 +30,35 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     asChild?: boolean;
 }
 
+// Map variant names to CSS classes. Out here, so a button makes no tables on each draw.
+const variantMap: Record<string, string> = {
+    default: "btn-primary",
+    primary: "btn-primary",
+    secondary: "btn-secondary",
+    ghost: "btn-ghost",
+    link: "btn-link hit-area",
+    accent: "btn-accent",
+    brand: "btn-brand",
+    outline: "btn-outline",
+    amber: "btn-amber",
+    red: "btn-red",
+    destructive: "btn-red",
+};
+
+const sizes = {
+    xs: "btn-xs",
+    sm: "btn-sm",
+    md: "",
+    lg: "btn-lg",
+    icon: "w-9 h-9 p-0",
+    "icon-lg": "w-11 h-11 p-0",
+};
+
 /** Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting. */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = "default", size = "md", loading, disabled, asChild, children, ...props }, ref) => {
-        // Map variant names to CSS classes
-        const variantMap: Record<string, string> = {
-            default: "btn-primary",
-            primary: "btn-primary",
-            secondary: "btn-secondary",
-            ghost: "btn-ghost",
-            link: "btn-link hit-area",
-            accent: "btn-accent",
-            brand: "btn-brand",
-            outline: "btn-outline",
-            amber: "btn-amber",
-            red: "btn-red",
-            destructive: "btn-red",
-        };
-
+        fromProps.add(Button);
         const variantClass = variantMap[variant] || variantMap.default;
-
-        const sizes = {
-            xs: "btn-xs",
-            sm: "btn-sm",
-            md: "",
-            lg: "btn-lg",
-            icon: "w-9 h-9 p-0",
-            "icon-lg": "w-11 h-11 p-0",
-        };
 
         const classes = cn("btn", variantClass, sizes[size], className);
 

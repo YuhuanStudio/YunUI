@@ -11,15 +11,18 @@ describe("changing the theme", () => {
     const host = { sheets: [] as unknown[] };
     Object.defineProperty(document, "adoptedStyleSheets", { configurable: true, get: () => host.sheets, set: (next) => { host.sheets = next; } });
     const run = () => frames.splice(0).forEach((frame) => frame(0));
+    const still = () => document.documentElement.hasAttribute("data-yunui-still");
     applyTheme({ brand: "blue" });
     applyTheme({ brand: "orange" });
-    expect(host.sheets).toHaveLength(1);
+    expect(still()).toBe(true);
     run();
-    expect(host.sheets).toHaveLength(1);
+    expect(still()).toBe(true);
     run();
-    expect(host.sheets).toHaveLength(0);
+    expect(still()).toBe(false);
     applyTheme({ brand: "orange" });
-    expect(host.sheets).toHaveLength(0);
+    expect(still()).toBe(false);
+    // one sheet, adopted at the first change and kept: taking one away restyles the whole page in WebKit
+    expect(host.sheets).toHaveLength(1);
     Reflect.deleteProperty(document, "adoptedStyleSheets");
   });
 });

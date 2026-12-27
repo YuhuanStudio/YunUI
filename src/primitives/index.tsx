@@ -55,6 +55,9 @@ export { IconButton } from "./icon-button";
 export { Pressable } from "./pressable";
 export { type LabelProps, Label } from "./label";
 export { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuPortal, DropdownMenuSub, DropdownMenuRadioGroup, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSearch, type DropdownMenuSearchProps } from "./dropdown-menu";
+export { ContextMenu, type ContextMenuProps } from "./context-menu";
+export { HoverCard, HoverCardTrigger, HoverCardContent, type HoverCardProps } from "./hover-card";
+export { Tree, moveTreeNodes, type TreeProps, type TreeNode, type TreeMove, type TreeLabels } from "./tree";
 
 // =====================================================
 // RE-EXPORT COMBOBOX

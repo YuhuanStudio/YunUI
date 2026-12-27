@@ -3,32 +3,24 @@
 import { useCallback } from "react";
 import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "./motion-env";
+import { holdTransitions } from "./theme-still";
 
 export type ViewTransitionKind = "page" | "theme";
 
 type StartViewTransition = (update: () => void | Promise<void>) => { finished: Promise<void> };
 
 /**
- * Run a synchronous DOM-changing `update` (typically a React state change) inside
- * `document.startViewTransition` where it exists, so the old and new states cross-fade
- * (`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every
- * element transition switched off for the duration, so nothing flashes). Without the API, or
- * under `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the
- * snapshot callback. Resolves when the transition has finished.
+ * Run a synchronous DOM-changing `update` (typically a React state change). `page` goes through
+ * `document.startViewTransition` where it exists: the outgoing page leaves in 120 ms and the incoming one does the
+ * soft entrance. `theme` changes at once, with no fade of the page or of any element. Without the API, or under
+ * `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the snapshot callback.
+ * Resolves when the transition has finished.
  */
 export async function runViewTransition(update: () => void, kind: ViewTransitionKind = "page"): Promise<void> {
     const doc = typeof document === "undefined" ? undefined : document;
+    if (kind === "theme" && doc) holdTransitions();
     const start = (doc as (Document & { startViewTransition?: StartViewTransition }) | undefined)?.startViewTransition;
-    const reduced = prefersReducedMotion();
-    if (!doc || typeof start !== "function" || reduced) {
-        if (kind === "theme" && doc) {
-            // No snapshot to fade: still silence element transitions for the frame of the swap.
-            doc.documentElement.dataset.yunuiVt = "theme";
-            update();
-            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-            delete doc.documentElement.dataset.yunuiVt;
-            return;
-        }
+    if (kind === "theme" || !doc || typeof start !== "function" || prefersReducedMotion()) {
         update();
         return;
     }

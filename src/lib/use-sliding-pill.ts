@@ -102,10 +102,25 @@ export function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HT
         const move = () => write(read(), true);
         const mo = watch ? new MutationObserver(move) : null;
         mo?.observe(container, { attributes: true, attributeFilter: [watch!], subtree: true, childList: true });
+        // rows that fold above the chosen one carry it along: the pill goes with it, frame by frame
+        let folding = 0;
+        const follow = () => {
+            write(read(), false);
+            folding = folding > 0 ? folding - 1 : 0;
+            if (folding) requestAnimationFrame(follow);
+        };
+        const fold = (event: Event) => {
+            if ((event as TransitionEvent).propertyName !== "grid-template-rows") return;
+            const running = folding > 0;
+            // some frames past the fold's own length
+            folding = 20;
+            if (!running) requestAnimationFrame(follow);
+        };
+        container.addEventListener("transitionrun", fold);
         // The observer's first report comes after layout and before paint: the first placement is left to it, so
         // drawing a pill forces no layout of its own.
         const unwatch = typeof ResizeObserver !== "undefined" ? watchSize(container, { read, write }) : (move(), null);
-        held.current = { container, pill, selector, move, stop: () => { mo?.disconnect(); unwatch?.(); } };
+        held.current = { container, pill, selector, move, stop: () => { mo?.disconnect(); unwatch?.(); container.removeEventListener("transitionrun", fold); folding = 0; } };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selector, ...deps]);
 

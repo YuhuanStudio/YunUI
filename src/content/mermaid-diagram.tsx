@@ -124,7 +124,12 @@ export function MermaidDiagram({
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  const isDark = useContentDarkMode();
+  const pageDark = useContentDarkMode();
+  // The theme the drawing is in. A change of the page's theme reaches a diagram out of sight only when it nears the
+  // view: drawing is tens to hundreds of milliseconds apiece, in one piece, and nobody is looking.
+  const [isDark, setDrawnDark] = useState(pageDark);
+  /** What this diagram has drawn, by theme and source: going back to a theme draws nothing. */
+  const kept = useRef(new Map<string, string>());
   const [zoomOpen, setZoomOpen] = useState(false);
   const t = useContentT();
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -146,6 +151,26 @@ export function MermaidDiagram({
   }, []);
 
   useEffect(() => {
+    if (pageDark === isDark) return;
+    const node = containerRef.current;
+    // nothing drawn yet, or no way to tell what is in sight: draw in the page's theme straight away
+    if (!drawn.current || !node || typeof IntersectionObserver === "undefined") return setDrawnDark(pageDark);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setDrawnDark(pageDark);
+    }, { rootMargin: "300px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [pageDark, isDark]);
+
+  useEffect(() => {
+    const had = kept.current.get(`${isDark}\n${chart}`);
+    if (had !== undefined) {
+      drawn.current = chart;
+      setSvg(had);
+      setError("");
+      setIsLoading(false);
+      return;
+    }
     let cancelled = false;
     // the theme changed, or the source is no continuation of what this run draws
     const stale = () => unmounted.current || (cancelled && !(latest.current !== chart && latest.current.startsWith(chart)));
@@ -199,11 +224,11 @@ export function MermaidDiagram({
           }
           const frame = containerRef.current;
           setHeld(frame && frame.getBoundingClientRect().bottom <= 0 ? frame.offsetHeight : undefined);
-          setSvg(
-            needsManualRoughening(chart)
-              ? roughenSvg(renderedSvg, diagramId)
-              : renderedSvg,
-          );
+          const made = needsManualRoughening(chart) ? roughenSvg(renderedSvg, diagramId) : renderedSvg;
+          // the two themes of the source as it is; one still arriving leaves no trail
+          for (const key of kept.current.keys()) if (!key.endsWith(`\n${chart}`)) kept.current.delete(key);
+          kept.current.set(`${isDark}\n${chart}`, made);
+          setSvg(made);
           setIsLoading(false);
         }
       } catch (err) {

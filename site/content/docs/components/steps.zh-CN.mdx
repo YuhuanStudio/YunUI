@@ -1,8 +1,8 @@
 import { Steps } from "yunui";
 
-纵向步骤条：一串带连接轴线的里程碑列表，标示哪些已完成、哪一步进行中、哪些还在后面。
+按顺序排列的里程碑：哪些完成了、哪一步进行中、哪些还在后面。每一步是一段短线：完成为满，进行中为半满，未到为空，可跳过的是虚线，失败为红色。
 
-适用于读者*正处于其中*的线性流程——新手引导、多页表单、安装向导。若只需要一个完成比例，请改用 [`Progress`](/docs/components/progress)。
+适用于读者正处于其中的线性流程。若只需要一个完成比例，请改用 [`Progress`](/docs/components/progress)。
 
 ## 导入
 
@@ -12,9 +12,7 @@ import { Steps } from "@yuhuanowo/yunui";
 
 ## 用法
 
-`steps` 是纯数据——每项是一个 `title` 加可选的 `description`。`current` 是当前步骤的**从 0 起算的索引**：它之前的全部渲染为已完成（实心标记加勾），它本身以主色描边，之后的保持淡出。两个已完成步骤之间的轴线也会填色，让进度一眼可读。
-
-只有当前步骤带 `aria-current="step"`；标记与轴线均为 `aria-hidden`，因此屏幕阅读器听到的是标题列表，而不是一串装饰性数字。
+`steps` 是纯数据：`title`，按需加 `description`、`optional`、`error`、`done`、`progress`。`current` 是当前步骤从 0 起算的索引，之前的视为完成。只有它带 `aria-current="step"`。
 
 <ComponentPreview title="Steps">
   <div className="w-full max-w-sm">
@@ -23,11 +21,21 @@ import { Steps } from "@yuhuanowo/yunui";
       steps={[
         { title: "Create an account", description: "Verify your email address." },
         { title: "Add a payment method" },
-        { title: "Invite your team", description: "Optional — you can do this later." },
+        { title: "Invite your team", description: "Optional. You can do this later." },
       ]}
     />
   </div>
 </ComponentPreview>
+
+## 横向与步骤间移动
+
+`orientation="horizontal"` 让步骤并排。每步不足 104px 时，名称换成下方一行，只说当前这一步；前后移动时高度不跳。给了 `onStepChange`，已过、已完成或失败的步骤可点（`linear={false}` 时任意步可点）。每一步是一段短线：完成为满，当前为半（或按 `progress`），可跳过的是虚线，失败为红色。
+
+<ComponentPreview title="横向">
+  <StepsAcrossDemo />
+</ComponentPreview>
+
+步骤还可带 `optional`、`error`、`done`、`progress`；`labels={{ done, failed, optional, position }}` 可替换默认英文。
 
 ## 属性
 

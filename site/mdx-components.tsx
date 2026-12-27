@@ -5,10 +5,13 @@ import * as gapDemos from "@/components/docs/gap-demos";
 import * as hostGapDemos from "@/components/docs/host-gap-demos";
 import * as chatRowDemos from "@/components/docs/chat-row-demos";
 import * as formDemos from "@/components/docs/form-demos";
+import * as treeDemos from "@/components/docs/tree-demos";
+import * as navStepDemos from "@/components/docs/nav-step-demos";
 import * as libraryDemos from "@/components/docs/library-demos";
 import * as languageDemos from "@/components/docs/language-demos";
 import * as agentExtras from "@/components/docs/agent-extras-demos";
 import * as gapAgents from "@/components/docs/gap-agent-demos";
+import * as artifactDemos from "@/components/docs/artifact-demos";
 import * as hostDemos from "@/components/docs/host-demos";
 import * as chatFlowDemos from "@/components/docs/chat-flow-demos";
 import * as tokenUsageDemos from "@/components/docs/token-usage-demos";
@@ -289,6 +292,10 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     ComposerAddMenuDemo: gapAgents.ComposerAddMenuDemo,
     ContextUnknownDemo: gapAgents.ContextUnknownDemo,
     ArtifactFilesDemo: gapAgents.ArtifactFilesDemo,
+    ArtifactPanelDemo: artifactDemos.ArtifactPanelDemo,
+    ArtifactReviewDemo: artifactDemos.ArtifactReviewDemo,
+    CommandOutputDemo: artifactDemos.CommandOutputDemo,
+    ReplyTableDemo: artifactDemos.ReplyTableDemo,
     AgentTimelineHostDemo: hostDemos.AgentTimelineHostDemo,
     AgentReplyToolsDemo: hostDemos.AgentReplyToolsDemo,
     ChatComposerHostDemo: hostDemos.ChatComposerHostDemo,
@@ -305,6 +312,8 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     ...chatRowDemos,
     ...chatFlowDemos,
     ...formDemos,
+    ...treeDemos,
+    ...navStepDemos,
     ...components,
   };
 }

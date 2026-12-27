@@ -58,8 +58,10 @@ export function MiddleCut({ text, tail = 6, title, className, quietUpTo }: { tex
         const draw = (line: HTMLElement, words: string) => {
             const at = quietUpTo ? words.lastIndexOf(quietUpTo) + quietUpTo.length : 0;
             const quiet = at > (quietUpTo?.length ?? 0) - 1 ? words.slice(0, at) : "";
-            line.children[0].textContent = quiet;
-            line.children[1].textContent = words.slice(quiet.length);
+            const rest = words.slice(quiet.length);
+            // written only when it changes: a list of names that fit would otherwise be laid out once for each
+            if (line.children[0].textContent !== quiet) line.children[0].textContent = quiet;
+            if (line.children[1].textContent !== rest) line.children[1].textContent = rest;
         };
         const fit = () => {
             const line = shown.current;
@@ -76,7 +78,11 @@ export function MiddleCut({ text, tail = 6, title, className, quietUpTo }: { tex
             const css = getComputedStyle(line);
             canvas.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
             const spacing = parseFloat(css.letterSpacing) || 0;
-            draw(line, middleCut(text, tail, (words) => canvas!.measureText(words).width + spacing * words.length <= room - 0.5));
+            const fits = (words: string) => canvas!.measureText(words).width + spacing * words.length <= room - 0.5;
+            const cut = middleCut(text, tail, fits);
+            const name = quietUpTo ? text.slice(text.lastIndexOf(quietUpTo) + quietUpTo.length) : text;
+            // "s…port.tsx" says nothing of the folder: with no room for it the name has the line to itself
+            draw(line, name === text || cut.includes(quietUpTo!) ? cut : middleCut(name, Math.min(8, tail), fits));
         };
         fit();
         // a web font that arrives late changes every width

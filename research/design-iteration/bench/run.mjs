@@ -27,6 +27,14 @@ async function open(query) {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180000 });
   return page;
 }
+// A locator by role walks all of a long page (70 ms of script at 4x for a thousand rows), inside the measured
+// window and in the long tasks and dropped frames. The target is found before, and only pressed while measuring.
+async function aim(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const box = await locator.boundingBox();
+  return () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
 const metrics = async (page) => (page.cdp ? Object.fromEntries((await page.cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value])) : {});
 const reset = (page) => page.evaluate(() => { const c = window.__c; c.commits = c.ms = c.renders = c.rafs = c.timeouts = 0; c.by = {}; c.long.length = 0; c.events.length = 0; window.__count = true; });
 // `quiet` counts no frames: asking for every frame makes each one update the running animations (120 style
@@ -103,13 +111,32 @@ if (what === "catalog") {
     if (s === "lists") {
       await measure(page, "sort", () => page.evaluate(() => window.__ops.sort()));
       await measure(page, "filter, 3 keys", () => page.getByLabel("filter").pressSequentially("m 9", { delay: 200 }));
+      // the fill brings a thousand rows back: waited for, or its events are read as the next step's INP
       await page.getByLabel("filter").fill("");
+      await page.evaluate(() => window.__painted());
+      await page.waitForTimeout(1000);
       await measure(page, "select all", () => page.evaluate(() => window.__ops.all()));
-      await measure(page, "check one row", () => page.getByRole("checkbox", { name: "Item 3", exact: true }).click());
+      await measure(page, "check one row", await aim(page, page.getByRole("checkbox", { name: "Item 3", exact: true })));
       await measure(page, "hover sweep over rows", async () => { for (let y = 80; y < 860; y += 13) await page.mouse.move(200 + (y % 5) * 150, y); });
       await measure(page, "fast scroll", () => page.evaluate(() => new Promise((done) => { let i = 0; const step = () => { scrollBy(0, i < 60 ? 600 : -600); (i += 1) < 120 ? window.__raf0(step) : done(); }; window.__raf0(step); })));
-      await measure(page, "open a row menu", async () => { await page.getByRole("button", { name: "More" }).nth(4).click(); await page.waitForTimeout(300); });
+      await page.evaluate(() => scrollTo(0, 0));
+      const more = await aim(page, page.getByRole("button", { name: "More" }).nth(4));
+      await measure(page, "open a row menu", async () => { await more(); await page.waitForTimeout(300); });
       await page.keyboard.press("Escape");
+    }
+    if (s === "datatable") {
+      await measure(page, "sort", () => page.getByRole("button", { name: "Size" }).click());
+      await measure(page, "check one row", await aim(page, page.getByRole("checkbox").nth(3)));
+      await measure(page, "select all", await aim(page, page.getByRole("checkbox").first()));
+    }
+    if (s === "gallery") {
+      await measure(page, "select one", () => page.evaluate(() => window.__ops.one()));
+      await measure(page, "parent rerender", () => page.evaluate(() => window.__ops.tick()));
+    }
+    if (s === "picker") {
+      await measure(page, "open", async () => { await page.getByRole("button", { name: "pick" }).or(page.getByRole("combobox", { name: "pick" })).first().click(); await page.waitForTimeout(300); });
+      await measure(page, "type 4 keys", () => page.keyboard.type("n 42", { delay: 150 }));
+      await measure(page, "20 arrows", async () => { for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown"); });
     }
     if (s === "forms") {
       await measure(page, "type 10 keys", () => page.getByLabel("f0", { exact: true }).pressSequentially("abcdefghij", { delay: 80 }));

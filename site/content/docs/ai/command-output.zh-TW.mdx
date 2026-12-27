@@ -1,0 +1,33 @@
+指令寫出的內容，隨寫隨顯：跟隨最新的文字，ANSI 顏色對應主題自身的顏色，長輸出摺疊中段，並說明結束狀態。
+
+## 匯入
+
+```tsx
+import { CommandOutput } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="CommandOutput">
+  <CommandOutputDemo />
+</ComponentPreview>
+
+## 用法
+
+每次把完整文字傳給 `output`，只會讀取新增部分。畫面跟隨末尾，直到讀者向上捲動；之後保持不動，並在按鈕上累計新行數，按下即回到末尾。歸位字元會重寫目前這一行（進度條即是如此）；其他跳脫序列會丟棄，隱藏字元與方向控制字元會寫明。
+
+超過 `head` 加 `tail` 行（20 與 100）時，中段摺疊為一行，展開後該行位置不變。畫面外的行不繪製，一萬行仍可使用。複製得到不含顏色的純文字。
+
+## 用在工具呼叫或步驟中
+
+上方的列已經寫出指令時，省略 `command`。`ToolCall` 用 `outputContent` 接收它，`AgentTimeline` 的工具條目也一樣。
+
+```tsx
+<CommandOutput command="pnpm build" output={output} running={running} exitCode={exitCode} duration="8.3s" />
+
+<ToolCall title="Ran the tests" status="warning" outputContent={<CommandOutput output={output} />} />
+```
+
+## 屬性
+
+<PropsTable name="CommandOutput" />

@@ -55,6 +55,9 @@ const DATA = {
 const inside = (all, chain, leaf) => chain.reduceRight((child, [name, props]) => h(all[name], props ?? {}, child), leaf);
 const accordion = [["Accordion", { type: "single" }], ["AccordionItem", { value: "a" }]];
 const PARTS = {
+  // as hosts write them: a trigger with its words, a select with its value and options
+  Tooltip: (a) => h(a.Tooltip, null, h(a.TooltipTrigger, null, "x"), h(a.TooltipContent, null, "tip")),
+  Select: (a) => h(a.Select, { value: "a" }, h(a.SelectTrigger, null, h(a.SelectValue)), h(a.SelectContent, null, ["a", "b", "c"].map((v) => h(a.SelectItem, { key: v, value: v }, v)))),
   AccordionContent: (a) => inside(a, [["Accordion", { type: "single", defaultValue: "a" }], ["AccordionItem", { value: "a" }]], h(a.AccordionContent, null, "text")),
   AccordionItem: (a) => inside(a, [["Accordion", { type: "single" }]], h(a.AccordionItem, { value: "a" }, "text")),
   AccordionTrigger: (a) => inside(a, accordion, h(a.AccordionTrigger, null, "Title")),

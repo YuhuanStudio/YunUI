@@ -1,3 +1,6 @@
+/** No transitions until the change in hand has been styled and painted. */
+declare function holdTransitions(): void;
+
 /**
  * Runtime theming for YunUI's token system.
  *
@@ -132,11 +135,6 @@ declare const YUNUI_THEME_PRESETS: {
 };
 /** Preset keys, e.g. for iterating in a picker. */
 type YunUIThemePresetName = keyof typeof YUNUI_THEME_PRESETS;
-/**
- * No colour transitions for the next two frames. A theme changes every colour on the page: with them, each element
- * animates to its new one, several hundred milliseconds of work in which old and new stand side by side.
- */
-declare function holdTransitions(): void;
 /**
  * Apply theme attributes to an element (defaults to <html>). Only the keys you
  * pass are written; pass `null` for a key to clear it. Safe to call on the

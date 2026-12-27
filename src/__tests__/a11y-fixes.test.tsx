@@ -221,13 +221,17 @@ describe("getProviderName resolution", () => {
 // every scroll container this library renders carries tabIndex.
 // -----------------------------------------------------------------------------
 describe("Scrollable regions", () => {
-  it("gives the code block's scroll container a tab stop", () => {
+  it("gives the code block's scroll container a tab stop while a line runs past it, and none when all fits", () => {
+    const { container: fits } = render(<CodeBlock code="short" language="bash" />);
+    expect(fits.querySelector("pre")).toHaveAttribute("tabindex", "-1");
+    const wide = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(600);
     const { container } = render(
       <CodeBlock code={"a".repeat(400)} language="bash" />
     );
     const scroller = container.querySelector(".overflow-x-auto");
     expect(scroller).not.toBeNull();
     expect(scroller).toHaveAttribute("tabindex", "0");
+    wide.mockRestore();
   });
 });
 

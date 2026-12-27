@@ -9,11 +9,18 @@ import { useIsomorphicLayoutEffect } from "./motion-env";
  * there; what covers the page takes the clicks instead: the dialog's scrim, or the shield.
  * Written on the elements, not as a rule: `[mark] > *` alone has the browser look at the whole page again.
  */
+const STILL_BODY = "data-yunui-still-body";
 let holders = 0;
 let held: HTMLElement[] = [];
 function hold() {
     holders += 1;
     if (holders > 1) return;
+    // Radix's scroll lock makes the body `position: relative`, and the browser then walks the paint tree of the whole
+    // page. That only keeps absolutely placed things still while a scrollbar goes: with none that takes room, and a
+    // body the host has not positioned, it is left static (the rule in yunui.css). Asked before the lock is on.
+    if (window.innerWidth === document.documentElement.clientWidth && (getComputedStyle(document.body).position || "static") === "static") {
+        document.body.setAttribute(STILL_BODY, "");
+    }
     held = Array.from(document.body.children).filter((el): el is HTMLElement => el instanceof HTMLElement && !el.style.pointerEvents && getComputedStyle(el).pointerEvents === "auto");
     for (const el of held) el.style.pointerEvents = "auto";
 }
@@ -22,6 +29,7 @@ function release() {
     if (holders > 0) return;
     for (const el of held) el.style.pointerEvents = "";
     held = [];
+    document.body.removeAttribute(STILL_BODY);
 }
 export function useCalmPage(): void {
     useIsomorphicLayoutEffect(() => {

@@ -68,6 +68,14 @@ Pass `collapsed` plus `onToggleCollapse` to render the desktop collapse button a
   <SidebarRailDemo />
 </ComponentPreview>
 
+## Folders
+
+An item with `items` folds. Shut, the page you are on stays in sight under it. A folder holding the current page starts open; what the reader opens and shuts is remembered in `localStorage` (`foldStorageKey`), or held by the host with `openItems` and `onOpenItemsChange`. A folder's `href` only names it. In the rail its rows open beside it, and a short line says the current page is inside.
+
+<ComponentPreview title="Folders">
+  <SidebarNestedDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="Sidebar" />

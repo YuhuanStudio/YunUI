@@ -28,6 +28,10 @@ export interface CheckboxProps
     id?: string;
 }
 
+// One element each, made once: a box that stays ticked draws nothing again, however many boxes there are.
+const TICK = <Check size={13} strokeWidth={3} />;
+const DASH = <Minus size={13} strokeWidth={3} />;
+
 /** Controlled checkbox rendered as an accessible toggle button. Supports an
  *  `indeterminate` state (dash) for partial select-all. */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
@@ -66,9 +70,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                     ${className}
                 `}
             >
-                {checked === "indeterminate"
-                    ? <Minus size={13} strokeWidth={3} />
-                    : checked && <Check size={13} strokeWidth={3} />}
+                {checked === "indeterminate" ? DASH : checked && TICK}
             </button>
         );
     }

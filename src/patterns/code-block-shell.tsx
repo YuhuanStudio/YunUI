@@ -94,7 +94,12 @@ export function useCodeBlock({ payload, foldable, defaultExpanded = false, regio
     useEffect(() => {
         const code = region();
         if (!code) return;
-        const measure = () => setOverflows(code.scrollWidth > code.clientWidth + 1);
+        const measure = () => {
+            const over = code.scrollWidth > code.clientWidth + 1;
+            // a stop for Tab only while there is something to scroll to; opening a long block still puts the focus here
+            code.tabIndex = over ? 0 : -1;
+            setOverflows(over);
+        };
         measure();
         if (typeof ResizeObserver === "undefined") return;
         const observer = new ResizeObserver(measure);

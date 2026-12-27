@@ -1,7 +1,8 @@
 "use client";
 
-import { type CSSProperties, type ElementType, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { SplitHandle } from "../lib/split-handle";
 
 // =====================================================
 // WORKSPACE LAYOUT / GROUP LABEL
@@ -26,6 +27,16 @@ export interface WorkspaceLayoutProps {
     scroll?: boolean;
     /** Accessible name of the inspector region. */
     detailLabel?: string;
+    /** From `xl` up, a handle between the columns sets the inspector's width. `detailWidth` is then where it rests. */
+    resizable?: boolean;
+    /** The width kept by the host; without it the layout keeps its own. */
+    width?: number;
+    onWidthChange?: (width: number) => void;
+    /** @defaultValue 240 and 640 */
+    detailMin?: number;
+    detailMax?: number;
+    /** @defaultValue "Resize inspector" */
+    resizeLabel?: string;
     className?: string;
 }
 
@@ -40,22 +51,44 @@ export function WorkspaceLayout({
     stackDetail = false,
     scroll = false,
     detailLabel,
+    resizable = false,
+    width,
+    onWidthChange,
+    detailMin = 240,
+    detailMax = 640,
+    resizeLabel = "Resize inspector",
     className,
 }: WorkspaceLayoutProps) {
+    const [own, setOwn] = useState<number>();
+    const held = resizable ? width ?? own ?? detailWidth : detailWidth;
+    const box = useRef<HTMLDivElement>(null);
+    /** `glide`: a key or a double press moves the column; a hand is followed at once. */
+    const write = (size: number, glide = false) => {
+        box.current?.toggleAttribute("data-glide", glide);
+        box.current?.style.setProperty("--workspace-detail-width", `${size}px`);
+    };
+    const commit = (size: number) => {
+        write(size, size !== held);
+        setOwn(size);
+        onWidthChange?.(size);
+    };
     return (
         <div
+            ref={box}
             data-yunui="workspace-layout"
-            className={cn("flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-row", scroll && "xl:h-full", className)}
-            style={{ "--workspace-detail-width": `${detailWidth}px` } as CSSProperties}
+            className={cn("flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-row", resizable && "xl:gap-0", scroll && "xl:h-full", className)}
+            style={{ "--workspace-detail-width": `${held}px` } as CSSProperties}
         >
             <div data-slot="list" className={cn("min-w-0 xl:flex-1", scroll && "xl:min-h-0 xl:overflow-y-auto")}>
                 {list}
             </div>
+            {resizable && <SplitHandle className="hidden w-4 xl:block" label={resizeLabel} value={held} min={detailMin} max={detailMax} grow={-1} rest={detailWidth} onLive={write} onCommit={commit} />}
             <aside
                 data-slot="detail"
+                data-resizable={resizable ? "" : undefined}
                 aria-label={detailLabel}
                 className={cn(
-                    "min-w-0 xl:block xl:w-(--workspace-detail-width) xl:shrink-0",
+                    "min-w-0 xl:block xl:w-(--workspace-detail-width) xl:shrink-0 motion-safe:in-data-glide:transition-[width] motion-safe:in-data-glide:duration-(--dur-base) motion-safe:in-data-glide:ease-(--ease-standard)",
                     stackDetail ? "block" : "hidden",
                     scroll && "xl:min-h-0 xl:overflow-y-auto"
                 )}

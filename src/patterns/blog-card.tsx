@@ -73,7 +73,7 @@ export function BlogCard({
       {/* Stretched link covers the whole card for the main navigation, so the
           card body isn't an interactive element wrapping other interactive
           elements (the tag chips below sit above it via z-10). */}
-      <Link href={url} aria-label={title} className="absolute inset-0 z-0 rounded-[inherit] focus-ring" />
+      <Link href={url} aria-label={title} className="absolute inset-0 z-0 rounded-[inherit] focus-ring-inset" />
         {/* Cover Image - always render with fixed aspect ratio */}
         <div className="aspect-video w-full shrink-0 overflow-hidden bg-muted">
           {coverImage ? (

@@ -78,9 +78,10 @@ html:root[class] {
   border-radius: var(--radius-md);
 }
 
-/* Showcase sections out of view hold their endless animations (see the showcase page). */
-section[data-offscreen] *,
-section[data-offscreen] *::before,
-section[data-offscreen] *::after {
-  animation-play-state: paused !important;
+
+/* fumadocs' rows and switches stand edge to edge in clipped lists: the ring lies inside them. */
+:is(#nd-sidebar, #nd-sidebar-mobile, #nd-toc, #nd-subnav) :is(a, button):focus-visible,
+button.h-10.w-full[aria-expanded]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }

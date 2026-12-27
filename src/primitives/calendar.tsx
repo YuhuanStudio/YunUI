@@ -224,7 +224,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
             // never wider than its column, and round at any width
             "aspect-square h-auto min-w-0 max-w-full",
             sm ? "w-7 text-2xs" : "w-8 text-xs",
-            "focus-ring",
+            "focus-ring-inset",
             isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",
             !isSel && isToday && "font-semibold text-[color:var(--brand-ink,var(--text-primary))] ring-1 ring-primary/50 ring-inset",
             !isSel && (out || off) && "font-normal text-muted-foreground",

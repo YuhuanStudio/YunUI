@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useMemo, useEffect, type ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { AgentWorkspaceDemo } from "@/components/docs/agent-workspace";
 import { ChatFlowDemo, ConversationListDemo } from "@/components/docs/chat-flow-demos";
 import { AgentScreenDemo, InsightCardsDemo, WorkflowDemo } from "@/components/docs/watch-demos";
+import { ArtifactPanelDemo, ArtifactReviewDemo, CommandOutputDemo, ReplyTableDemo } from "@/components/docs/artifact-demos";
 import { AgentPlanProposalDemo, AutomationWritingDemo, LapsedRequestsDemo, RecommendationCardDemo } from "@/components/docs/gap-agent-demos";
 import { CopyButtonDemo, CopyFieldDemo, UnsavedBarDemo, ConfirmHostDemo, OverflowTabsDemo, ClosableTabsDemo, TagsInputDemo, RelativeTimeDemo, InputSlotsDemo, WaveformDemo, UploadQueueDemo, JsonInputDemo } from "@/components/docs/gap-demos";
 import { DataTableDemo } from "@/components/docs/data-table-demos";
@@ -123,6 +124,7 @@ import {
   Gauge,
   SegmentedBar,
   TextShimmer,
+  useSkipOffscreen,
 } from "yunui";
 import { ChatAttachment } from "yunui/chat";
 import {
@@ -269,6 +271,8 @@ import {
   Music2,
 } from "lucide-react";
 
+import { TreeDemo, SplitPanesDemo, ContextMenuDemo } from "@/components/docs/tree-demos";
+import { HoverCardDemo, NavItemFoldDemo, SidebarNestedDemo, StepsAcrossDemo } from "@/components/docs/nav-step-demos";
 import { DateRangeDemo, DateTimeDemo, FieldDemo, InspectorDemo, SortableListDemo } from "@/components/docs/form-demos";
 
 // ---- layout helpers -------------------------------------------------------
@@ -895,20 +899,15 @@ const COLOR_TOKENS: { name: string; varName: string }[] = [
   { name: "error", varName: "--error" },
 ];
 
-// Spinners and shimmers far down the page kept the browser restyling sixty times a second while nobody
-// could see them. Paused rather than `content-visibility`, which left anchor jumps a hundred pixels off.
-function usePauseOffscreen() {
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting);
-    }, { rootMargin: "200px 0px" });
-    document.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+/** One example's state, kept in the example: held by the page, a press drew all hundred examples again. */
+function Own<T>({ initial, children }: { initial: T; children: (state: [T, (value: T) => void]) => ReactNode }) {
+  return children(useState(initial));
 }
 
 export default function Showcase() {
-  usePauseOffscreen();
+  // over a hundred live examples: only those near the screen cost anything
+  const page = useRef<HTMLDivElement>(null);
+  useSkipOffscreen(page, "section[id] > div > *");
   const t = useTranslations("showcase");
   const CATEGORY_NAV: { label: string; href: string }[] = [
     { label: t("nav.foundations"), href: "#foundations" },
@@ -925,22 +924,11 @@ export default function Showcase() {
     { label: t("nav.content"), href: "#content" },
     { label: t("nav.chat"), href: "#chat" },
   ];
-  const [checked, setChecked] = useState(true);
-  const [sw, setSw] = useState(true);
-  const [seg, setSeg] = useState("week");
-  const [sel, setSel] = useState("");
-  const [combo, setCombo] = useState("");
-  const [slider, setSlider] = useState([40]);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [tab, setTab] = useState("inbox");
-  const [caps, setCaps] = useState<string[]>(["vision", "thinking"]);
-  const [prov, setProv] = useState("openai");
 
   return (
     // The old Shell wrapped content in max-w-5xl; now the page owns its own
     // readable, centered container (the floating navbar is full-bleed above).
-    <div className="max-w-6xl w-[calc(100%-48px)] mx-auto pb-8">
+    <div ref={page} className="max-w-6xl w-[calc(100%-48px)] mx-auto pb-8">
       {/* Header / intro */}
       <section id="overview" className="scroll-mt-20 mb-12">
         <Badge className="mb-4">{t("badge")}</Badge>
@@ -1190,6 +1178,25 @@ export default function Showcase() {
         <Demo title="SortableList" description="Drag by the handle, or Space, arrows and Space.">
           <SortableListDemo />
         </Demo>
+        <Demo title="Tree" description="Open, choose, rename, drag; a right press for the menu.">
+          <TreeDemo />
+        </Demo>
+        <Demo title="SplitPanes" description="The short line between two areas comes to where you point.">
+          <SplitPanesDemo />
+        </Demo>
+        <Demo title="ContextMenu" description="Right press, held finger or Shift+F10.">
+          <ContextMenuDemo />
+        </Demo>
+        <Demo title="Hover card" description="A Popover that also opens to a resting pointer and the keyboard.">
+          <HoverCardDemo />
+        </Demo>
+        <Demo title="Nested navigation" description="Folders that keep the page you are on in sight; in the rail they open beside.">
+          <SidebarNestedDemo />
+          <NavItemFoldDemo />
+        </Demo>
+        <Demo title="Steps across" description="Each step is a length of the line; narrow, one line says which.">
+          <StepsAcrossDemo />
+        </Demo>
         <Demo title="Inspector" description="Number fields dragged sideways, segmented choices and rows.">
           <InspectorDemo />
         </Demo>
@@ -1212,14 +1219,17 @@ export default function Showcase() {
           <NewInputsDemo />
         </Demo>
         <Demo title={t("demos.checkboxSwitch.title")}>
+          <Own initial={true}>{([checked, setChecked]) => <Own initial={true}>{([sw, setSw]) => <>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox checked={checked} onCheckedChange={setChecked} aria-label="Select row" />
             {t("demos.checkboxSwitch.subscribe")}
           </label>
           <Switch checked={sw} onCheckedChange={setSw} label="Demo switch" />
           <Switch checked={!sw} onCheckedChange={(v) => setSw(!v)} variant="success" label="Demo switch, success" />
+          </>}</Own>}</Own>
         </Demo>
         <Demo title={t("demos.segmentedSelect.title")}>
+          <Own initial={"week"}>{([seg, setSeg]) => <>
           <SegmentedSelect
             value={seg}
             onChange={setSeg}
@@ -1229,8 +1239,10 @@ export default function Showcase() {
               { value: "month", label: t("demos.segmentedSelect.month") },
             ]}
           />
+          </>}</Own>
         </Demo>
         <Demo title={t("demos.customSelect.title")}>
+          <Own initial={""}>{([sel, setSel]) => <Own initial={""}>{([combo, setCombo]) => <>
           <div className="w-56">
             <CustomSelect
               value={sel}
@@ -1255,6 +1267,7 @@ export default function Showcase() {
               ]}
             />
           </div>
+          </>}</Own>}</Own>
         </Demo>
         <Demo
           title={t("demos.radixSelect.title")}
@@ -1291,18 +1304,23 @@ export default function Showcase() {
           </Select>
         </Demo>
         <Demo title={t("demos.slider.title")}>
+          <Own initial={[40]}>{([slider, setSlider]) => <>
           <div className="w-72">
             <Slider label="Example slider" value={slider} onValueChange={setSlider} max={100} step={1} />
             <p className="text-caption mt-2">{t("demos.slider.value")}: {slider[0]}</p>
           </div>
+          </>}</Own>
         </Demo>
         <Demo title={t("demos.capabilitySelector.title")} description={t("demos.capabilitySelector.description")}>
+          <Own<string[]> initial={["vision", "thinking"]}>{([caps, setCaps]) => <>
           <div className="w-full max-w-md">
             <CapabilitySelector selected={caps} onChange={setCaps} columns={3} />
             <p className="text-caption mt-2">{t("demos.capabilitySelector.selected")}: {caps.join(", ") || t("demos.capabilitySelector.none")}</p>
           </div>
+          </>}</Own>
         </Demo>
         <Demo title={t("demos.providerSelect.title")} description={t("demos.providerSelect.description")}>
+          <Own initial={"openai"}>{([prov, setProv]) => <>
           <div className="w-64">
             <CustomSelect
               value={prov}
@@ -1324,6 +1342,7 @@ export default function Showcase() {
               <ProviderIcon key={p} provider={p} size={28} rounded />
             ))}
           </div>
+          </>}</Own>
         </Demo>
         <Demo title="RadioGroup" description="Single-choice group — keyboard-navigable, label-wrapped items.">
           <RadioGroup defaultValue="comfortable" className="text-left">
@@ -1385,6 +1404,7 @@ export default function Showcase() {
           </Dialog>
         </Demo>
         <Demo title={t("demos.modalSheet.title")}>
+          <Own initial={false}>{([modalOpen, setModalOpen]) => <Own initial={false}>{([sheetOpen, setSheetOpen]) => <>
           <Button variant="secondary" onClick={() => setModalOpen(true)}>{t("demos.modalSheet.openModal")}</Button>
           <Button variant="secondary" onClick={() => setSheetOpen(true)}>{t("demos.modalSheet.openSheet")}</Button>
           <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t("demos.modalSheet.modalTitle")} subtitle={t("demos.modalSheet.modalSubtitle")}>
@@ -1393,6 +1413,7 @@ export default function Showcase() {
           <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t("demos.modalSheet.sheetTitle")}>
             <p className="text-body">{t("demos.modalSheet.sheetBody")}</p>
           </Sheet>
+          </>}</Own>}</Own>
         </Demo>
         <Demo title={t("demos.popoverTooltipDropdown.title")}>
           <Popover>
@@ -1617,6 +1638,7 @@ export default function Showcase() {
           </div>
         </Demo>
         <Demo title={t("demos.tabs.title")}>
+          <Own initial={"inbox"}>{([tab, setTab]) => <>
           <Tabs value={tab} onValueChange={setTab} className="w-full max-w-md">
             <TabsList>
               <TabsTrigger value="inbox">{t("demos.tabs.inbox")}</TabsTrigger>
@@ -1627,6 +1649,7 @@ export default function Showcase() {
             <TabsContent value="archive"><p className="text-body">{t("demos.tabs.archiveContent")}</p></TabsContent>
             <TabsContent value="spam"><p className="text-body">{t("demos.tabs.spamContent")}</p></TabsContent>
           </Tabs>
+          </>}</Own>
         </Demo>
         <Demo title={t("demos.collapsible.title")}>
           <Collapsible className="w-full max-w-md">
@@ -1916,6 +1939,7 @@ export default function Showcase() {
       {/* Navigation */}
       <Section id="navigation" title={t("navigation.title")}>
         <Demo title={t("demos.navTabs.title")}>
+          <Own initial={"inbox"}>{([tab, setTab]) => <>
           <NavTabs
             activeKey={tab}
             onChange={setTab}
@@ -1925,6 +1949,7 @@ export default function Showcase() {
               { key: "spam", label: t("demos.navTabs.spam") },
             ]}
           />
+          </>}</Own>
         </Demo>
         <Demo title={t("demos.languageSwitcher.title")}>
           <LanguageSwitcher
@@ -2291,6 +2316,10 @@ export default function Showcase() {
         <Demo title="AgentPlan" description="Proposed, edited, then run."><AgentPlanProposalDemo /></Demo>
         <Demo title="AutomationSentence" description="Written, with the ending offered."><AutomationWritingDemo /></Demo>
         <Demo title="RecommendationCard"><RecommendationCardDemo /></Demo>
+        <Demo bleed title="ArtifactPanel" description="What was made, beside the thread: versions, source, download."><ArtifactPanelDemo /></Demo>
+        <Demo title="Reviewing changes" description="Each change accepted, rejected or left; A, R and the arrows."><ArtifactReviewDemo /></Demo>
+        <Demo title="CommandOutput" description="Follows the end, keeps the colours, folds the middle."><CommandOutputDemo /></Demo>
+        <Demo title="Tables in replies" description="One copy for cells or Markdown, and a CSV download."><ReplyTableDemo /></Demo>
         <Demo title="Lapsed requests" description="Expired, timed out and failed."><LapsedRequestsDemo /></Demo>
       </Section>
     </div>

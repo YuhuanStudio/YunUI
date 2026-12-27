@@ -1,0 +1,40 @@
+助理產出的內容，在對話旁邊開啟：版本、預覽或原始碼、複製、下載、全寬與關閉。從 [ArtifactCard](/docs/ai/artifact-card) 開啟；正在開啟的那張卡片傳入 `active`，左側帶上短線。
+
+## 匯入
+
+```tsx
+import { ArtifactPanel } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="ArtifactPanel">
+  <ArtifactPanelDemo />
+</ComponentPreview>
+
+## 用法
+
+把對話作為 `children` 傳入，面板就在旁邊開啟。對話不會重建：中間的把手可以拖曳（或用方向鍵、Home、End 調整，按兩下還原），全寬時面板蓋住對話，不改變對話的寬度。兩者合計不足 660px 時，面板改為抽屜：手機上是底部卡片，版本與操作放在底部。不傳 `children` 時面板單獨使用。
+
+```tsx
+import { AgentChat, ArtifactPanel } from "@yuhuanowo/yunui/ai";
+
+<ArtifactPanel
+  open={open !== null}
+  onOpenChange={(next) => !next && setOpen(null)}
+  title="Release notes"
+  kind="document"
+  filename="release-notes.md"
+  versions={[{ id: "v1", note: "First draft", source: markdown, preview: <MarkdownRenderer content={markdown} /> }]}
+>
+  <AgentChat messages={messages} composer={composer} />
+</ArtifactPanel>
+```
+
+## 版本
+
+`versions` 依從舊到新排列。十二個以內，每個版本一條短線，目前的是實色；超過後改為「3 / 14」逐一切換。非受控時面板顯示最新版本，並跟隨之後的新版本，直到讀者回到舊版本。`note` 用幾個字說明這一版改了什麼，`streaming` 標記仍在寫入的版本。
+
+## 屬性
+
+<PropsTable name="ArtifactPanel" />

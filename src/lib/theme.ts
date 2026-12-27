@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { holdTransitions, watchTheme } from "./theme-still";
+
+export { holdTransitions } from "./theme-still";
+watchTheme();
 
 /**
  * Runtime theming for YunUI's token system.
@@ -107,26 +111,6 @@ const ATTR: Record<keyof YunUITheme, string> = {
 function resolveTarget(el?: HTMLElement | null): HTMLElement | null {
   if (el) return el;
   return typeof document !== "undefined" ? document.documentElement : null;
-}
-
-let hold: CSSStyleSheet | null = null;
-let held = 0;
-/**
- * No colour transitions for the next two frames. A theme changes every colour on the page: with them, each element
- * animates to its new one, several hundred milliseconds of work in which old and new stand side by side.
- */
-export function holdTransitions(): void {
-  if (typeof document === "undefined" || typeof requestAnimationFrame === "undefined" || !document.adoptedStyleSheets) return;
-  if (!hold) {
-    hold = new CSSStyleSheet();
-    hold.replaceSync("*,*::before,*::after{transition:none!important}");
-  }
-  const sheet = hold;
-  if (held++ === 0) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  // two frames: a host sets its class in an effect, one after the press
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (--held === 0) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((one) => one !== sheet);
-  }));
 }
 
 /**

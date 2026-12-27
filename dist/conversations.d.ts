@@ -8,6 +8,23 @@ interface ConversationMenuItem {
     onSelect: () => void;
 }
 
+/** What one exported conversation holds. `AgentChat`'s `messages` fit as they are. */
+interface ConversationExport {
+    messages: readonly ConversationExportMessage[];
+    /** Instead of the row's title. */
+    title?: string;
+}
+/** Of each field only plain text and dates are written; markers are left out. */
+interface ConversationExportMessage {
+    role: string;
+    id?: unknown;
+    name?: unknown;
+    content?: unknown;
+    /** In place of `content`: text parts in order, an artifact by its title. */
+    parts?: readonly unknown[];
+    timestamp?: unknown;
+    sources?: readonly unknown[];
+}
 interface Conversation {
     id: string;
     title: string;
@@ -79,6 +96,16 @@ interface ConversationListLabels {
     error?: string;
     /** @defaultValue "Retry" */
     retry?: string;
+    /** @defaultValue "Export as Markdown" */
+    exportMarkdown?: string;
+    /** @defaultValue "Export as JSON" */
+    exportJson?: string;
+    /** @defaultValue "Could not export the conversation" */
+    exportFailed?: string;
+    /** Headings in an exported Markdown file. @defaultValue "You", "Assistant" and "Sources" */
+    you?: string;
+    assistant?: string;
+    sources?: string;
 }
 interface ConversationListProps {
     items: readonly Conversation[];
@@ -105,6 +132,13 @@ interface ConversationListProps {
     onArchive?: (id: string, archived: boolean) => void;
     /** The host's own rows in a conversation's menu: export, share, move. */
     actions?: (conversation: Conversation) => readonly ConversationMenuItem[];
+    /**
+     * With it a row's menu offers "Export as Markdown" and "Export as JSON": give what was said in that conversation,
+     * now or when it has been fetched. The file is written and downloaded here.
+     */
+    exportConversation?: (id: string) => ConversationExport | Promise<ConversationExport>;
+    /** @defaultValue both */
+    exportFormats?: readonly ("markdown" | "json")[];
     hasMore?: boolean;
     /** Also asked by itself when the end comes into view. */
     onLoadMore?: () => void;
@@ -122,6 +156,6 @@ interface ConversationListProps {
  * archived and deleted. The host holds the data and does the work; this draws it, two thousand rows as readily as
  * twenty. It fills the height it is given and scrolls inside it: in a `Sidebar`, a `Sheet` or a column of its own.
  */
-declare function ConversationList({ items, activeId, onSelect, groupBy, now, locale, searchable: hasSearch, query: queryProp, onQueryChange, filter, onRename, onDelete, onRestore, onPin, onArchive, actions, hasMore, onLoadMore, loadingMore, loading, error, onRetry, header, labels, className, }: ConversationListProps): React.JSX.Element;
+declare function ConversationList({ items, activeId, onSelect, groupBy, now, locale, searchable: hasSearch, query: queryProp, onQueryChange, filter, onRename, onDelete, onRestore, onPin, onArchive, actions, exportConversation, exportFormats, hasMore, onLoadMore, loadingMore, loading, error, onRetry, header, labels, className, }: ConversationListProps): React.JSX.Element;
 
-export { type Conversation, ConversationList, type ConversationListLabels, type ConversationListProps, type ConversationMenuItem };
+export { type Conversation, type ConversationExport, type ConversationExportMessage, ConversationList, type ConversationListLabels, type ConversationListProps, type ConversationMenuItem };

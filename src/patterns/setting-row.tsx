@@ -50,7 +50,7 @@ export function SettingRow({ title, description, control, stack, divider = true,
                     </div>
                 )}
             </div>
-            {control != null && <div data-setting-control="" className={cn("shrink-0 [&>*]:max-w-full", stack !== false && "max-w-full")}>{control}</div>}
+            {control != null && <div data-setting-control="" className={cn("shrink-0 yunui-fit-width", stack !== false && "max-w-full")}>{control}</div>}
         </div>
     );
 }
@@ -78,8 +78,8 @@ export function SettingsGroup({ title, footer, action, children, className }: Se
     return (
         <section className={cn("flex flex-col gap-2", className)}>
             {(title != null || action != null) && (
-                <div className="flex min-h-6 items-end justify-between gap-3 px-1">
-                    {title != null && <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>}
+                <div className="flex min-h-6 items-center justify-between gap-3 px-1">
+                    {title != null ? <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3> : <span />}
                     {action}
                 </div>
             )}

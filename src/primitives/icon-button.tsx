@@ -45,7 +45,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                 aria-label={label}
                 aria-pressed={pressed}
                 className={cn(
-                    "inline-flex shrink-0 items-center justify-center p-0 text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-40",
+                    "inline-flex shrink-0 items-center justify-center p-0 text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring-inset disabled:pointer-events-none disabled:opacity-40",
                     iconButtonSizes[size],
                     pressed && "bg-selected text-foreground",
                     tone === "onDark" && onDarkClass,

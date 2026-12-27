@@ -1,0 +1,46 @@
+Areas whose widths, or heights, the reader sets. The handle is the short line: faint until wanted, and it comes to where you point.
+
+## Import
+
+```tsx
+import { SplitPanes, SplitPane } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="SplitPanes">
+  <SplitPanesDemo />
+</ComponentPreview>
+
+## One above the other
+
+<ComponentPreview title="Vertical">
+  <SplitPanesVerticalDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<SplitPanes sizes={sizes} onSizesChange={save}>
+  <SplitPane id="files" label="Files" defaultSize={220} min={160} collapsible>…</SplitPane>
+  <SplitPane id="page" label="Page">…</SplitPane>
+</SplitPanes>
+```
+
+`defaultSize` is in px or a percentage. A pane without one takes what is left. `onSizesChange` gives px by pane `id`, 0 for a shut pane; keep it and give it back as `sizes`.
+
+Narrower than `stackBelow` (560) the panes are shown one at a time under a switch. They stay in the page, so nothing in them is lost.
+
+`WorkspaceLayout` takes `resizable` for the same handle beside its inspector, and `ArtifactPanel` uses it too.
+
+## Keyboard and pointer
+
+Arrows move the handle (Shift moves further), Home and End take it to its ends, Enter shuts a pane that may be shut and opens it again. A double press puts it back. Escape lets go of a drag. A dragged edge settles at its starting size.
+
+## Words
+
+`labels={{ resize, view }}` replaces the English defaults.
+
+## Props
+
+<PropsTable name="SplitPanes" />

@@ -773,7 +773,7 @@
       "source": "src/primitives/badge.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Badge } from \"@yuhuanowo/yunui\";",
-      "description": "A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a\ncoloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.",
+      "description": "A few words beside something else; see the variants.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -784,7 +784,7 @@
           "route": "/docs/components/badge"
         }
       },
-      "signature": "({ className, variant, icon, size, onRemove, removeLabel, children, ...props }: BadgeProps): React.JSX.Element",
+      "signature": "(props: BadgeProps): React.ReactNode",
       "props": "BadgeProps",
       "propsFields": [
         {
@@ -3184,6 +3184,135 @@
           "description": "",
           "source": "src/primitives/confirm.tsx",
           "default": "\"warning\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ContextMenu",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/context-menu.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ContextMenu } from \"@yuhuanowo/yunui\";",
+      "description": "A menu that comes where something is pressed: with the other button, by holding a finger on it, or with Shift+F10 or\nthe Menu key while it has the focus. It is a `DropdownMenu` at a point, so the items are written once and serve a\nrow's \"more\" button too. The row it was opened on keeps the line at its left until the menu has gone.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/context-menu.mdx",
+          "route": "/docs/components/context-menu"
+        }
+      },
+      "signature": "(props: ContextMenuProps & Omit<React.HTMLAttributes<HTMLElement>, \"children\"> & React.RefAttributes<HTMLElement>): React.ReactNode",
+      "props": "ContextMenuProps & Omit<React.HTMLAttributes<HTMLElement>, \"children\"> & React.RefAttributes<HTMLElement>",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>>",
+          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes of the panel, for its width.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ menu?: string; } | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx",
+          "default": "\"Context menu\""
+        },
+        {
+          "name": "menu",
+          "required": true,
+          "type": "React.ReactNode | ((target: HTMLElement) => React.ReactNode)",
+          "description": "The rows of the menu: the same `DropdownMenuItem`, `DropdownMenuSub`, checkbox and radio parts a `DropdownMenu`\ntakes. As a function it is asked for what was pressed, so one `ContextMenu` serves a whole list; `null` leaves the\nbrowser's own menu there.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ContextMenuProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/context-menu.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ContextMenuProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactElement<unknown, string | React.JSXElementConstructor<any>>",
+          "description": "The one element that is pressed. It takes the handlers and the ref; no wrapper is added.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes of the panel, for its width.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ menu?: string; } | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx",
+          "default": "\"Context menu\""
+        },
+        {
+          "name": "menu",
+          "required": true,
+          "type": "React.ReactNode | ((target: HTMLElement) => React.ReactNode)",
+          "description": "The rows of the menu: the same `DropdownMenuItem`, `DropdownMenuSub`, checkbox and radio parts a `DropdownMenu`\ntakes. As a function it is asked for what was pressed, so one `ContextMenu` serves a whole list; `null` leaves the\nbrowser's own menu there.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/context-menu.tsx"
         }
       ]
     },
@@ -7601,6 +7730,183 @@
     },
     {
       "entry": ".",
+      "name": "HoverCard",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/hover-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HoverCard } from \"@yuhuanowo/yunui\";",
+      "description": "A preview of a person, a model, a thing: it comes while a pointer rests on its trigger or the keyboard is on it, and\nstays while either is inside. It takes no focus. A press (or a tap) keeps it and moves in; Escape puts it away.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/hover-card.mdx",
+          "route": "/docs/components/hover-card"
+        }
+      },
+      "signature": "({ children, open: given, defaultOpen, onOpenChange, openDelay, closeDelay }: HoverCardProps): React.JSX.Element",
+      "props": "HoverCardProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "closeDelay",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Long enough to carry the pointer across.",
+          "source": "src/primitives/hover-card.tsx",
+          "default": "150"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "openDelay",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx",
+          "default": "350"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "HoverCardContent",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/hover-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HoverCardContent } from \"@yuhuanowo/yunui\";",
+      "description": "The panel: `PopoverContent`, staying while the pointer or the focus is in it.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: Omit<Omit<PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { container?: Element | DocumentFragment | null; } & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<Omit<PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { container?: Element | DocumentFragment | null; } & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "container",
+          "required": false,
+          "type": "Element | DocumentFragment | null | undefined",
+          "description": "Where the panel is drawn instead of `<body>`: a shadow root, a fullscreen element.",
+          "source": "src/primitives/popover.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "HoverCardProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/hover-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { HoverCardProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "closeDelay",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Long enough to carry the pointer across.",
+          "source": "src/primitives/hover-card.tsx",
+          "default": "150"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx"
+        },
+        {
+          "name": "openDelay",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/hover-card.tsx",
+          "default": "350"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "HoverCardTrigger",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/hover-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HoverCardTrigger } from \"@yuhuanowo/yunui\";",
+      "description": "What the card previews: with `asChild`, a link, a name, an avatar.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: Omit<Omit<PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<Omit<PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "HugWidth",
       "kind": "component",
       "typeOnly": false,
@@ -9726,7 +10032,7 @@
           "route": "/docs/components/nav-item"
         }
       },
-      "signature": "({ label, icon, href, onClick, active, expanded, chevron, depth, running, runningLabel, action, className }: NavItemProps): JSX.Element",
+      "signature": "(props: NavItemProps): JSX.Element",
       "props": "NavItemProps",
       "propsFields": [
         {
@@ -9758,6 +10064,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "depth",
           "required": false,
           "type": "number | undefined",
@@ -9770,6 +10083,14 @@
           "type": "boolean | undefined",
           "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row.",
           "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "hiddenLabel",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Said of a shut row that shows only its active rows.",
+          "source": "src/primitives/nav-item.tsx",
+          "default": "\"2 more hidden\""
         },
         {
           "name": "href",
@@ -9786,6 +10107,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "items",
+          "required": false,
+          "type": "(NavItemProps & { key?: string; })[] | undefined",
+          "description": "Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in\nsight. In a rail they open beside it.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "label",
           "required": true,
           "type": "ReactNode",
@@ -9797,6 +10125,20 @@
           "required": false,
           "type": "(() => void) | undefined",
           "description": "Button-mode click handler. Ignored when `href` is set.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -9861,6 +10203,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "depth",
           "required": false,
           "type": "number | undefined",
@@ -9873,6 +10222,14 @@
           "type": "boolean | undefined",
           "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row.",
           "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "hiddenLabel",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Said of a shut row that shows only its active rows.",
+          "source": "src/primitives/nav-item.tsx",
+          "default": "\"2 more hidden\""
         },
         {
           "name": "href",
@@ -9889,6 +10246,13 @@
           "source": "src/primitives/nav-item.tsx"
         },
         {
+          "name": "items",
+          "required": false,
+          "type": "(NavItemProps & { key?: string; })[] | undefined",
+          "description": "Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in\nsight. In a rail they open beside it.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "label",
           "required": true,
           "type": "ReactNode",
@@ -9900,6 +10264,20 @@
           "required": false,
           "type": "(() => void) | undefined",
           "description": "Button-mode click handler. Ignored when `href` is set.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -12460,8 +12838,17 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { container?: Element | DocumentFragment | null; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { container?: Element | DocumentFragment | null; } & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "container",
+          "required": false,
+          "type": "Element | DocumentFragment | null | undefined",
+          "description": "Where the panel is drawn instead of `<body>`: a shadow root, a fullscreen element.",
+          "source": "src/primitives/popover.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -14586,7 +14973,7 @@
       "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Select } from \"@yuhuanowo/yunui\";",
-      "description": "Radix Select root — a styled native-feeling single-select. Compose with Select* parts.\n\nChoosing a select (so you never have to guess):\n- `Select` (this, Radix): the accessible default for a fixed, smallish list of\n  options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.\n- `CustomSelect`: data-driven (`options` array) with optional search/icons —\n  reach for it when options come from data or you need a searchable list.\n- `Combobox`: data-driven select with a filterable text input (type-ahead),\n  for longer lists where the user types to narrow.\n- `SegmentedSelect`: a small inline segmented control (2-5 visible choices),\n  not a dropdown.\n\nA shut select nobody is at draws only its chosen option (the label in the trigger). The rest are drawn once the\ntrigger has the focus (for typing on it), in a form (for the native select) and while open.",
+      "description": "Radix Select root — a styled native-feeling single-select. Compose with Select* parts.\n\nChoosing a select (so you never have to guess):\n- `Select` (this, Radix): the accessible default for a fixed, smallish list of\n  options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.\n- `CustomSelect`: data-driven (`options` array) with optional search/icons —\n  reach for it when options come from data or you need a searchable list.\n- `Combobox`: data-driven select with a filterable text input (type-ahead),\n  for longer lists where the user types to narrow.\n- `SegmentedSelect`: a small inline segmented control (2-5 visible choices),\n  not a dropdown.\n\nA shut select nobody has touched is its button, the chosen words and, in a form, the browser's own select\n(select-rest.tsx), where its parts are written out: a `SelectTrigger` and a `SelectContent` of `SelectItem`s,\ngroups, labels and separators. With anything else in there, or `position=\"item-aligned\"`, Radix is there from the start.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -14597,7 +14984,7 @@
           "route": "/docs/components/select"
         }
       },
-      "signature": "({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>): React.JSX.Element",
+      "signature": "(props: React.ComponentProps<typeof SelectPrimitive.Root>): React.JSX.Element",
       "props": "SelectPrimitive.SelectSharedProps & { value?: string; defaultValue?: string; onValueChange?(value: string): void; }",
       "inheritsExternalProps": true
     },
@@ -14823,8 +15210,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: SelectPrimitive.SelectValueProps & React.RefAttributes<HTMLSpanElement>): React.ReactNode",
-      "props": "SelectPrimitive.SelectValueProps & React.RefAttributes<HTMLSpanElement>",
+      "signature": "(props: Omit<SelectPrimitive.SelectValueProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & React.RefAttributes<HTMLSpanElement>): React.ReactNode",
+      "props": "Omit<SelectPrimitive.SelectValueProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & React.RefAttributes<HTMLSpanElement>",
       "inheritsExternalProps": true
     },
     {
@@ -16458,7 +16845,7 @@
       "source": "src/primitives/steps.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Steps } from \"@yuhuanowo/yunui\";",
-      "description": "Vertical progress stepper: completed / active / upcoming states with a connector.",
+      "description": "Progress through stages. Each step is a length of the short line: full when it is done, part full while it is the one,\nempty ahead, broken where it may be passed over, red where it failed. Down the side, or lying across.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -16469,7 +16856,7 @@
           "route": "/docs/components/steps"
         }
       },
-      "signature": "({ steps, current, className, ...props }: StepsProps): React.JSX.Element",
+      "signature": "({ steps, current, orientation, onStepChange, linear, labels, className, ...props }: StepsProps): React.JSX.Element",
       "props": "StepsProps",
       "propsFields": [
         {
@@ -16478,6 +16865,36 @@
           "type": "number | undefined",
           "description": "Zero-based index of the active step; earlier steps render as completed.",
           "source": "src/primitives/steps.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "StepsLabels | undefined",
+          "description": "",
+          "source": "src/primitives/steps.tsx"
+        },
+        {
+          "name": "linear",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Only in order. `false`: any step can be pressed.",
+          "source": "src/primitives/steps.tsx",
+          "default": "true"
+        },
+        {
+          "name": "onStepChange",
+          "required": false,
+          "type": "((index: number) => void) | undefined",
+          "description": "Steps can be pressed: those done, failed or behind the current one.",
+          "source": "src/primitives/steps.tsx"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined",
+          "description": "`horizontal` puts them side by side; where the names have no room, one line under them says which.",
+          "source": "src/primitives/steps.tsx",
+          "default": "\"vertical\""
         },
         {
           "name": "steps",
@@ -16751,14 +17168,21 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
-      "props": "React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; } & React.RefAttributes<HTMLTableCellElement>",
+      "signature": "(props: React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; ref?: React.Ref<HTMLTableCellElement>; }): React.ReactNode",
+      "props": "React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; ref?: React.Ref<HTMLTableCellElement>; }",
       "propsFields": [
         {
           "name": "label",
           "required": false,
           "type": "string | undefined",
           "description": "Column label shown beside the value when the parent `<Table responsive>`\nstacks rows into cards on narrow screens.",
+          "source": "src/primitives/table.tsx"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "React.Ref<HTMLTableCellElement> | undefined",
+          "description": "",
           "source": "src/primitives/table.tsx"
         }
       ],
@@ -17053,14 +17477,21 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
-      "props": "React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; } & React.RefAttributes<HTMLTableCellElement>",
+      "signature": "(props: React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; ref?: React.Ref<HTMLTableCellElement>; }): React.ReactNode",
+      "props": "React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string; ref?: React.Ref<HTMLTableCellElement>; }",
       "propsFields": [
         {
           "name": "label",
           "required": false,
           "type": "string | undefined",
           "description": "Column label shown beside the value when the parent `<Table responsive>`\nstacks rows into cards on narrow screens.",
+          "source": "src/primitives/table.tsx"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "React.Ref<HTMLTableCellElement> | undefined",
+          "description": "",
           "source": "src/primitives/table.tsx"
         }
       ],
@@ -18193,7 +18624,7 @@
           "route": "/docs/components/tooltip"
         }
       },
-      "signature": "(props: React.ComponentProps<typeof TooltipPrimitive.Root>): React.JSX.Element",
+      "signature": "(props: RootProps): React.JSX.Element",
       "props": "TooltipPrimitive.TooltipProps",
       "inheritsExternalProps": true
     },
@@ -18250,8 +18681,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: TooltipPrimitive.TooltipTriggerProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
-      "props": "TooltipPrimitive.TooltipTriggerProps & React.RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Omit<TooltipPrimitive.TooltipTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<TooltipPrimitive.TooltipTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
     },
     {
@@ -18271,6 +18702,491 @@
       },
       "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
       "props": "React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>",
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "Tree",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/tree.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Tree } from \"@yuhuanowo/yunui\";",
+      "description": "Files, folders, categories: the WAI-ARIA tree. The host holds the nodes; open and chosen rows may be its too.\n\nA faint branch a level says how deep, and the short line lives on it: a chosen row lights the piece of its parent's\nbranch beside it, chosen neighbours as one length; a shut folder that holds the choice keeps a stub; a folder being\nloaded breathes its piece; and while rows are dragged, the branch they would hang from turns to ink.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/tree.mdx",
+          "route": "/docs/components/tree"
+        }
+      },
+      "signature": "(props: TreeProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "TreeProps & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "canMove",
+          "required": false,
+          "type": "((move: TreeMove) => boolean) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "defaultSelected",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Open folders.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "TreeLabels | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "maxHeight",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "The tree scrolls inside this height; without it the page scrolls it. From 100 rows only those near sight are drawn.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "menu",
+          "required": false,
+          "type": "((node: TreeNode, ids: string[]) => React.ReactNode) | undefined",
+          "description": "`DropdownMenu` rows for a right press, a held finger or Shift+F10. `ids` is every chosen row when the pressed one is among them.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "nodes",
+          "required": true,
+          "type": "TreeNode[]",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onActivate",
+          "required": false,
+          "type": "((node: TreeNode) => void) | undefined",
+          "description": "Enter, or a plain press: open the thing.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onLoadChildren",
+          "required": false,
+          "type": "((node: TreeNode) => void | Promise<unknown>) | undefined",
+          "description": "Asked once when a folder with `hasChildren` and no `children` opens; give the new `nodes` back. A promise that rejects is shown, and opening it again asks again.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "type": "((move: TreeMove) => void) | undefined",
+          "description": "Rows can be dragged (on touch by their grip) and moved with Alt and the arrows. `moveTreeNodes` applies it.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onRename",
+          "required": false,
+          "type": "((id: string, name: string) => void) | undefined",
+          "description": "Names can be changed: F2 or a double press on the name.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onRenamingChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onSelectedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "renaming",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The row whose name is being changed, so a menu can start it.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "selectionMode",
+          "required": false,
+          "type": "\"none\" | \"multiple\" | \"single\" | undefined",
+          "description": "`multiple` adds Ctrl or Command and Shift with a press, Space, and Shift with the arrows.",
+          "source": "src/primitives/tree.tsx",
+          "default": "\"single\""
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "TreeLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/tree.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { TreeLabels } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "empty",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "emptyFolder",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said at the end of an open folder with nothing in it.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "failed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "holds",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "At the end of a shut folder that holds more than one chosen row.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "menu",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "move",
+          "required": false,
+          "type": "((name: string) => string) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "moved",
+          "required": false,
+          "type": "((name: string, folder: string | null, position: number) => string) | undefined",
+          "description": "Spoken after a move.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "rename",
+          "required": false,
+          "type": "((name: string) => string) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "TreeMove",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/tree-shape.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { TreeMove } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "ids",
+          "required": true,
+          "type": "string[]",
+          "description": "The rows that were moved, in the order they stood.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "index",
+          "required": true,
+          "type": "number",
+          "description": "Their place among its children, counted without them.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "parentId",
+          "required": true,
+          "type": "string | null",
+          "description": "The folder they go into; null is the top.",
+          "source": "src/primitives/tree-shape.ts"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "TreeNode",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/tree-shape.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { TreeNode } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "TreeNode[] | undefined",
+          "description": "Its contents. Left out on a leaf, and on a folder that is not loaded yet (`hasChildren`).",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Cannot be chosen, renamed or moved. It can still be opened.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "hasChildren",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A folder whose contents have not come: `onLoadChildren` is asked when it is opened.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "14px, before the name.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "The name: shown, searched by typing, and changed in place.",
+          "source": "src/primitives/tree-shape.ts"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Quiet words at the far end: a count, a size.",
+          "source": "src/primitives/tree-shape.ts"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "TreeProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/tree.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { TreeProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "canMove",
+          "required": false,
+          "type": "((move: TreeMove) => boolean) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "defaultSelected",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Open folders.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "TreeLabels | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "maxHeight",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "The tree scrolls inside this height; without it the page scrolls it. From 100 rows only those near sight are drawn.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "menu",
+          "required": false,
+          "type": "((node: TreeNode, ids: string[]) => React.ReactNode) | undefined",
+          "description": "`DropdownMenu` rows for a right press, a held finger or Shift+F10. `ids` is every chosen row when the pressed one is among them.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "nodes",
+          "required": true,
+          "type": "TreeNode[]",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onActivate",
+          "required": false,
+          "type": "((node: TreeNode) => void) | undefined",
+          "description": "Enter, or a plain press: open the thing.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onLoadChildren",
+          "required": false,
+          "type": "((node: TreeNode) => void | Promise<unknown>) | undefined",
+          "description": "Asked once when a folder with `hasChildren` and no `children` opens; give the new `nodes` back. A promise that rejects is shown, and opening it again asks again.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "type": "((move: TreeMove) => void) | undefined",
+          "description": "Rows can be dragged (on touch by their grip) and moved with Alt and the arrows. `moveTreeNodes` applies it.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onRename",
+          "required": false,
+          "type": "((id: string, name: string) => void) | undefined",
+          "description": "Names can be changed: F2 or a double press on the name.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onRenamingChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "onSelectedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "renaming",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The row whose name is being changed, so a menu can start it.",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/tree.tsx"
+        },
+        {
+          "name": "selectionMode",
+          "required": false,
+          "type": "\"none\" | \"multiple\" | \"single\" | undefined",
+          "description": "`multiple` adds Ctrl or Command and Shift with a press, Space, and Shift with the arrows.",
+          "source": "src/primitives/tree.tsx",
+          "default": "\"single\""
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -19073,6 +19989,23 @@
     },
     {
       "entry": ".",
+      "name": "moveTreeNodes",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/primitives/tree.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { moveTreeNodes } from \"@yuhuanowo/yunui\";",
+      "description": "`nodes` with a move applied: for hosts that keep the tree in state.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(nodes: TreeNode[], { ids, parentId, index }: TreeMove): TreeNode[]"
+    },
+    {
+      "entry": ".",
       "name": "readTheme",
       "kind": "function",
       "typeOnly": false,
@@ -19113,7 +20046,7 @@
       "source": "src/lib/view-transition.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import { runViewTransition } from \"@yuhuanowo/yunui\";",
-      "description": "Run a synchronous DOM-changing `update` (typically a React state change) inside\n`document.startViewTransition` where it exists, so the old and new states cross-fade\n(`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every\nelement transition switched off for the duration, so nothing flashes). Without the API, or\nunder `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the\nsnapshot callback. Resolves when the transition has finished.",
+      "description": "Run a synchronous DOM-changing `update` (typically a React state change). `page` goes through\n`document.startViewTransition` where it exists: the outgoing page leaves in 120 ms and the incoming one does the\nsoft entrance. `theme` changes at once, with no fade of the page or of any element. Without the API, or under\n`prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the snapshot callback.\nResolves when the transition has finished.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -19494,7 +20427,24 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(ref: RefObject<HTMLElement | null>, axis?: \"x\" | \"y\"): 0 | undefined"
+      "signature": "(ref: RefObject<HTMLElement | null>, axis?: \"x\" | \"y\" | \"both\"): 0 | undefined"
+    },
+    {
+      "entry": ".",
+      "name": "useSkipOffscreen",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/lib/skip-offscreen.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { useSkipOffscreen } from \"@yuhuanowo/yunui\";",
+      "description": "On a long page the browser works only on what is near the screen: parts further away keep their place but cost no\nstyle, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick\nas on a short one. Give it the element around the parts; `parts` says which of its descendants they are.\n\n    const page = useRef<HTMLDivElement>(null);\n    useSkipOffscreen(page);                       // its children\n    useSkipOffscreen(page, \"section > article\");  // or these\n\nA part is measured before it is first skipped, so the page keeps its height and anchors land where they should.\nFind in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what\nhangs over its edge is not cut.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(root: RefObject<HTMLElement | null>, parts?: string): void"
     },
     {
       "entry": ".",
@@ -26728,7 +27678,7 @@
           "route": "/docs/ai/artifact-card"
         }
       },
-      "signature": "({ title, kind, variant, meta, preview, changes, maxFiles, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element",
+      "signature": "({ title, kind, variant, meta, preview, changes, maxFiles, changeLabels, icon, actions, onOpen, openLabel, active, review, className }: ArtifactCardProps): React.JSX.Element",
       "props": "ArtifactCardProps",
       "propsFields": [
         {
@@ -26736,6 +27686,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Host actions (open, export…).",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It is the one open in the panel beside the thread: it takes the line at its left.",
           "source": "src/ai/artifact-card.tsx"
         },
         {
@@ -26808,6 +27765,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "A look inside, under the title: a thumbnail or a few lines. Clipped to a short block; `card` only.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "review",
+          "required": false,
+          "type": "ArtifactReview | undefined",
+          "description": "With `changes`, each file (or each of its `hunks`) can be accepted, rejected or left: A and R answer, the arrows\nmove, and \"Accept all\" takes what is left. `card` only.",
           "source": "src/ai/artifact-card.tsx"
         },
         {
@@ -26850,6 +27814,13 @@
           "source": "src/ai/artifact-card.tsx"
         },
         {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It is the one open in the panel beside the thread: it takes the line at its left.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
           "name": "changeLabels",
           "required": false,
           "type": "{ added?: string; removed?: string; showAll?: (lines: number) => string; moreFiles?: (files: number) => string; fewerFiles?: string; } | undefined",
@@ -26919,6 +27890,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "A look inside, under the title: a thumbnail or a few lines. Clipped to a short block; `card` only.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "review",
+          "required": false,
+          "type": "ArtifactReview | undefined",
+          "description": "With `changes`, each file (or each of its `hunks`) can be accepted, rejected or left: A and R answer, the arrows\nmove, and \"Accept all\" takes what is left. `card` only.",
           "source": "src/ai/artifact-card.tsx"
         },
         {
@@ -26982,6 +27960,20 @@
           "source": "src/ai/artifact-card.tsx"
         },
         {
+          "name": "hunks",
+          "required": false,
+          "type": "readonly ArtifactHunk[] | undefined",
+          "description": "Under `review`: the parts of the file that are answered one by one, instead of `lines`.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Under `review`: the name its decision is kept by. Default: `name`.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
           "name": "lines",
           "required": false,
           "type": "readonly CodeLine[] | undefined",
@@ -27010,10 +28002,74 @@
           "source": "src/ai/artifact-card.tsx"
         },
         {
+          "name": "status",
+          "required": false,
+          "type": "\"added\" | \"deleted\" | \"renamed\" | \"modified\" | undefined",
+          "description": "What happened to the file: its mark at the start of the row, which stands for `tag` where the card is narrow.",
+          "source": "src/ai/artifact-card.tsx",
+          "default": "\"modified\""
+        },
+        {
           "name": "tag",
           "required": false,
           "type": "React.ReactNode",
           "description": "A word beside the counts: \"New\", \"Renamed\", \"Deleted\".",
+          "source": "src/ai/artifact-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactDecision",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-card.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactDecision } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactHunk",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-card.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactHunk } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A part of one file's change.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "Unique in the whole card.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "lines",
+          "required": true,
+          "type": "readonly CodeLine[]",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Words over it (\"Lines 12 to 30\", \"The retry\"). Default: \"Change 2 of 3\".",
           "source": "src/ai/artifact-card.tsx"
         }
       ]
@@ -27102,6 +28158,761 @@
           "source": "src/ai/artifact-card.tsx"
         }
       ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactPanel",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/artifact-panel.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ArtifactPanel } from \"@yuhuanowo/yunui/ai\";",
+      "description": "What an assistant made, opened beside the thread that made it: its versions, preview or source, copy, download,\nfull width and close. The thread is not rebuilt and keeps its place when the panel opens, closes or is dragged.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/artifact-panel.mdx",
+          "route": "/docs/ai/artifact-panel"
+        }
+      },
+      "signature": "({ open, onOpenChange, title, meta, kind, icon, versions, version, defaultVersion, onVersionChange, view: givenView, defaultView, onViewChange, width: givenWidth, defaultWidth, onWidthChange, expanded: givenExpanded, defaultExpanded, onExpandedChange, filename, onDownload, actions, labels, children, className }: ArtifactPanelProps): React.JSX.Element | null",
+      "props": "ArtifactPanelProps",
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The host's own actions, before copy and download.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The thread. The panel then opens beside it, or over it as a sheet where the space is under 660px. Without it the\npanel is the whole thing.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultVersion",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultView",
+          "required": false,
+          "type": "ArtifactView | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultWidth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Over the whole space, thread included.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "filename",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "ArtifactKind | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ArtifactPanelLabels | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Quiet words after the title (\"Document\").",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onDownload",
+          "required": false,
+          "type": "((version: ArtifactVersion) => void) | undefined",
+          "description": "Instead of the download of `source` as a file.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "With it the panel has a close button, and Escape inside it closes.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onVersionChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onViewChange",
+          "required": false,
+          "type": "((view: ArtifactView) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onWidthChange",
+          "required": false,
+          "type": "((width: number) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Open from the start, it stands beside the thread; where it would be a sheet over everything it stays away and\n`onOpenChange(false)` says so, until the reader asks for it.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "true"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Left out, the newest is shown, and so is each newer one as it comes, until the reader goes back.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "versions",
+          "required": true,
+          "type": "readonly ArtifactVersion[]",
+          "description": "Oldest first.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "ArtifactView | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Width beside the thread, in px. The thread always keeps 320.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "480"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactPanelLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-panel.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactPanelLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "close",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "collapse",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "copied",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "copy",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "copyFailed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "download",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "expand",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "nextVersion",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "panel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the panel for a screen reader where the title is not a string.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "\"Artifact\""
+        },
+        {
+          "name": "preview",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "previousVersion",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "resize",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the handle that changes the width.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "type": "((at: number, count: number) => string) | undefined",
+          "description": "What a screen reader hears, and each line's tooltip.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "\"Version 3 of 3\""
+        },
+        {
+          "name": "versionName",
+          "required": false,
+          "type": "((at: number) => string) | undefined",
+          "description": "The words beside the lines.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "\"Version 3\""
+        },
+        {
+          "name": "versions",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactPanelProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-panel.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactPanelProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The host's own actions, before copy and download.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The thread. The panel then opens beside it, or over it as a sheet where the space is under 660px. Without it the\npanel is the whole thing.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultVersion",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultView",
+          "required": false,
+          "type": "ArtifactView | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "defaultWidth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Over the whole space, thread included.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "filename",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "ArtifactKind | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ArtifactPanelLabels | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Quiet words after the title (\"Document\").",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onDownload",
+          "required": false,
+          "type": "((version: ArtifactVersion) => void) | undefined",
+          "description": "Instead of the download of `source` as a file.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "With it the panel has a close button, and Escape inside it closes.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onVersionChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onViewChange",
+          "required": false,
+          "type": "((view: ArtifactView) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "onWidthChange",
+          "required": false,
+          "type": "((width: number) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Open from the start, it stands beside the thread; where it would be a sheet over everything it stays away and\n`onOpenChange(false)` says so, until the reader asks for it.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "true"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Left out, the newest is shown, and so is each newer one as it comes, until the reader goes back.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "versions",
+          "required": true,
+          "type": "readonly ArtifactVersion[]",
+          "description": "Oldest first.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "ArtifactView | undefined",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Width beside the thread, in px. The thread always keeps 320.",
+          "source": "src/ai/artifact-panel.tsx",
+          "default": "480"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactReview",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-card.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactReview } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "decisions",
+          "required": false,
+          "type": "Readonly<Record<string, ArtifactDecision>> | undefined",
+          "description": "By hunk id, or by a file's `id` or `name`. What is not here is still open.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "defaultDecisions",
+          "required": false,
+          "type": "Readonly<Record<string, ArtifactDecision>> | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The changes can be read and not answered: while the host applies them.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ArtifactReviewLabels | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "onDecide",
+          "required": false,
+          "type": "((ids: readonly string[], decision: ArtifactDecision | undefined) => void) | undefined",
+          "description": "The ones just answered (\"Accept all\" sends several); `undefined` when an answer is taken back.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "onDecisionsChange",
+          "required": false,
+          "type": "((decisions: Readonly<Record<string, ArtifactDecision>>) => void) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactReviewLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-card.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactReviewLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "accept",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "acceptAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "accepted",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "done",
+          "required": false,
+          "type": "((accepted: number, rejected: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "hunk",
+          "required": false,
+          "type": "((at: number, count: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "left",
+          "required": false,
+          "type": "((left: number, total: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx",
+          "default": "\"3 of 7 left\""
+        },
+        {
+          "name": "reject",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "rejected",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "undo",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactVersion",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-panel.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactVersion } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "filename",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The name a download gets; the panel's `filename` otherwise.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What changed, in a few words (\"Shorter introduction\").",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "preview",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What it looks like (rendered Markdown, a page, a picture). With both, the reader switches between them.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The text of it: shown as source, copied and downloaded.",
+          "source": "src/ai/artifact-panel.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Still being written: its line breathes.",
+          "source": "src/ai/artifact-panel.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactView",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-panel.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactView } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": "./ai",
@@ -27663,6 +29474,375 @@
           "type": "\"sm\" | \"md\" | undefined",
           "description": "Button size: `sm` or `md` (default).",
           "source": "src/ai/capability-selector.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CommandOutput",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/command-output.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { CommandOutput } from \"@yuhuanowo/yunui/ai\";",
+      "description": "What a command writes, as it writes it. It follows the newest words until the reader scrolls up, folds the middle\nof a long run, and says how it ended. For the output of a `ToolCall` or a timeline step (`outputContent`), or alone.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/command-output.mdx",
+          "route": "/docs/ai/command-output"
+        }
+      },
+      "signature": "({ output, command, running, exitCode, stopped, duration, head, tail, expanded: given, defaultExpanded, onExpandedChange, copyable, labels, heightClass, className }: CommandOutputProps): JSX.Element",
+      "props": "CommandOutputProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "command",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The command itself, drawn over its output. Leave it out under a row that already says it.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "copyable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx",
+          "default": "true"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted time (\"12.4s\").",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "exitCode",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "How it ended. 0 is said quietly, anything else with a red dot.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The folded middle.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "head",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Lines kept in view at the start and at the end of a long output; the middle is folded.",
+          "source": "src/ai/command-output.tsx",
+          "default": "20 and 100"
+        },
+        {
+          "name": "heightClass",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A height class for the scrolling part.",
+          "source": "src/ai/command-output.tsx",
+          "default": "\"max-h-72\""
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CommandOutputLabels | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "output",
+          "required": true,
+          "type": "string",
+          "description": "Everything written so far, ANSI colours and all. Give the whole text each time; only what is new is read.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Still writing: the line beside the command breathes and the view follows the newest words.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "stopped",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Ended by someone, not by itself.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "tail",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CommandOutputLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/command-output.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CommandOutputLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "copied",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "copy",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "copyFailed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "empty",
+          "required": false,
+          "type": "string | undefined",
+          "description": "When it ended and said nothing.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "exit",
+          "required": false,
+          "type": "((code: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx",
+          "default": "\"Exit 0\""
+        },
+        {
+          "name": "hideAgain",
+          "required": false,
+          "type": "((lines: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "jump",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "newLines",
+          "required": false,
+          "type": "((lines: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the scrolling region.",
+          "source": "src/ai/command-output.tsx",
+          "default": "\"Command output\""
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "showHidden",
+          "required": false,
+          "type": "((lines: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "stopped",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "waiting",
+          "required": false,
+          "type": "string | undefined",
+          "description": "While it runs and has said nothing.",
+          "source": "src/ai/command-output.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CommandOutputProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/command-output.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CommandOutputProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "command",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The command itself, drawn over its output. Leave it out under a row that already says it.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "copyable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx",
+          "default": "true"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted time (\"12.4s\").",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "exitCode",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "How it ended. 0 is said quietly, anything else with a red dot.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The folded middle.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "head",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Lines kept in view at the start and at the end of a long output; the middle is folded.",
+          "source": "src/ai/command-output.tsx",
+          "default": "20 and 100"
+        },
+        {
+          "name": "heightClass",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A height class for the scrolling part.",
+          "source": "src/ai/command-output.tsx",
+          "default": "\"max-h-72\""
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CommandOutputLabels | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((expanded: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "output",
+          "required": true,
+          "type": "string",
+          "description": "Everything written so far, ANSI colours and all. Give the whole text each time; only what is new is read.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Still writing: the line beside the command breathes and the view follows the newest words.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "stopped",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Ended by someone, not by itself.",
+          "source": "src/ai/command-output.tsx"
+        },
+        {
+          "name": "tail",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/command-output.tsx"
         }
       ]
     },
@@ -32788,7 +34968,7 @@
           "route": "/docs/ai/tool-call"
         }
       },
-      "signature": "({ title, status, mark, summary, duration, reason, input, output, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): JSX.Element",
+      "signature": "({ title, status, mark, summary, duration, reason, input, output, outputContent, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): JSX.Element",
       "props": "ToolCallProps",
       "propsFields": [
         {
@@ -32888,6 +35068,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "The result, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "outputContent",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The result drawn by the host, instead of `output`: a `CommandOutput`, a table.",
           "source": "src/ai/tool-call.tsx"
         },
         {
@@ -33382,6 +35569,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "The result, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "outputContent",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The result drawn by the host, instead of `output`: a `CommandOutput`, a table.",
           "source": "src/ai/tool-call.tsx"
         },
         {
@@ -39762,7 +41956,7 @@
       "name": "MessageEditButton",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/chat/message-edit.tsx",
+      "source": "src/chat/message-edit-button.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { MessageEditButton } from \"@yuhuanowo/yunui/chat\";",
       "description": "The pencil under a sent message that opens its editor.",
@@ -39780,7 +41974,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-edit-button.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -40009,7 +42203,7 @@
       "name": "MessageVersions",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/chat/message-edit.tsx",
+      "source": "src/chat/message-versions.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { MessageVersions } from \"@yuhuanowo/yunui/chat\";",
       "description": "The \"‹ 2 / 3 ›\" switcher under a message that has more than one version (a regenerated reply, an edited prompt).\nPresentational: the host owns the versions and which one is shown.",
@@ -40027,42 +42221,42 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "count",
           "required": true,
           "type": "number",
           "description": "How many versions the message has. Nothing renders below two.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "disabled",
           "required": false,
           "type": "boolean | undefined",
           "description": "Stop switching while a reply is streaming.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "index",
           "required": true,
           "type": "number",
           "description": "Zero-based index of the version on screen.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "labels",
           "required": false,
           "type": "MessageVersionsLabels | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "onChange",
           "required": true,
           "type": "(index: number) => void",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         }
       ]
     },
@@ -40071,7 +42265,7 @@
       "name": "MessageVersionsLabels",
       "kind": "type",
       "typeOnly": true,
-      "source": "src/chat/message-edit.tsx",
+      "source": "src/chat/message-versions.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import type { MessageVersionsLabels } from \"@yuhuanowo/yunui/chat\";",
       "description": "",
@@ -40087,7 +42281,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name of the whole control.",
-          "source": "src/chat/message-edit.tsx",
+          "source": "src/chat/message-versions.tsx",
           "default": "\"Message versions\""
         },
         {
@@ -40095,7 +42289,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx",
+          "source": "src/chat/message-versions.tsx",
           "default": "\"Next version\""
         },
         {
@@ -40103,7 +42297,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx",
+          "source": "src/chat/message-versions.tsx",
           "default": "\"Previous version\""
         }
       ]
@@ -40113,7 +42307,7 @@
       "name": "MessageVersionsProps",
       "kind": "type",
       "typeOnly": true,
-      "source": "src/chat/message-edit.tsx",
+      "source": "src/chat/message-versions.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import type { MessageVersionsProps } from \"@yuhuanowo/yunui/chat\";",
       "description": "",
@@ -40129,42 +42323,42 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "count",
           "required": true,
           "type": "number",
           "description": "How many versions the message has. Nothing renders below two.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "disabled",
           "required": false,
           "type": "boolean | undefined",
           "description": "Stop switching while a reply is streaming.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "index",
           "required": true,
           "type": "number",
           "description": "Zero-based index of the version on screen.",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "labels",
           "required": false,
           "type": "MessageVersionsLabels | undefined",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         },
         {
           "name": "onChange",
           "required": true,
           "type": "(index: number) => void",
           "description": "",
-          "source": "src/chat/message-edit.tsx"
+          "source": "src/chat/message-versions.tsx"
         }
       ]
     },
@@ -42247,7 +44441,7 @@
           "route": "/docs/content/markdown-renderer"
         }
       },
-      "signature": "({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, }: MarkdownRendererProps): React.JSX.Element",
+      "signature": "({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, tableActions, }: MarkdownRendererProps): React.JSX.Element",
       "props": "MarkdownRendererProps",
       "propsFields": [
         {
@@ -42305,6 +44499,14 @@
           "type": "boolean | undefined",
           "description": "The answer is still arriving: text that is new since the last render fades in\n(opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.\nText already on screen, and the first render, never animate.",
           "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "tableActions",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Copy and CSV download under each table.",
+          "source": "src/content/markdown-renderer.tsx",
+          "default": "true"
         },
         {
           "name": "urlTransform",
@@ -42386,6 +44588,14 @@
           "type": "boolean | undefined",
           "description": "The answer is still arriving: text that is new since the last render fades in\n(opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.\nText already on screen, and the first render, never animate.",
           "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "tableActions",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Copy and CSV download under each table.",
+          "source": "src/content/markdown-renderer.tsx",
+          "default": "true"
         },
         {
           "name": "urlTransform",
@@ -42687,6 +44897,105 @@
     },
     {
       "entry": "./conversations",
+      "name": "ConversationExport",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/conversation-list.tsx",
+      "declarationFile": "dist/conversations.d.ts",
+      "import": "import type { ConversationExport } from \"@yuhuanowo/yunui/conversations\";",
+      "description": "What one exported conversation holds. `AgentChat`'s `messages` fit as they are.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "messages",
+          "required": true,
+          "type": "readonly ConversationExportMessage[]",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Instead of the row's title.",
+          "source": "src/chat/conversation-list.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./conversations",
+      "name": "ConversationExportMessage",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/conversation-list.tsx",
+      "declarationFile": "dist/conversations.d.ts",
+      "import": "import type { ConversationExportMessage } from \"@yuhuanowo/yunui/conversations\";",
+      "description": "Of each field only plain text and dates are written; markers are left out.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "content",
+          "required": false,
+          "type": "unknown",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "unknown",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "name",
+          "required": false,
+          "type": "unknown",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "parts",
+          "required": false,
+          "type": "readonly unknown[] | undefined",
+          "description": "In place of `content`: text parts in order, an artifact by its title.",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "role",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "type": "readonly unknown[] | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "timestamp",
+          "required": false,
+          "type": "unknown",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./conversations",
       "name": "ConversationList",
       "kind": "component",
       "typeOnly": false,
@@ -42704,7 +45013,7 @@
           "route": "/docs/chat/conversation-list"
         }
       },
-      "signature": "({ items, activeId, onSelect, groupBy, now, locale, searchable: hasSearch, query: queryProp, onQueryChange, filter, onRename, onDelete, onRestore, onPin, onArchive, actions, hasMore, onLoadMore, loadingMore, loading, error, onRetry, header, labels, className, }: ConversationListProps): React.JSX.Element",
+      "signature": "({ items, activeId, onSelect, groupBy, now, locale, searchable: hasSearch, query: queryProp, onQueryChange, filter, onRename, onDelete, onRestore, onPin, onArchive, actions, exportConversation, exportFormats, hasMore, onLoadMore, loadingMore, loading, error, onRetry, header, labels, className, }: ConversationListProps): React.JSX.Element",
       "props": "ConversationListProps",
       "propsFields": [
         {
@@ -42734,6 +45043,21 @@
           "type": "React.ReactNode",
           "description": "",
           "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "exportConversation",
+          "required": false,
+          "type": "((id: string) => ConversationExport | Promise<ConversationExport>) | undefined",
+          "description": "With it a row's menu offers \"Export as Markdown\" and \"Export as JSON\": give what was said in that conversation,\nnow or when it has been fetched. The file is written and downloaded here.",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "exportFormats",
+          "required": false,
+          "type": "readonly (\"markdown\" | \"json\")[] | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "both"
         },
         {
           "name": "filter",
@@ -42921,6 +45245,13 @@
           "default": "\"Archived\""
         },
         {
+          "name": "assistant",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
           "name": "delete",
           "required": false,
           "type": "string | undefined",
@@ -42959,6 +45290,30 @@
           "description": "",
           "source": "src/chat/conversation-list.tsx",
           "default": "\"Could not load conversations\""
+        },
+        {
+          "name": "exportFailed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "\"Could not export the conversation\""
+        },
+        {
+          "name": "exportJson",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "\"Export as JSON\""
+        },
+        {
+          "name": "exportMarkdown",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "\"Export as Markdown\""
         },
         {
           "name": "list",
@@ -43065,6 +45420,13 @@
           "default": "\"Search conversations\""
         },
         {
+          "name": "sources",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
           "name": "today",
           "required": false,
           "type": "string | undefined",
@@ -43119,6 +45481,14 @@
           "description": "",
           "source": "src/chat/conversation-list.tsx",
           "default": "\"Yesterday\""
+        },
+        {
+          "name": "you",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Headings in an exported Markdown file.",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "\"You\", \"Assistant\" and \"Sources\""
         }
       ]
     },
@@ -43165,6 +45535,21 @@
           "type": "React.ReactNode",
           "description": "",
           "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "exportConversation",
+          "required": false,
+          "type": "((id: string) => ConversationExport | Promise<ConversationExport>) | undefined",
+          "description": "With it a row's menu offers \"Export as Markdown\" and \"Export as JSON\": give what was said in that conversation,\nnow or when it has been fetched. The file is written and downloaded here.",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
+          "name": "exportFormats",
+          "required": false,
+          "type": "readonly (\"markdown\" | \"json\")[] | undefined",
+          "description": "",
+          "source": "src/chat/conversation-list.tsx",
+          "default": "both"
         },
         {
           "name": "filter",
@@ -46367,6 +48752,14 @@
           "source": "src/patterns/data-table.tsx"
         },
         {
+          "name": "rowContextMenu",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "With `rowMenu`, the same rows also come on a right press, a held finger or Shift+F10.",
+          "source": "src/patterns/data-table.tsx",
+          "default": "true"
+        },
+        {
           "name": "rowId",
           "required": false,
           "type": "((row: Row) => string) | undefined",
@@ -47106,6 +49499,14 @@
           "type": "boolean | undefined",
           "description": "Rows become labelled cards on narrow screens, as `Table responsive`.",
           "source": "src/patterns/data-table.tsx"
+        },
+        {
+          "name": "rowContextMenu",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "With `rowMenu`, the same rows also come on a right press, a held finger or Shift+F10.",
+          "source": "src/patterns/data-table.tsx",
+          "default": "true"
         },
         {
           "name": "rowId",
@@ -49329,14 +51730,14 @@
       "source": "src/patterns/inspector.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { InspectorRow } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "A label and, at the far end, its control. It is a `Field`, so the two are tied.",
+      "description": "A label and, at the far end, its control, which gives way first where the two do not fit. It is a `Field`, so they are tied.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
           "route": "/docs/patterns"
         }
       },
-      "signature": "({ className, children, ...props }: InspectorRowProps): React.JSX.Element",
+      "signature": "({ className, controlClassName, children, ...props }: InspectorRowProps): React.JSX.Element",
       "props": "InspectorRowProps",
       "propsFields": [
         {
@@ -49352,6 +51753,13 @@
           "type": "React.ReactNode | ((control: FieldControlProps) => React.ReactNode)",
           "description": "One control, or a function that spreads the attributes on a control of the host's own.",
           "source": "src/primitives/field.tsx"
+        },
+        {
+          "name": "controlClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes of the box around the control: 128px wide, and down to 80 where the label needs the room.",
+          "source": "src/patterns/inspector.tsx"
         },
         {
           "name": "count",
@@ -49448,6 +51856,13 @@
           "type": "React.ReactNode | ((control: FieldControlProps) => React.ReactNode)",
           "description": "One control, or a function that spreads the attributes on a control of the host's own.",
           "source": "src/primitives/field.tsx"
+        },
+        {
+          "name": "controlClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes of the box around the control: 128px wide, and down to 80 where the label needs the room.",
+          "source": "src/patterns/inspector.tsx"
         },
         {
           "name": "count",
@@ -54713,7 +57128,7 @@
           "route": "/docs/patterns/sidebar"
         }
       },
-      "signature": "({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): JSX.Element",
+      "signature": "({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, openItems, onOpenItemsChange, foldStorageKey, hiddenLabel, layout, header, children, className, role, ariaLabel, }: SidebarProps): JSX.Element",
       "props": "SidebarProps",
       "propsFields": [
         {
@@ -54791,6 +57206,14 @@
           "default": "\"Expand\""
         },
         {
+          "name": "foldStorageKey",
+          "required": false,
+          "type": "string | undefined",
+          "description": "localStorage key for which folders were opened and shut.",
+          "source": "src/patterns/sidebar.tsx",
+          "default": "\"yunui-sidebar-open\""
+        },
+        {
           "name": "footer",
           "required": false,
           "type": "ReactNode",
@@ -54810,6 +57233,14 @@
           "type": "ReactNode",
           "description": "Replaces the built-in logo row while retaining the Sidebar shell.",
           "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "hiddenLabel",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Said of a shut folder that shows only the current page.",
+          "source": "src/patterns/sidebar.tsx",
+          "default": "\"2 more hidden\""
         },
         {
           "name": "homeHref",
@@ -54863,10 +57294,24 @@
           "source": "src/patterns/sidebar.tsx"
         },
         {
+          "name": "onOpenItemsChange",
+          "required": false,
+          "type": "((hrefs: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
           "name": "onToggleCollapse",
           "required": false,
           "type": "(() => void) | undefined",
           "description": "Called to toggle the desktop collapse state (also renders the collapse button when set).",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "openItems",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "The folders that are open, by their `href`; without it the sidebar keeps and remembers its own.",
           "source": "src/patterns/sidebar.tsx"
         },
         {
@@ -54923,6 +57368,13 @@
       },
       "propsFields": [
         {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A folder that starts open. One that holds the current page does already.",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
           "name": "href",
           "required": true,
           "type": "string",
@@ -54934,6 +57386,13 @@
           "required": false,
           "type": "ElementType | undefined",
           "description": "Optional leading icon component.",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "SidebarNavItem[] | undefined",
+          "description": "Rows inside this one, which then folds: pressing it opens and shuts, and its own `href` only names it. Shut, the\nrow you are on stays in sight. In the rail the rows open beside it.",
           "source": "src/patterns/sidebar.tsx"
         },
         {
@@ -55043,6 +57502,14 @@
           "default": "\"Expand\""
         },
         {
+          "name": "foldStorageKey",
+          "required": false,
+          "type": "string | undefined",
+          "description": "localStorage key for which folders were opened and shut.",
+          "source": "src/patterns/sidebar.tsx",
+          "default": "\"yunui-sidebar-open\""
+        },
+        {
           "name": "footer",
           "required": false,
           "type": "ReactNode",
@@ -55062,6 +57529,14 @@
           "type": "ReactNode",
           "description": "Replaces the built-in logo row while retaining the Sidebar shell.",
           "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "hiddenLabel",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Said of a shut folder that shows only the current page.",
+          "source": "src/patterns/sidebar.tsx",
+          "default": "\"2 more hidden\""
         },
         {
           "name": "homeHref",
@@ -55115,10 +57590,24 @@
           "source": "src/patterns/sidebar.tsx"
         },
         {
+          "name": "onOpenItemsChange",
+          "required": false,
+          "type": "((hrefs: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
           "name": "onToggleCollapse",
           "required": false,
           "type": "(() => void) | undefined",
           "description": "Called to toggle the desktop collapse state (also renders the collapse button when set).",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "openItems",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "The folders that are open, by their `href`; without it the sidebar keeps and remembers its own.",
           "source": "src/patterns/sidebar.tsx"
         },
         {
@@ -55296,6 +57785,342 @@
           "source": "src/patterns/badges.tsx"
         }
       ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitPane",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/split-panes.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { SplitPane } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "One area of `SplitPanes`. It draws nothing by itself.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "(_: SplitPaneProps): null",
+      "props": "SplitPaneProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "collapsible",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It can be shut towards its side: dragged past half its smallest size, or Enter on its handle.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultSize",
+          "required": false,
+          "type": "number | `${number}%` | undefined",
+          "description": "How large it starts, in px or as a percentage of the whole. A pane without one takes what is left; when all have\none, the last takes what is left.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "Names the pane in `sizes`, and `active`.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Its name: said with its handle, and written on the switch where panes are shown one at a time.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "120"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitPaneProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/split-panes.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { SplitPaneProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "collapsible",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "It can be shut towards its side: dragged past half its smallest size, or Enter on its handle.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultSize",
+          "required": false,
+          "type": "number | `${number}%` | undefined",
+          "description": "How large it starts, in px or as a percentage of the whole. A pane without one takes what is left; when all have\none, the last takes what is left.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "Names the pane in `sizes`, and `active`.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Its name: said with its handle, and written on the switch where panes are shown one at a time.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "120"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitPanes",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/split-panes.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { SplitPanes } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Two or three areas with a handle between them: the short line, which waits faint and comes to where it is pointed at.\nArrows move it, Home and End take it to its ends, a double press puts it back, Enter shuts a pane that may be shut.\nThe host keeps the sizes. On a phone the panes are shown one at a time.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ children, orientation, sizes, defaultSizes, onSizesChange, stackBelow, active, defaultActive, onActiveChange, labels, className, ...props }: SplitPanesProps): React.JSX.Element",
+      "props": "SplitPanesProps",
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The pane shown where they are shown one at a time.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "Two or three `SplitPane`.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultActive",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultSizes",
+          "required": false,
+          "type": "Record<string, number> | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ resize?: (name: string) => string; view?: string; } | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "resize: \"Resize {name}\", view: \"Pane\""
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "onSizesChange",
+          "required": false,
+          "type": "((sizes: Record<string, number>) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined",
+          "description": "`horizontal`: side by side. `vertical`: one above the other, in a box of a given height.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "sizes",
+          "required": false,
+          "type": "Record<string, number> | undefined",
+          "description": "Sizes in px by pane id; 0 is shut. Keep what `onSizesChange` gives and they come back.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "stackBelow",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Narrower than this, side by side panes are shown one at a time under a switch. 0 never.",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "560"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "SplitPanesProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/split-panes.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { SplitPanesProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The pane shown where they are shown one at a time.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "Two or three `SplitPane`.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultActive",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "defaultSizes",
+          "required": false,
+          "type": "Record<string, number> | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ resize?: (name: string) => string; view?: string; } | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "resize: \"Resize {name}\", view: \"Pane\""
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "onSizesChange",
+          "required": false,
+          "type": "((sizes: Record<string, number>) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined",
+          "description": "`horizontal`: side by side. `vertical`: one above the other, in a box of a given height.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "sizes",
+          "required": false,
+          "type": "Record<string, number> | undefined",
+          "description": "Sizes in px by pane id; 0 is shut. Keep what `onSizesChange` gives and they come back.",
+          "source": "src/patterns/split-panes.tsx"
+        },
+        {
+          "name": "stackBelow",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Narrower than this, side by side panes are shown one at a time under a switch. 0 never.",
+          "source": "src/patterns/split-panes.tsx",
+          "default": "560"
+        }
+      ],
+      "inheritsExternalProps": true
     },
     {
       "entry": "./patterns",
@@ -58040,7 +60865,7 @@
           "route": "/docs/patterns/workspace-layout"
         }
       },
-      "signature": "({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): JSX.Element",
+      "signature": "({ list, detail, detailWidth, stackDetail, scroll, detailLabel, resizable, width, onWidthChange, detailMin, detailMax, resizeLabel, className, }: WorkspaceLayoutProps): JSX.Element",
       "props": "WorkspaceLayoutProps",
       "propsFields": [
         {
@@ -58065,6 +60890,21 @@
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
+          "name": "detailMax",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailMin",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx",
+          "default": "240 and 640"
+        },
+        {
           "name": "detailWidth",
           "required": false,
           "type": "number | undefined",
@@ -58079,6 +60919,28 @@
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
+          "name": "onWidthChange",
+          "required": false,
+          "type": "((width: number) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "resizable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "From `xl` up, a handle between the columns sets the inspector's width. `detailWidth` is then where it rests.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "resizeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx",
+          "default": "\"Resize inspector\""
+        },
+        {
           "name": "scroll",
           "required": false,
           "type": "boolean | undefined",
@@ -58090,6 +60952,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set\n`stackDetail` to render it under the list instead.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The width kept by the host; without it the layout keeps its own.",
           "source": "src/patterns/workspace-layout.tsx"
         }
       ]
@@ -58132,6 +61001,21 @@
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
+          "name": "detailMax",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailMin",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx",
+          "default": "240 and 640"
+        },
+        {
           "name": "detailWidth",
           "required": false,
           "type": "number | undefined",
@@ -58146,6 +61030,28 @@
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
+          "name": "onWidthChange",
+          "required": false,
+          "type": "((width: number) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "resizable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "From `xl` up, a handle between the columns sets the inspector's width. `detailWidth` is then where it rests.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "resizeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx",
+          "default": "\"Resize inspector\""
+        },
+        {
           "name": "scroll",
           "required": false,
           "type": "boolean | undefined",
@@ -58157,6 +61063,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set\n`stackDetail` to render it under the list instead.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The width kept by the host; without it the layout keeps its own.",
           "source": "src/patterns/workspace-layout.tsx"
         }
       ]

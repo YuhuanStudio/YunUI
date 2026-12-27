@@ -53,6 +53,8 @@ interface MarkdownRendererProps {
         width: number;
         height: number;
     } | undefined;
+    /** Copy and CSV download under each table. @defaultValue true */
+    tableActions?: boolean;
 }
 /**
  * Full markdown renderer: GFM (tables, task lists, strikethrough), math (KaTeX),
@@ -60,7 +62,7 @@ interface MarkdownRendererProps {
  * and lazy, zoomable images. Requires `katex/dist/katex.min.css` and the YunUI
  * content styles to be imported by the host app.
  */
-declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, }: MarkdownRendererProps): React.JSX.Element;
+declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, tableActions, }: MarkdownRendererProps): React.JSX.Element;
 
 type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "success";
 interface CalloutBlockProps {

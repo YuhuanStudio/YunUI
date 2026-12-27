@@ -1,0 +1,28 @@
+"use client";
+import { RailContext } from '../../chunk-Q56XPUAI.js';
+import { HoverCard, HoverCardTrigger, HoverCardContent } from '../../chunk-3CWNVTH3.js';
+import '../../chunk-UHDEINZY.js';
+import '../../chunk-KIVJMQSJ.js';
+import { rowHeadingClass } from '../../chunk-5SRFDTM5.js';
+import { cn } from '../../chunk-C6SLNSSK.js';
+import '../../chunk-LDSQY7D7.js';
+import '../../chunk-GYXYN2AV.js';
+import * as React from 'react';
+import { jsxs, jsx } from 'react/jsx-runtime';
+
+function NavFlyoutCard({ title, trigger, children }) {
+  const [open, setOpen] = React.useState(false);
+  return /* @__PURE__ */ jsxs(HoverCard, { open, onOpenChange: setOpen, openDelay: 120, children: [
+    /* @__PURE__ */ jsx(HoverCardTrigger, { asChild: true, children: trigger }),
+    /* @__PURE__ */ jsxs(HoverCardContent, { side: "right", align: "start", sideOffset: 8, className: "flex w-52 min-w-0 flex-col gap-0.5 p-1", onClick: (event) => {
+      if (event.target.closest("a")) setOpen(false);
+    }, children: [
+      /* @__PURE__ */ jsx("div", { className: cn(rowHeadingClass, "pt-1"), children: title }),
+      /* @__PURE__ */ jsx(RailContext.Provider, { value: false, children })
+    ] })
+  ] });
+}
+
+export { NavFlyoutCard };
+//# sourceMappingURL=nav-flyout.js.map
+//# sourceMappingURL=nav-flyout.js.map

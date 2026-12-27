@@ -38,7 +38,8 @@ export function ChatEmptyState({ avatar, title, subtitle, suggestions = [], onSu
   return (
     <div data-yunui="chat-empty-state" className={cn("w-full", className)}>
       <EmptyState
-        className="py-6 [overflow-wrap:anywhere]"
+        // the welcome of a whole pane: its words have more room than the note of a card
+        className="py-6 [--state-width:32rem] [overflow-wrap:anywhere]"
         icon={avatar === undefined ? (
           <span className="flex size-9 items-center justify-center rounded-xl bg-foreground text-background">
             <Sparkles aria-hidden className="size-4" />
