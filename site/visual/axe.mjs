@@ -36,6 +36,13 @@ for (const { name, url, vp } of targets) {
     await gotoChecked(p, url, { waitUntil: 'networkidle', timeout: 25000 }, name);
     assertExpectedPath(p, new URL(url).pathname, name);
     await p.waitForTimeout(1200);
+    // On a slow machine parts of the showcase are still waking up now, and a region gets its stop for Tab only then.
+    // What is still out of reach after this is reported by axe below, as before.
+    await p.waitForFunction(() => ![...document.querySelectorAll('main *')].some((el) => {
+      if (el.tabIndex >= 0 || (el.scrollHeight <= el.clientHeight + 14 && el.scrollWidth <= el.clientWidth + 14)) return false;
+      const { overflowX, overflowY } = getComputedStyle(el);
+      return /auto|scroll/.test(overflowX + overflowY) && !el.querySelector('a[href], button, input, textarea, select, [tabindex="0"]');
+    }), undefined, { timeout: 20000, polling: 500 }).catch(() => {});
     // colours are measured once what fades in has come: halfway, a button is 1.7:1
     await p.evaluate(() => Promise.race([
       Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)),
