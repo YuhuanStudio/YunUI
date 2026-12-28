@@ -797,7 +797,7 @@ export function ChatComposer({
     <M.DropdownMenuRadioGroup value={modes.value} onValueChange={modes.onChange} aria-label={modesLabel}>
       {modes.options.map((option) => (
         <M.DropdownMenuRadioItem key={option.value} value={option.value} data-lines={!compact && option.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
-          {option.icon && <span aria-hidden className={cn("flex shrink-0", option.caution && "text-warning")}>{option.icon}</span>}
+          {option.icon && <span aria-hidden className={cn("row-glyph flex shrink-0", option.caution && "text-warning")}>{option.icon}</span>}
           <span className="flex min-w-0 flex-col">
             <span>{option.label}</span>
             {!compact && option.description != null && <span className="whitespace-normal text-2xs font-normal text-muted-foreground">{option.description}</span>}

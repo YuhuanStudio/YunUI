@@ -340,7 +340,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
         ref={ref}
         className={cn(
-            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[state=open]:bg-hover data-[state=open]:text-foreground [&_svg]:shrink-0",
+            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[state=open]:bg-hover [&_svg]:shrink-0",
             inset && "pl-9",
             className
         )}

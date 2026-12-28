@@ -128,6 +128,17 @@ describe("ChatComposer connectors and modes", () => {
     await userEvent.click(screen.getByRole("menuitemradio", { name: "Full access" }));
     expect(onChange).toHaveBeenCalledWith("full");
   });
+
+  it("keeps a mode's icon as quiet as those of other menus, and a cautious one in its colour", async () => {
+    const icon = <svg className="lucide" />;
+    render(<ChatComposer {...base} modes={{ value: "ask", onChange: vi.fn(), options: [{ value: "ask", label: "Ask first", icon }, { value: "full", label: "Full access", icon, caution: true }] }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Permissions: Ask first" }));
+    // `.row-glyph` is what the row's stylesheet rule looks for; a `text-*` beside it switches that rule off
+    const box = (name: string) => screen.getByRole("menuitemradio", { name }).querySelector("svg")!.parentElement!;
+    expect(box("Ask first")).toHaveClass("row-glyph");
+    expect(box("Ask first").className).not.toContain("text-");
+    expect(box("Full access")).toHaveClass("row-glyph", "text-warning");
+  });
 });
 
 describe("ChatComposer voice and meter", () => {

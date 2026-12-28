@@ -52,7 +52,7 @@ npm i @yuhuanowo/yunui      # 或 pnpm add / yarn add
 > 想让 import 保持短名 `yunui`?用包别名:
 > ```jsonc
 > // package.json
-> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.2.0" }
+> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.3.0" }
 > ```
 > 之后可用 `import { Button } from "yunui"`。别名安装时 CSS 也要用
 > `yunui/css`，扫描路径为 `node_modules/yunui/dist`；不会同时安装 scoped 路径。
@@ -135,7 +135,7 @@ import { useTranslations } from "next-intl";
 
 **工具 / hooks**(从 `@yuhuanowo/yunui` 导出):`cn`、`toast` / `Toaster`(基于 sonner)、`MotionDiv` / `MotionSpan` / `fadeIn` / `staggerContainer` / `staggerItem`、`useEscapeKey` / `useBodyScrollLock` / `useModalBehavior`。
 
-> **`yunui/ai` 图标素材随 npm 包发布在 `icons/`，但不在 JavaScript bundle 中；默认通过 jsDelivr 提供。** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` 从 `iconBasePath` 下的 `/providers/*.png`、`/models/*.png` 加载图标，默认使用 `https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`。消费方也可自行托管包内的 `icons/` 并配置 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。单个自定义图标 URL 通过组件 `iconUrl` prop 传入,原样使用。
+> **`yunui/ai` 图标素材随 npm 包发布在 `icons/`，但不在 JavaScript bundle 中；默认通过 jsDelivr 提供。** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` 从 `iconBasePath` 下的 `/providers/*.png`、`/models/*.png` 加载图标，默认使用 `https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`。消费方也可自行托管包内的 `icons/` 并配置 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。单个自定义图标 URL 通过组件 `iconUrl` prop 传入,原样使用。
 >
 > 同样,`./_deferred/ai-search`(文档 AI 搜索)**未导出** —— 它绑定 `@ai-sdk/react` + 聊天栈,是产品功能而非通用组件,导出会给库强加 ai-sdk peer 依赖。
 
@@ -151,7 +151,7 @@ Markdown 渲染器会清理原始 HTML，同时保留受支持的 GFM 功能；�
 
 ```bash
 # 在 YunUI:改代码 → 升 package.json 版本号 → 提交
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 # ↑ 推 tag 触发 GitHub Actions:typecheck → test → build → npm publish
 #   (tokenless OIDC trusted publishing + provenance,无需本地发布/OTP)
 

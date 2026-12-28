@@ -1,5 +1,5 @@
 "use client";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '../../chunk-YVJPLCBY.js';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '../../chunk-KC6JZJ7J.js';
 import '../../chunk-LGXVZSVS.js';
 import { chain } from '../../chunk-KIVJMQSJ.js';
 import '../../chunk-SCMYOVII.js';

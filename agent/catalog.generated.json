@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@yuhuanowo/yunui",
-  "version": "0.2.21",
+  "version": "0.3.0",
   "generator": "scripts/gen-agent-catalog.mjs",
   "generatedFrom": [
     {
@@ -21005,7 +21005,7 @@
           "name": "iconBasePath",
           "required": true,
           "type": "string",
-          "description": "Base URL/path under which the AI provider/model icon assets are served.\nThe library resolves icons to `<iconBasePath>/providers/*.png` and\n`<iconBasePath>/models/*.png`.\n\nDefaults to the **bundled** icon set served via jsDelivr\n(`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`), so provider/\nmodel icons work with zero setup. To self-host — and to extend with your own\nicons — copy the package's `icons/` (or this repo's `site/public/icons`)\ninto your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).\n\n**Offline / local-first apps:** run `npx yunui icons public/icons` to copy\nthe bundled set next to your app, then pass `iconBasePath: \"/icons\"`. The\nCDN default is kept for zero-setup use; nothing is fetched from it once a\nbase path is set.\n\nnext/image consumers: either self-host, or allow `cdn.jsdelivr.net` in\n`images.remotePatterns`.",
+          "description": "Base URL/path under which the AI provider/model icon assets are served.\nThe library resolves icons to `<iconBasePath>/providers/*.png` and\n`<iconBasePath>/models/*.png`.\n\nDefaults to the **bundled** icon set served via jsDelivr\n(`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`), so provider/\nmodel icons work with zero setup. To self-host — and to extend with your own\nicons — copy the package's `icons/` (or this repo's `site/public/icons`)\ninto your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).\n\n**Offline / local-first apps:** run `npx yunui icons public/icons` to copy\nthe bundled set next to your app, then pass `iconBasePath: \"/icons\"`. The\nCDN default is kept for zero-setup use; nothing is fetched from it once a\nbase path is set.\n\nnext/image consumers: either self-host, or allow `cdn.jsdelivr.net` in\n`images.remotePatterns`.",
           "source": "src/adapters/context.tsx"
         },
         {

@@ -54,7 +54,7 @@ build.
 > Want to keep the import short as `yunui`? Use a package alias:
 > ```jsonc
 > // package.json
-> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.2.0" }
+> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.3.0" }
 > ```
 > Then `import { Button } from "yunui"` works. With that alias, use
 > `@import "yunui/css"` and scan `node_modules/yunui/dist`; the scoped path is
@@ -162,7 +162,7 @@ Without a provider, YunUI uses zero-dependency defaults (`<a>` / `<img>` / ident
 
 **Utilities / hooks** (exported from `@yuhuanowo/yunui`): `cn`, `toast` / `Toaster` (sonner-based), `MotionDiv` / `MotionSpan` / `fadeIn` / `staggerContainer` / `staggerItem`, `useEscapeKey` / `useBodyScrollLock` / `useModalBehavior`.
 
-> **`yunui/ai` icon assets ship in the package, separate from the JavaScript bundle, and are served via CDN by default.** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` resolve `/providers/*.png` and `/models/*.png` under `iconBasePath`, which **defaults to the package icons on jsDelivr** (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`) — so icons work with **zero setup**. To **self-host and/or extend** with your own icons, copy the package's `icons/` (or this repo's `site/public/icons/`) into your app and point the adapter at it: `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`. A single custom icon URL can be passed via a component's `iconUrl` prop and is used as-is. **next/image** users: self-host, or allow `cdn.jsdelivr.net` in `images.remotePatterns`. **Offline / local-first apps:** run `npx yunui icons public/icons` to copy the bundled set, then pass `iconBasePath: "/icons"` — nothing is then requested from the CDN.
+> **`yunui/ai` icon assets ship in the package, separate from the JavaScript bundle, and are served via CDN by default.** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` resolve `/providers/*.png` and `/models/*.png` under `iconBasePath`, which **defaults to the package icons on jsDelivr** (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`) — so icons work with **zero setup**. To **self-host and/or extend** with your own icons, copy the package's `icons/` (or this repo's `site/public/icons/`) into your app and point the adapter at it: `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`. A single custom icon URL can be passed via a component's `iconUrl` prop and is used as-is. **next/image** users: self-host, or allow `cdn.jsdelivr.net` in `images.remotePatterns`. **Offline / local-first apps:** run `npx yunui icons public/icons` to copy the bundled set, then pass `iconBasePath: "/icons"` — nothing is then requested from the CDN.
 >
 > Likewise, `./_deferred/ai-search` (the docs AI search) is **not exported** — it is bound to `@ai-sdk/react` + a chat stack, making it a product feature rather than a general component; exporting it would force an ai-sdk peer dependency on the library.
 
@@ -178,7 +178,7 @@ Three themes, switched via a class on the root element (works with `next-themes`
 
 ```bash
 # In YunUI: edit code → bump the version in package.json → commit
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 # ↑ pushing the tag triggers GitHub Actions: typecheck → test → build → npm publish
 #   (tokenless OIDC trusted publishing + provenance; no local publish/OTP needed)
 

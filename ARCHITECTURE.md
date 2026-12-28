@@ -32,7 +32,7 @@ are `.`, `/patterns`, `/ai`, `/content`, `/chat`, and `/adapters`;
 Components carry **no app-owned copy** and bind **no framework**. Routing, images, i18n and
 the icon base path are injected once at the root via `YunUIProvider`
 (`@yuhuanowo/yunui/adapters`). AI icon files ship in package `icons/` (outside
-the JS bundle) and default to jsDelivr `@0.2`; consumers can self-host by
+the JS bundle) and default to jsDelivr `@0.3`; consumers can self-host by
 overriding `iconBasePath`. Without a provider, zero-dependency defaults are
 used (`<a>`/`<img>`/identity translation). So the same component renders in any
 React app, and Yunxin's Next.js/next-intl wiring lives in Yunxin, not here.
@@ -77,7 +77,7 @@ The component JSDoc carries the canonical guidance (shows in IDE + props tables)
 ## 6. Known breaking-change backlog (needs a major / explicit sign-off)
 
 Deferred on purpose — these break the public API, which the
-[versioning policy](./CLAUDE.md#versioning-policy) (stay on `0.2.x`) forbids
+[versioning policy](./CLAUDE.md#versioning-policy) (stay on `0.3.x`) forbids
 without owner sign-off:
 
 - Collapse overlapping components by **removing** the non-canonical ones (today

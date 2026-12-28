@@ -39,7 +39,7 @@ interface YunUIAdapters {
      * `<iconBasePath>/models/*.png`.
      *
      * Defaults to the **bundled** icon set served via jsDelivr
-     * (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`), so provider/
+     * (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`), so provider/
      * model icons work with zero setup. To self-host — and to extend with your own
      * icons — copy the package's `icons/` (or this repo's `site/public/icons`)
      * into your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).

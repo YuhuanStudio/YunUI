@@ -106,7 +106,7 @@ and rejected HTML/URL cases when changing this behavior.
 
 `yunui/ai` icons resolve to `<iconBasePath>/providers|models/*.png` (see
 `iconBasePath` adapter). The published package includes these files under
-`icons/`, and the default adapter serves them from jsDelivr at the `@0.2` line.
+`icons/`, and the default adapter serves them from jsDelivr at the `@0.3` line.
 Consumers may override `iconBasePath` to self-host or extend the icon set. Do not
 import binary assets into the JavaScript bundle.
 

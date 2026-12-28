@@ -1734,21 +1734,35 @@ select.input option,
   white-space: nowrap;
 }
 
-/* Asked of the glyphs alone (`.lucide`), not of every svg on the page.
-   A glyph with a colour of its own keeps it, and so does one in a row that has one ("Delete") */
-.nav-item > .lucide:not([class*="text-"]),
-.dropdown-item:not([class*="text-"]) > .lucide:not([class*="text-"]) {
-  color: var(--text-tertiary);
+/* The row says how strong its glyph is, a step back until it is pointed at or chosen. Asked of the glyphs alone
+   (`.lucide`), not of every svg on the page; a glyph that stands in a box of its own has `.row-glyph` on the box.
+   A glyph with a colour of its own keeps it, and so does one in a row that has one ("Delete"); `text-left` is no colour. */
+.nav-item,
+.dropdown-item {
+  --glyph: var(--text-tertiary);
 }
-.nav-item.active > .lucide:not([class*="text-"]),
-.dropdown-item.active:not([class*="text-"]) > .lucide:not([class*="text-"]) {
-  color: var(--text-primary);
+.nav-item.active,
+.dropdown-item.active,
+.dropdown-item[data-highlighted],
+.dropdown-item[data-state="checked"],
+.dropdown-item[data-state="open"] {
+  --glyph: var(--text-primary);
 }
 @media (hover: hover) {
-.nav-item:hover > .lucide:not([class*="text-"]),
-.dropdown-item:hover:not([class*="text-"]) > .lucide:not([class*="text-"]) {
-  color: var(--text-primary);
+.nav-item:hover,
+.dropdown-item:hover {
+  --glyph: var(--text-primary);
 }
+}
+.dropdown-item[class*="text-"]:not(.text-left),
+.dropdown-item[class*="text-error"],
+.dropdown-item[class*="text-warning"] {
+  --glyph: currentColor;
+}
+.nav-item > .lucide:not([class*="text-"]),
+.dropdown-item > .lucide:not([class*="text-"]),
+.dropdown-item > .row-glyph:not([class*="text-"]) {
+  color: var(--glyph);
 }
 
 .nav-item > span {

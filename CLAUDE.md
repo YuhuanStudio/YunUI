@@ -10,21 +10,21 @@ Yunxin app and being generalized into a standalone system. Published as
 
 ## Versioning policy (IMPORTANT — read before bumping)
 
-**Deliberately slow the version cadence. Stay on `0.2.x` for a long time.**
+**Deliberately slow the version cadence. Stay on `0.3.x` for a long time.**
 
 - npm/semver is **exactly 3 numeric segments** (`major.minor.patch`). A 4th
-  segment like `0.2.4.1` is INVALID and cannot be published — so "0.2.4.xxx" is
-  expressed as the **patch slot being the slow counter**: `0.2.5`, `0.2.6`, …
-  up to `0.2.50`+ if needed. `0.2` (the minor) stays frozen; the number after it
+  segment like `0.3.4.1` is INVALID and cannot be published — so "0.3.4.xxx" is
+  expressed as the **patch slot being the slow counter**: `0.3.1`, `0.3.2`, …
+  up to `0.3.50`+ if needed. `0.3` (the minor, which the owner approved on 2026-12-28) stays frozen; the number after it
   is the only thing that moves.
 - **Release infrequently.** The cadence was too fast (0.2.0→0.2.4 in one sitting).
   Going forward: accumulate changes under `[Unreleased]` in the CHANGELOG and cut
   a patch release only when the owner asks or a batch is genuinely worth shipping.
   Do NOT bump `version` / push a tag per change.
-- Do **NOT** bump the minor (`0.3.0`) or major (`1.0.0`) without explicit owner
+- Do **NOT** bump the minor (`0.4.0`) or major (`1.0.0`) without explicit owner
   sign-off. A new component or token is still a patch while we stabilize.
 - Optional canary scheme (only if asked): prereleases of the next patch,
-  `0.2.5-0`, `0.2.5-1`, … — opt-in for consumers, sort after the current release.
+  `0.3.1-0`, `0.3.1-1`, … — opt-in for consumers, sort after the current release.
 - Releases are tag-triggered (see below).
 
 ## Commands
@@ -82,7 +82,7 @@ driven from JS via `applyTheme()` / `useYunUITheme()`.
     — every hit should be a JSX expression with a `??`, not a bare literal.
 - AI icon assets live in the published package's `icons/` directory, but are **not
   part of the JavaScript bundle**. The default `iconBasePath` serves them from
-  jsDelivr's `@0.2` package line; consumers may self-host and override the path.
+  jsDelivr's `@0.3` package line; consumers may self-host and override the path.
   Icon components must degrade gracefully (fallback, no crash) when assets/ids are missing.
 - Docs demos: write the JSX children inside `<ComponentPreview>`; the `code` tab is
   auto-derived from that source by `site/lib/mdx-plugins/remark-demo-source.mjs`.

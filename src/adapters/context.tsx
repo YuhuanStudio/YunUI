@@ -50,7 +50,7 @@ export interface YunUIAdapters {
    * `<iconBasePath>/models/*.png`.
    *
    * Defaults to the **bundled** icon set served via jsDelivr
-   * (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`), so provider/
+   * (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`), so provider/
    * model icons work with zero setup. To self-host — and to extend with your own
    * icons — copy the package's `icons/` (or this repo's `site/public/icons`)
    * into your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).
@@ -120,9 +120,9 @@ export const DEFAULT_ADAPTERS: YunUIAdapters = {
   useRouter: defaultUseRouter,
   useT: englishUseT,
   // Bundled icons via jsDelivr — zero-setup default. Override to self-host/extend.
-  // Pinned to the 0.2.x line (jsDelivr resolves @0.2 to the latest 0.2.x); bump
+  // Pinned to the 0.3.x line (jsDelivr resolves @0.3 to the latest 0.3.x); bump
   // this when the major/minor moves (see CLAUDE.md versioning policy).
-  iconBasePath: "https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons",
+  iconBasePath: "https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons",
 };
 
 // ---- context --------------------------------------------------------------

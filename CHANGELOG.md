@@ -5,11 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); this project
 uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor = features,
 patch = fixes, anything may change between 0.x releases).
 
-> **Cadence:** we deliberately stay on `0.2.x` for a long run — releases are
-> almost always **patch** bumps. A `0.3.0` / `1.0.0` bump needs explicit owner
+> **Cadence:** we deliberately stay on `0.3.x` for a long run — releases are
+> almost always **patch** bumps. A `0.4.0` / `1.0.0` bump needs explicit owner
 > sign-off. See [CLAUDE.md](./CLAUDE.md#versioning-policy).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-28
 
 ### Upgrading from 0.2.21
 
@@ -31,7 +33,7 @@ The look is new throughout, so go through your screens once. No import path chan
 - Fields, switches, checkboxes and radios answer the pointer quietly: a border one step up, or a soft halo.
 - Only what can be pressed answers the pointer: a `TableRow` with a handler (or `interactive`), a `DataTable` row that can be opened, chosen or has a menu, and a `.card` that is a link or a button (or `card-interactive`).
 - `TraceTimeline` fits its column; an inline `EmptyState` reads up to 28rem; chart colour 3 has 3:1 on white.
-- **Groups of rows are told apart at rest.** In `Sidebar`, `SettingsShell`, menus, `Select`, pickers, `CommandPalette` and `ConversationList` a heading is small and quiet with a line to the edge, and the rows are in full ink. `DropdownMenuSeparator` and `SelectSeparator` draw a line again; next to a heading they draw none. In your own markup: `row-heading` and `row-rule`.
+- **Groups of rows are told apart at rest.** In `Sidebar`, `SettingsShell`, menus, `Select`, pickers, `CommandPalette` and `ConversationList` a heading is small and quiet with a line to the edge, and the rows are in full ink. `DropdownMenuSeparator` and `SelectSeparator` draw a line again; next to a heading they draw none. A row's icon is a step quieter until the row is pointed at, reached with the keyboard or chosen; a row or icon with a `text-*` colour keeps it. In your own markup: `row-heading`, `row-rule`, and `row-glyph` on a box you put around an icon.
 - Opening a menu, `Select` or `Dialog` over a very large page is a little quicker: the page behind keeps its position.
 - `ConfirmModal` `warning` (the default) shows a warning triangle, as `Alert` does, not the arrows of a refresh; `icon` replaces it.
 - `ToolCallGroup` `duration` takes a node, for a coloured `+9 −1`.
