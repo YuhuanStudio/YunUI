@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # it would look for pnpm, named in package.json, which publishing does not need
+          package-manager-cache: false
 
       - name: Verify tag matches package.json version
         run: |
