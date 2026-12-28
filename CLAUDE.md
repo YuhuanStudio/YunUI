@@ -115,13 +115,19 @@ dark mode has contrast issues, say so and fix it — that's the whole point of l
 
 `site/visual/content.spec.ts` checks real highlights, hydration, keyboard/dialog
 behavior, overflow and accessibility in both engines at 390 / 768 / 1440px in
-light, dark and true-black. `.github/workflows/browser.yml` runs this matrix (~23 min) before every
-release and on demand, and retains browser evidence; a push to main gets the fast gate (`ci.yml`, ~7 min).
+light, dark and true-black. It runs on this Mac with `pnpm check:release`, not on GitHub.
 WebKit has no committed pixel baselines because those proved non-deterministic;
 its functional checks and manually inspected captures remain required.
 
+## Checks run here, not on GitHub (the owner pays for runner time)
+
+`pnpm check:release` runs everything on this Mac: types, design rules, unit tests, `dist/` from `src/`, sizes, publint,
+the site, accessibility and both browser engines. It has to pass before a push to main and before a tag. GitHub only
+builds and deploys the site (push to main) and publishes (tag). Never push a branch to try something on a runner, and
+never use macOS runners; ask the owner first if something can only be learned there.
+
 ## Releasing (only when asked)
 
-Tag-triggered: bump version → `git tag vX.Y.Z` → push tag → GitHub Actions runs
-typecheck/test/build → npm publish (trusted publishing, no token). Per the policy
-above, that version bump should almost always be a patch.
+Tag-triggered: bump version → commit → `pnpm check:release` → push main → `git tag vX.Y.Z` → push the tag → GitHub
+Actions publishes the committed files to npm (trusted publishing, no token), about a minute. Per the policy above, that
+version bump should almost always be a patch.

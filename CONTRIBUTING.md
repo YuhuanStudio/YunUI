@@ -138,6 +138,6 @@ pnpm exec publint # package sanity
 
 ## Releasing
 
-Bump `package.json` version → `git tag vX.Y.Z && git push --tags`. GitHub Actions
-(`release.yml`) runs the gate and publishes to npm via OIDC trusted publishing
-(no token). Consumers then `pnpm up @yuhuanowo/yunui`.
+Bump `package.json` version, commit, run every check with `pnpm check:release`, then
+`git tag vX.Y.Z && git push origin main vX.Y.Z`. GitHub Actions (`release.yml`) only publishes to
+npm, via OIDC trusted publishing (no token). Consumers then `pnpm up @yuhuanowo/yunui`.

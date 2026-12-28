@@ -152,7 +152,7 @@ Markdown 渲染器会清理原始 HTML，同时保留受支持的 GFM 功能；�
 ```bash
 # 在 YunUI:改代码 → 升 package.json 版本号 → 提交
 git tag v0.3.0 && git push origin v0.3.0
-# ↑ 推 tag 触发 GitHub Actions:typecheck → test → build → npm publish
+# ↑ 推 tag 触发 GitHub Actions，它只负责发布：请先在本机跑 `pnpm check:release`
 #   (tokenless OIDC trusted publishing + provenance,无需本地发布/OTP)
 
 # 在消费项目:

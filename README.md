@@ -179,7 +179,7 @@ Three themes, switched via a class on the root element (works with `next-themes`
 ```bash
 # In YunUI: edit code → bump the version in package.json → commit
 git tag v0.3.0 && git push origin v0.3.0
-# ↑ pushing the tag triggers GitHub Actions: typecheck → test → build → npm publish
+# ↑ pushing the tag triggers GitHub Actions, which only publishes: run `pnpm check:release` first
 #   (tokenless OIDC trusted publishing + provenance; no local publish/OTP needed)
 
 # In the consuming project:

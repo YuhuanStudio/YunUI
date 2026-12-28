@@ -13,27 +13,17 @@ permissions:
   contents: write # create the GitHub Release
   id-token: write # required for npm provenance
 
-# The checks run beside the browser tests; `publish` starts only when both are green.
+# It only publishes, about a minute: runner time is paid for. Every check runs on a Mac before the tag is pushed
+# (`pnpm check:release`). What is committed is what is published: `dist/` is in the repository.
 jobs:
-  # the whole browser matrix (both engines) must pass before anything is published
-  browser:
-    uses: ./.github/workflows/browser.yml
-
-  package:
-    name: Package checks
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
-
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Verify tag matches package.json version
         run: |
@@ -43,35 +33,6 @@ jobs:
           if [ "$PKG" != "$TAG" ]; then
             echo "::error::Tag v$TAG does not match package.json version $PKG"; exit 1
           fi
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
-
-      - name: Consumer agent catalogue and recipes
-        run: pnpm agents:catalog && pnpm agents:check
-
-      - name: Build
-        run: pnpm build
-
-      # what is committed is what is published: `publish` packs the checkout as it stands
-      - name: Verify committed generated artifacts
-        run: node scripts/check-generated.mjs
-
-      - name: Lint package (publint)
-        run: pnpm exec publint
-
-  publish:
-    needs: [browser, package]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
 
       # Trusted Publishing (OIDC) requires npm >= 11.5.1; node 22 ships an older npm.
       - name: Update npm (for OIDC trusted publishing)
