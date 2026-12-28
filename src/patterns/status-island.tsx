@@ -17,6 +17,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useBodyScrollLock, useFocusTrap } from "../lib/hooks";
+import { prefersReducedMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { ScrollFade } from "../primitives/scroll-fade";
 
 // =====================================================
@@ -27,7 +28,8 @@ import { ScrollFade } from "../primitives/scroll-fade";
 // dims it, and is only as tall as its content (capped at 70vh, scrolling inside).
 //
 // The component owns placement (anchored above the trigger, flipped to a card with 12 px
-// side margins on phones), the opacity/scale morph from the trigger, Esc and
+// side margins on phones), the way in and out (a scale from the trigger, or with `motion="morph"` a growth out
+// of the pressed capsule's own shape), Esc and
 // outside-press close, a focus trap that hands focus back to the trigger, and swipe-down
 // to dismiss on phones. The host owns the content and the open state.
 // =====================================================
@@ -41,12 +43,23 @@ type Placement = {
     phone: boolean;
     left: number;
     width: number | null;
-    bottom: number;
+    /** Which side of the trigger the card is on, and its distance from that edge of the window. */
+    side: "top" | "bottom";
+    edge: number;
     maxHeight: number;
     originX: number;
+    anchor: HTMLElement;
+    /** On a phone: what the scrim lets presses through to, the triggers the card moves between. */
+    hole?: string;
 };
 
-function measure(anchor: HTMLElement | null, width: number): Placement | null {
+/** The whole window but one rectangle. */
+function around(el: Element): string {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${left}px ${bottom}px, ${right}px ${bottom}px, ${right}px ${top}px, ${left}px ${top}px)`;
+}
+
+function measure(anchor: HTMLElement | null, width: number, flip: boolean, group?: HTMLElement | null): Placement | null {
     if (!anchor || typeof window === "undefined") return null;
     const rect = anchor.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -54,18 +67,98 @@ function measure(anchor: HTMLElement | null, width: number): Placement | null {
     const phone = vw <= PHONE_MAX;
     const cardWidth = phone ? vw - MARGIN * 2 : Math.min(width, vw - MARGIN * 2);
     const left = phone ? MARGIN : Math.min(Math.max(MARGIN, rect.left), vw - cardWidth - MARGIN);
-    const bottom = Math.max(MARGIN, vh - rect.top + GAP);
-    // 70vh, but never taller than the room above the trigger.
-    const maxHeight = Math.max(160, Math.min(vh * 0.7, vh - bottom - MARGIN));
+    const side = flip && vh - rect.bottom > rect.top ? "bottom" : "top";
+    const edge = Math.max(MARGIN, (side === "top" ? vh - rect.top : rect.bottom) + GAP);
+    // 70vh, but never taller than the room beside the trigger.
+    const maxHeight = Math.max(160, Math.min(vh * 0.7, vh - edge - MARGIN));
     const originX = Math.min(Math.max(rect.left + rect.width / 2 - left, 0), cardWidth);
-    return { phone, left, width: phone ? null : cardWidth, bottom, maxHeight, originX };
+    return { phone, left, width: phone ? null : cardWidth, side, edge, maxHeight, originX, anchor, hole: phone && group ? around(group) : undefined };
 }
 
-/** The longest transition an element declares, in ms. 0 without one. */
+function samePlace(a: Placement | null, b: Placement | null) {
+    if (!a || !b) return a === b;
+    // not the element itself: React keeps circular things on it
+    return a.anchor === b.anchor && JSON.stringify({ ...a, anchor: 0 }) === JSON.stringify({ ...b, anchor: 0 });
+}
+
+const ms = (value: string) => (parseFloat(value) || 0) * (value.trim().endsWith("ms") ? 1 : 1000);
+
+/** The longest delay and transition an element declares, in ms, where its animations cannot be asked. */
 function transitionMs(el: HTMLElement | null): number {
     if (!el) return 0;
-    const all = getComputedStyle(el).transitionDuration.split(",").map((v) => parseFloat(v) * (v.trim().endsWith("ms") ? 1 : 1000) || 0);
-    return Math.max(0, ...all);
+    const style = getComputedStyle(el);
+    const delays = style.transitionDelay.split(",");
+    return Math.max(0, ...style.transitionDuration.split(",").map((value, i) => ms(value) + ms(delays[i % delays.length] ?? "")));
+}
+
+/** Calls `done` once what is moving on these elements has ended, delays and all. Returns the way to call it off. */
+function whenStill(elements: (HTMLElement | null)[], card: HTMLElement | null, done: () => void) {
+    let live = true;
+    const finish = () => {
+        if (!live) return;
+        live = false;
+        done();
+    };
+    const moving = elements
+        .flatMap((el) => el?.getAnimations?.() ?? [])
+        // one that loops never finishes
+        .filter((each) => Number.isFinite(Number(each.effect?.getComputedTiming().endTime)));
+    let wait = card?.getAnimations ? 0 : transitionMs(card);
+    if (moving.length) {
+        void Promise.allSettled(moving.map((each) => each.finished)).then(finish);
+        // in a tab out of sight nothing advances: do not stay for ever
+        wait = 100 + Math.max(...moving.map((each) => Number(each.effect!.getComputedTiming().endTime) - Number(each.currentTime ?? 0)));
+    }
+    const timer = window.setTimeout(finish, wait);
+    return () => {
+        live = false;
+        window.clearTimeout(timer);
+    };
+}
+
+type Shape = { rect: DOMRect; radius: number };
+
+function shapeOf(el: Element): Shape {
+    const rect = el.getBoundingClientRect();
+    return { rect, radius: Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, rect.height / 2) };
+}
+
+/**
+ * From one rounded rectangle to another: the frame (surface, border, shadow) takes the geometry, and the content,
+ * which is never scaled, is clipped to the same shape. `ride` is how far the content starts from its place, for a
+ * card carried to another trigger; otherwise it stays where it is and is uncovered.
+ */
+function morphShape(box: DOMRect, frame: HTMLElement, card: HTMLElement, from: Shape, to: Shape, fade: { frame: number; card: number }, open: boolean, ride = { x: 0, y: 0 }) {
+    const surface = ({ rect, radius }: Shape) => ({
+        top: `${rect.top - box.top}px`,
+        left: `${rect.left - box.left}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+        borderRadius: `${radius}px`,
+    });
+    const clip = ({ rect, radius }: Shape, x = 0, y = 0) =>
+        `inset(${rect.top - box.top - y}px ${box.right + x - rect.right}px ${box.bottom + y - rect.bottom}px ${rect.left - box.left - x}px round ${radius}px)`;
+    const token = getComputedStyle(card);
+    const timing: KeyframeAnimationOptions = {
+        duration: open ? ms(token.getPropertyValue("--dur-slow")) || 280 : ms(token.getPropertyValue("--dur-base")) || 200,
+        easing: token.getPropertyValue("--ease-standard").trim() || "cubic-bezier(0.2, 0, 0, 1)",
+        fill: open ? "backwards" : "forwards",
+    };
+    const running = [...frame.getAnimations(), ...card.getAnimations()];
+    // offsets are of the eased way, which is mostly done early: a fade out waits for its end
+    frame.animate(
+        [{ ...surface(from), opacity: fade.frame }, { opacity: 1, offset: open ? 0.25 : 0.85 }, { ...surface(to), opacity: open ? 1 : 0 }],
+        timing,
+    );
+    card.animate(
+        [
+            { clipPath: clip(from, ride.x, ride.y), translate: `${ride.x}px ${ride.y}px`, opacity: fade.card },
+            { opacity: open ? 1 : 0, offset: open ? 0.7 : 0.9 },
+            { clipPath: clip(to), translate: "0px 0px", opacity: open ? 1 : 0 },
+        ],
+        timing,
+    );
+    running.forEach((each) => each.cancel());
 }
 
 export interface StatusIslandProps {
@@ -78,11 +171,20 @@ export interface StatusIslandProps {
     label: string;
     /** Card width on wider screens, in px. Default 360. */
     width?: number;
+    /**
+     * How the card comes and goes. `morph` grows it out of the trigger's own rounded rectangle, upwards or downwards
+     * by where there is room, and carries it over when `anchorRef` moves to another trigger while open. With less
+     * motion asked for, it only fades.
+     * @defaultValue "scale"
+     */
+    motion?: "scale" | "morph";
+    /** Holds the triggers the card moves between: a press inside it is not "outside". */
+    anchorGroupRef?: RefObject<HTMLElement | null>;
     children?: ReactNode;
     className?: string;
 }
 
-export function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, className }: StatusIslandProps) {
+export function StatusIsland({ open, onClose, anchorRef, label, width = 360, motion = "scale", anchorGroupRef, children, className }: StatusIslandProps) {
     const [mounted, setMounted] = useState(false);
     const [present, setPresent] = useState(open);
     const [shown, setShown] = useState(false);
@@ -92,6 +194,14 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     const cardRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ id: number; y: number } | null>(null);
     const wasOpen = useRef(false);
+    const frameRef = useRef<HTMLDivElement>(null);
+    const morph = motion === "morph";
+    // the morph is drawn by script: with less motion, or nothing to draw it with, the card only fades
+    const drawn = morph && typeof Element !== "undefined" && "animate" in Element.prototype && !prefersReducedMotion();
+    /** What the last movement was drawn for, and the shape it has to leave from when the trigger changes. */
+    const last = useRef<{ open: boolean; anchor: HTMLElement } | null>(null);
+    const moveFrom = useRef<Shape | null>(null);
+    const replace = useRef<() => void>(() => {});
 
     useEffect(() => {
         setMounted(true);
@@ -102,10 +212,15 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     useLayoutEffect(() => {
         if (!open) return;
         // Scrolls anywhere arrive here: measure once per frame, and keep the old place when nothing moved.
-        const update = () => setPlace((before) => {
-            const next = measure(anchorRef.current, width);
-            return JSON.stringify(next) === JSON.stringify(before) ? before : next;
-        });
+        const update = () => {
+            // about to move to another trigger: keep where the card is now
+            if (last.current && last.current.anchor !== anchorRef.current && frameRef.current) moveFrom.current = shapeOf(frameRef.current);
+            setPlace((before) => {
+                const next = measure(anchorRef.current, width, morph, anchorGroupRef?.current);
+                return samePlace(before, next) ? before : next;
+            });
+        };
+        replace.current = update;
         let frame = 0;
         const later = () => {
             if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
@@ -118,19 +233,58 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             window.removeEventListener("resize", later);
             window.removeEventListener("scroll", later, true);
         };
-    }, [open, anchorRef, width]);
+    }, [open, anchorRef, width, morph, anchorGroupRef]);
+
+    // one ref whose element the host swaps says nothing by itself
+    useIsomorphicLayoutEffect(() => {
+        if (morph && open && place && anchorRef.current && anchorRef.current !== place.anchor) replace.current();
+    });
+
+    useIsomorphicLayoutEffect(() => {
+        const panel = panelRef.current;
+        const frame = frameRef.current;
+        const card = cardRef.current;
+        if (!panel || !frame || !card || !place) {
+            last.current = null;
+            return;
+        }
+        const was = last.current;
+        // a scroll or a resize carries the card along without a movement of its own
+        if (was && was.open === open && was.anchor === place.anchor) return;
+        last.current = { open, anchor: place.anchor };
+        const moved = !!was && was.anchor !== place.anchor;
+        if (moved && open && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+        if (!drawn) return;
+        // turned back halfway, it leaves from where it is
+        const running = frame.getAnimations().length > 0;
+        const held = moveFrom.current ?? (running ? shapeOf(frame) : null);
+        moveFrom.current = null;
+        const fade = {
+            frame: running ? Number(getComputedStyle(frame).opacity) : held || !open ? 1 : 0,
+            // what the next trigger shows is new: it comes up from faint, not from a blank card
+            card: moved ? 0.35 : running ? Number(getComputedStyle(card).opacity) : open ? 0 : 1,
+        };
+        const whole = { rect: panel.getBoundingClientRect(), radius: shapeOf(card).radius };
+        const capsule = () => shapeOf(place.anchor);
+        // carried to another trigger, the content goes with the edge that is next to the triggers
+        const edge = place.side === "top" ? "bottom" : "top";
+        const ride = moved && open && held ? { x: held.rect.left - whole.rect.left, y: held.rect[edge] - whole.rect[edge] } : undefined;
+        morphShape(whole.rect, frame, card, held ?? (open ? capsule() : whole), open ? whole : capsule(), fade, open, ride);
+    }, [open, place, present, mounted, drawn]);
 
     useEffect(() => {
         if (open) {
             setPresent(true);
+            setDrag(0);
             const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
             return () => cancelAnimationFrame(id);
         }
         setShown(false);
-        setDrag(0);
-        // Stay until the exit has played: as long as the card's own transition says (--dur-base; none under reduced motion).
-        const id = window.setTimeout(() => setPresent(false), transitionMs(cardRef.current));
-        return () => window.clearTimeout(id);
+        // a morph leaves from where a swipe has left it
+        if (!drawn) setDrag(0);
+        // Stay until the exit has played out, whatever it is made of; opening again calls this off.
+        return whenStill([panelRef.current, frameRef.current, cardRef.current], cardRef.current, () => setPresent(false));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only opening and closing start this
     }, [open]);
 
     // Safari does not focus a button on click, so the trap's own restore can miss: do it explicitly.
@@ -174,12 +328,12 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             const target = (event.composedPath()[0] ?? event.target) as Node | null;
             if (!target) return;
             if (panelRef.current?.contains(target)) return;
-            if (anchorRef.current?.contains(target)) return;
+            if (anchorRef.current?.contains(target) || anchorGroupRef?.current?.contains(target)) return;
             onClose();
         };
         document.addEventListener("pointerdown", onDown, true);
         return () => document.removeEventListener("pointerdown", onDown, true);
-    }, [open, onClose, anchorRef]);
+    }, [open, onClose, anchorRef, anchorGroupRef]);
 
     const down = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
         if (!(event.target as HTMLElement).closest("[data-island-drag]")) return;
@@ -206,11 +360,11 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     if (!mounted || !present || !place) return null;
     const style: CSSProperties = {
         left: place.left,
-        bottom: place.bottom,
+        [place.side === "top" ? "bottom" : "top"]: place.edge,
         width: place.width ?? undefined,
         right: place.phone ? MARGIN : undefined,
         maxHeight: place.maxHeight,
-        transformOrigin: `${place.originX}px 100%`,
+        transformOrigin: `${place.originX}px ${place.side === "top" ? "100%" : "0"}`,
         zIndex: 60,
     };
     const visible = shown && open;
@@ -221,11 +375,13 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
 
     return createPortal(
         <>
+        {place.phone && place.hole && <div aria-hidden data-yunui="status-island-guard" className="fixed inset-0 touch-none" style={{ zIndex: 59, clipPath: place.hole }} />}
         {place.phone && (
             <div
                 aria-hidden
                 data-yunui="status-island-scrim"
                 className={cn(
+                    place.hole && "pointer-events-none",
                     "fixed inset-0 touch-none bg-black/25 transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
                     visible ? "opacity-100" : "opacity-0"
                 )}
@@ -245,17 +401,26 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
-            className="fixed touch-pan-y overscroll-contain outline-none"
-            style={style}
+            className={cn(
+                "fixed touch-pan-y overscroll-contain outline-none",
+                morph && !drawn && "transition-opacity duration-(--dur-fast) ease-out",
+                morph && !drawn && (visible ? "opacity-100" : "opacity-0"),
+            )}
+            // in a morph the surface and the content are two layers, so a swipe moves what holds both
+            style={morph ? { ...style, ...inner } : style}
         >
+            {morph && <div ref={frameRef} aria-hidden data-yunui="status-island-frame" className="pointer-events-none absolute inset-0 rounded-2xl border border-border bg-popover shadow-raised" />}
             <div
                 ref={cardRef}
                 className={cn(
-                    "flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
-                    visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                    "flex flex-col overflow-hidden rounded-2xl border text-foreground",
+                    morph
+                        ? "relative border-transparent"
+                        : "border-border bg-popover shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
+                    !morph && (visible ? "scale-100 opacity-100" : "scale-95 opacity-0"),
                     className,
                 )}
-                style={{ ...inner, maxHeight: place.maxHeight }}
+                style={{ ...(morph ? null : inner), maxHeight: place.maxHeight }}
             >
                 {place.phone && (
                     <div data-island-drag className="flex shrink-0 touch-none justify-center pb-0.5 pt-2" aria-hidden>

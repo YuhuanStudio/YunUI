@@ -27,7 +27,7 @@ import { getProviderName, getModelDeveloperId } from "@yuhuanowo/yunui/model";
 | `normalizeProviderId(id)` | 轉小寫並去掉空格、`-`、`_` 的 id，讓 `"OpenAI"`、`"open-ai"`、`"openai"` 視為同一個。 |
 | `getIconPath(id)` | `/icons/providers/` 下的路徑，沒有則回傳 `null`。 |
 | `getProviderName(id)` | 顯示名稱。未知 id 回傳首字母大寫的原值。 |
-| `getProviderIconOptions()` | 每個圖示檔案一項的 `{ value, label }[]`：`value` 是路徑，`label` 是供應商鍵。 |
+| `getProviderIconOptions()` | 每個圖示檔案一項的 `{ value, label }[]`：`value` 是路徑，`label` 是供應商鍵。 `{ all: true }` 會列出所有有圖的品牌（約 700 個）。 |
 | `getModelDeveloperId(model)` | 模型 id 背後的開發者（`gpt-4o` → `openai`）。未知 id 回傳路徑最後一段。 |
 | `getDeveloperIconPath(developer)` | `/icons/models/` 下的路徑，或 `null`。 |
 
@@ -60,3 +60,9 @@ YunUI 預設跟隨系統的「減少動態效果」。如果你的 app 有自己
   <App />
 </YunUIProvider>
 ```
+
+## 大小與時間長度
+
+`formatBytes(1_536_000)` 得到 `1.5 MB`，以 1000 進位，和檔案管理器一致。記憶體要照 macOS 的算法時傳 `{ base: 1024 }`：`formatBytes(17_179_869_184, "zh-TW", { base: 1024 })` 得到 `16 GB`。
+
+`formatDuration(ms, locale)` 給表格與詳情面板用的精簡寫法，單位名稱跟隨語系：`40 毫秒`、`2.4 秒`、`2 分鐘 5 秒`、`1 小時 6 分鐘`。

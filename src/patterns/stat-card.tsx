@@ -33,6 +33,8 @@ export interface StatCardProps {
     value: ReactNode;
     /** Optional supporting line under the value. */
     subtext?: ReactNode;
+    /** Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis. @defaultValue false */
+    wrapSubtext?: boolean;
     /** Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red. */
     trend?: {
         value: number;
@@ -57,7 +59,7 @@ export interface StatCardProps {
     className?: string;
 }
 
-export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, compact = false, className }: StatCardProps) {
+export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, compact = false, wrapSubtext, className }: StatCardProps) {
     // A plain string or number rolls digit by digit when it changes; a node is the host's own rendering.
     const value = typeof rawValue === "string" || typeof rawValue === "number" ? <MotionNumber value={rawValue} /> : rawValue;
     const up = (trend?.direction ?? (trend?.positive ? "up" : "down")) === "up";
@@ -79,7 +81,7 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
                 )}
             </div>
             <div className={cn("yunui-stat-value min-w-0 break-words text-2xl font-semibold tabular-nums tracking-tight", tone && TONES[tone])}>{value}</div>
-            {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className="yunui-stat-sub mt-1 text-xs text-muted-foreground">{subtext}</div>}
+            {subtext && <div title={typeof subtext === "string" ? subtext : undefined} data-wrap={wrapSubtext || undefined} className="yunui-stat-sub mt-1 break-words text-xs text-muted-foreground">{subtext}</div>}
         </div>
     );
 }

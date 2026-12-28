@@ -37,7 +37,7 @@ import { getProviderName, getModelDeveloperId } from "@yuhuanowo/yunui/model";
 | `normalizeProviderId(id)` | The id in lower case without spaces, `-` or `_`, so `"OpenAI"`, `"open-ai"` and `"openai"` agree. |
 | `getIconPath(id)` | Path under `/icons/providers/`, or `null` when there is none. |
 | `getProviderName(id)` | Display name. An unknown id comes back capitalised. |
-| `getProviderIconOptions()` | `{ value, label }[]`, one per icon file: `value` is the path, `label` the provider key. |
+| `getProviderIconOptions()` | `{ value, label }[]`, one per icon file: `value` is the path, `label` the provider key. `{ all: true }` lists every brand there is a picture of (about 700). |
 | `getModelDeveloperId(model)` | The developer behind a model id (`gpt-4o` → `openai`). An unknown id comes back as its last path segment. |
 | `getDeveloperIconPath(developer)` | Path under `/icons/models/`, or `null`. |
 
@@ -74,3 +74,9 @@ YunUI follows the reader's system setting for less motion. If your app has a swi
   <App />
 </YunUIProvider>
 ```
+
+## Sizes and durations
+
+`formatBytes(1_536_000)` is `1.5 MB`, in steps of 1000 as file managers count. For memory as macOS states it, pass `{ base: 1024 }`: `formatBytes(17_179_869_184, "en-US", { base: 1024 })` is `16 GB`.
+
+`formatDuration(ms, locale)` writes one short reading for a table or a detail panel: `40 ms`, `2.4 s`, `2m 5s`, `1h 6m`, in the locale's unit names.

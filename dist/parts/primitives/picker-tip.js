@@ -1,5 +1,5 @@
 "use client";
-import { useHoverTip } from '../../chunk-DYBOXMVG.js';
+import { useHoverTip } from '../../chunk-SG4VBEJY.js';
 import '../../chunk-XFAR4YII.js';
 import '../../chunk-QPQLRDFA.js';
 import '../../chunk-YQZMSOMH.js';

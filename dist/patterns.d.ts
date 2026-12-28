@@ -1,5 +1,5 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, Ref, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-CPEYKppD.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
 import { W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-DNLbDZ01.js';
@@ -381,6 +381,8 @@ interface StatCardProps {
     value: ReactNode;
     /** Optional supporting line under the value. */
     subtext?: ReactNode;
+    /** Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis. @defaultValue false */
+    wrapSubtext?: boolean;
     /** Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red. */
     trend?: {
         value: number;
@@ -404,7 +406,7 @@ interface StatCardProps {
     compact?: boolean;
     className?: string;
 }
-declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, className }: StatCardProps): React$1.JSX.Element;
+declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, wrapSubtext, className }: StatCardProps): React$1.JSX.Element;
 
 interface ShortcutItem {
     /** What the keys do. */
@@ -649,13 +651,18 @@ interface MetricBarProps {
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
+    /**
+     * Room kept for the value, so that new digits move nothing: a number is in `ch`, a string is any CSS width.
+     * The value stands at its end.
+     */
+    valueWidth?: number | string;
     /** Bar fill, 0–100. */
     percentage: number;
     /** CSS color for the bar fill. Default: the primary color. */
     color?: string;
     className?: string;
 }
-declare function MetricBar({ icon, label, value, percentage, color, className }: MetricBarProps): React$1.JSX.Element;
+declare function MetricBar({ icon, label, value, valueWidth, percentage, color, className }: MetricBarProps): React$1.JSX.Element;
 
 /** Localized accessible labels for the audio controls. */
 interface AudioPlayerLabels {
@@ -666,7 +673,16 @@ interface AudioPlayerLabels {
     /** Shown when the source cannot be loaded. */
     error?: string;
 }
+/** What a `ref` on the player gives. */
+interface AudioPlayerHandle {
+    /** Moves to this many seconds from the start, held inside the sound once its length is known. */
+    seek: (seconds: number) => void;
+}
 interface AudioPlayerProps {
+    /** `ref.current.seek(seconds)`, as when a line of a transcript is pressed. */
+    ref?: Ref<AudioPlayerHandle>;
+    /** The position in seconds, as the sound reports it: about four times a second while it plays, and after a seek. */
+    onTimeUpdate?: (seconds: number) => void;
     /** Audio source URL or object URL. */
     src: string;
     /** Optional title shown above the controls. */
@@ -690,7 +706,7 @@ interface AudioPlayerProps {
  * A styled wrapper over `<audio>`: play/pause, a seekable progress bar, time
  * readout, and an optional download button. Presentation only — no fetching.
  */
-declare function AudioPlayer({ src, title, downloadName, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): React$1.JSX.Element;
+declare function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): React$1.JSX.Element;
 
 type MediaStatus = "pending" | "processing" | "completed" | "failed";
 interface MediaResult {
@@ -946,9 +962,21 @@ interface SettingsShellProps {
     children: ReactNode;
     navigationLabel?: string;
     /**
-     * Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.
+     * Draws a close button. In a `Dialog`, hide the dialog's own so there is one.
      */
     onClose?: () => void;
+    /**
+     * `"heading"`: beside the heading of the navigation. `"corner"`: in the top right corner of the whole, over the
+     * content, where a window has it. On a phone both are the corner.
+     * @defaultValue "heading"
+     */
+    closePosition?: "heading" | "corner";
+    /**
+     * From which window width the navigation stands beside the content; below it, it is the picker of a phone. Raise it
+     * in an app with a sidebar of its own, which leaves the page less room than the window has.
+     * @defaultValue "sm"
+     */
+    sidebarFrom?: "sm" | "md" | "lg" | "xl";
     /** Name of the close button. @defaultValue "Close" */
     closeLabel?: string;
     /** Stands under the navigation (version, sign out); at the foot of the screen on a phone. */
@@ -962,7 +990,7 @@ interface SettingsShellProps {
  * navigation and one scroll-safe content lane. The host owns the active panel
  * and dialog lifecycle; YunUI owns all navigation spacing and active states.
  */
-declare function SettingsShell({ header, groups, value, onValueChange, children, navigationLabel, onClose, closeLabel, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): React$1.JSX.Element;
+declare function SettingsShell({ header, groups, value, onValueChange, children, navigationLabel, onClose, closePosition, closeLabel, sidebarFrom, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): React$1.JSX.Element;
 
 interface LinkRowProps {
     icon?: ReactNode;
@@ -1553,10 +1581,19 @@ interface StatusIslandProps {
     label: string;
     /** Card width on wider screens, in px. Default 360. */
     width?: number;
+    /**
+     * How the card comes and goes. `morph` grows it out of the trigger's own rounded rectangle, upwards or downwards
+     * by where there is room, and carries it over when `anchorRef` moves to another trigger while open. With less
+     * motion asked for, it only fades.
+     * @defaultValue "scale"
+     */
+    motion?: "scale" | "morph";
+    /** Holds the triggers the card moves between: a press inside it is not "outside". */
+    anchorGroupRef?: RefObject<HTMLElement | null>;
     children?: ReactNode;
     className?: string;
 }
-declare function StatusIsland({ open, onClose, anchorRef, label, width, children, className }: StatusIslandProps): React$1.ReactPortal | null;
+declare function StatusIsland({ open, onClose, anchorRef, label, width, motion, anchorGroupRef, children, className }: StatusIslandProps): React$1.ReactPortal | null;
 interface StatusIslandHeaderProps {
     /** Leading status dot (already toned by the host). */
     indicator?: ReactNode;
@@ -1824,6 +1861,11 @@ interface TraceTimelineProps {
     /** `"card"` draws a box around the timeline; leave `"plain"` inside one. @defaultValue "plain" */
     surface?: "plain" | "card";
     labels?: TraceTimelineLabels;
+    /**
+     * Least width of the plot: a number is px, a string any CSS length. A narrower column scrolls it sideways; without
+     * one the plot fits the room it has.
+     */
+    minWidth?: number | string;
     /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
     expanded?: string[];
     defaultExpanded?: string[];
@@ -1839,7 +1881,7 @@ interface TraceTimelineProps {
  * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
  * Space to expand) and a real `<table>` fallback view.
  */
-declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, title, surface, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
+declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, title, surface, labels, minWidth, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
 
 interface MediaBox {
     id: string;
@@ -1971,9 +2013,18 @@ interface DataTableColumn<Row> {
     /** Glyph before the heading. */
     icon?: ReactNode;
     align?: "left" | "right" | "center";
-    /** Width in px. Columns without one share the room that is left. */
-    width?: number;
-    /** Narrowest it can be resized to. @defaultValue 80 */
+    /**
+     * Width in px, or `"content"`: as wide as its widest value and heading, never cut. Columns without one share the
+     * room that is left. A content column is not resized by hand. In a windowed table (from 100 rows) it is measured
+     * from the rows drawn so far and only grows.
+     */
+    width?: number | "content";
+    /** Left out while the table itself is narrower than this, in px. Ignored while rows are cards. */
+    hideBelow?: number;
+    /**
+     * Narrowest it can be resized to; beside `width: "content"` columns, the least a column without a width keeps.
+     * @defaultValue 80 to resize, 160 beside content columns
+     */
     minWidth?: number;
     /** The heading sorts by this column. */
     sortable?: boolean;
@@ -1983,7 +2034,7 @@ interface DataTableColumn<Row> {
     pinnable?: boolean;
     /** Can be hidden from the column menu. @defaultValue true */
     hideable?: boolean;
-    /** @defaultValue true */
+    /** @defaultValue true, false for a `width: "content"` column */
     resizable?: boolean;
     /** The whole column is being worked out: every cell whose `state` says nothing is pending. */
     pending?: boolean;
@@ -2044,7 +2095,18 @@ interface DataTableLabels {
 }
 interface DataTableProps<Row> {
     columns: DataTableColumn<Row>[];
-    rows: Row[];
+    /**
+     * `null` is an empty slot: it keeps the height of a row, the keyboard skips it and screen readers do not see it.
+     * Sorting and filtering leave it where it is.
+     */
+    rows: (Row | null)[];
+    /** Height of every row in px, empty slots included. Content taller than it still makes its row grow. @defaultValue 40 */
+    rowHeight?: number;
+    /**
+     * Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's
+     * own, and `onClick` runs before `onRowClick` (`preventDefault` stops it).
+     */
+    rowProps?: (row: Row) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, unknown>;
     /** A stable name for a row. @defaultValue `row.id` */
     rowId?: (row: Row) => string;
     /** Words that name a row to assistive technology. @defaultValue the row's id */
@@ -2116,8 +2178,8 @@ interface DataTableProps<Row> {
 }
 /** The next of none, ascending, descending. */
 declare function nextSort(sort: DataTableSort, column: string): DataTableSort;
-/** Rows in the order a sort asks for; rows without a value come last either way. */
-declare function sortRows<Row>(rows: Row[], columns: DataTableColumn<Row>[], sort: DataTableSort): Row[];
+/** Rows in the order a sort asks for; rows without a value come last either way. A `null` slot stays where it is. */
+declare function sortRows<Row, Slot extends Row | null = Row>(rows: Slot[], columns: DataTableColumn<Row>[], sort: DataTableSort): Slot[];
 /**
  * A table of records: sorting, choosing rows, filter chips, columns that can be resized, pinned and hidden, and cells
  * that are still being worked out. For a few rows that only need to be read, use `Table`.
@@ -2310,6 +2372,8 @@ interface UnsavedBarProps {
     saving?: boolean;
     /** Why the last save failed; the save button offers to try again. */
     error?: ReactNode;
+    /** More buttons, between Discard and Save: a preview of what would change, say. Use `size="sm"`. */
+    actions?: ReactNode;
     /** Save is off, e.g. while a field is wrong. */
     saveDisabled?: boolean;
     /** Ask the browser to confirm leaving the page while something is unsaved. */
@@ -2318,7 +2382,7 @@ interface UnsavedBarProps {
     className?: string;
 }
 /** Says what is unsaved, with Save and Discard, at the foot of a form. */
-declare function UnsavedBar({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, labels, className }: UnsavedBarProps): React$1.JSX.Element;
+declare function UnsavedBar({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, actions, labels, className }: UnsavedBarProps): React$1.JSX.Element;
 
 interface WaveformProps {
     /** Loudness 0..1 along the sound, any number of them (`audioPeaks` makes them from a file). */
@@ -2350,4 +2414,4 @@ declare function peaksOf(samples: Float32Array | readonly number[], bars: number
  */
 declare function audioPeaks(source: string | Blob | ArrayBuffer, bars?: number): Promise<number[]>;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableCellState, type DataTableColumn, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };
+export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableCellState, type DataTableColumn, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };

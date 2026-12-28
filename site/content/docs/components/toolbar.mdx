@@ -23,6 +23,14 @@ import { Toolbar, ToolbarItem } from "@yuhuanowo/yunui";
 
 `variant="floating"` (default) has its own surface; `inline` has none, for a toolbar inside a card. Use one `emphasis` item at most. The floating bar is 36px tall with 28px items; on touch screens they grow to 44px and 36px.
 
+## Capsules
+
+`surface="capsules"` drops the shared pill: each child stands on a surface of its own, all of one height, for a top bar over scrolling content. Presses pass through the gaps. Put several controls in a fragment to keep them on one capsule.
+
+<ComponentPreview title="Capsules">
+  <ToolbarCapsulesDemo />
+</ComponentPreview>
+
 ## Props
 
 ### Toolbar

@@ -106,15 +106,24 @@ export const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = "TableFooter";
 
-/** Table row (`<tr>`) with a hover fill, which its cells paint so that it has corners. */
+/** Table row (`<tr>`). One that can be pressed has a hover fill, which its cells paint so that it has corners. */
 export const TableRow = React.forwardRef<
     HTMLTableRowElement,
-    React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
+    React.HTMLAttributes<HTMLTableRowElement> & {
+        /**
+         * Fill the row under the pointer. Pass `true` where something else makes the row pressable, `false` to
+         * keep a pressable one still.
+         * @defaultValue true with `onClick`, `onDoubleClick`, `onContextMenu` or `tabIndex`
+         */
+        interactive?: boolean;
+    }
+>(({ className, interactive, ...props }, ref) => (
     <tr
         ref={ref}
         className={cn(
-            "[--row-fill:transparent] hover:[--row-fill:var(--color-hover)] aria-selected:[--row-fill:var(--color-selected)] data-[state=selected]:[--row-fill:var(--color-selected)]",
+            "[--row-fill:transparent]",
+            (interactive ?? !!(props.onClick || props.onDoubleClick || props.onContextMenu || props.tabIndex !== undefined)) && "hover:[--row-fill:var(--color-hover)]",
+            "aria-selected:[--row-fill:var(--color-selected)] data-[state=selected]:[--row-fill:var(--color-selected)]",
             className
         )}
         {...props}

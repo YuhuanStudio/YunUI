@@ -43,16 +43,16 @@ export function CopyButtonDemo({ lang }: { lang?: DemoLang }) {
 
 const UNSAVED_WORDS = {
     en: {
-        fields: ["Workspace name", "Billing email", "Monthly limit", "Webhook URL"], fail: "Fail the next save", error: "The server did not answer. Nothing was saved.",
+        fields: ["Workspace name", "Billing email", "Monthly limit", "Webhook URL"], fail: "Fail the next save", preview: "Preview", error: "The server did not answer. Nothing was saved.",
         labels: { unsaved: (n: number) => `${n} unsaved ${n === 1 ? "change" : "changes"}`, save: "Save", discard: "Discard", saving: "Saving…", saved: "Saved", retry: "Try again", bar: "Unsaved changes" },
     },
     "zh-CN": {
-        fields: ["工作区名称", "账单邮箱", "每月上限", "Webhook 地址"], fail: "让下一次保存失败", error: "服务器没有回应，尚未保存任何内容。",
+        fields: ["工作区名称", "账单邮箱", "每月上限", "Webhook 地址"], fail: "让下一次保存失败", preview: "预览", error: "服务器没有回应，尚未保存任何内容。",
         labels: { unsaved: (n: number) => `${n} 项未保存`, save: "保存", discard: "放弃", saving: "保存中…", saved: "已保存", retry: "重试", bar: "未保存的更改" },
     },
     "zh-TW": {
         fields: ["工作區名稱", "帳單信箱", "每月上限", "Webhook 網址"], fail: "讓下一次儲存失敗", error: "伺服器沒有回應，尚未儲存任何內容。",
-        labels: { unsaved: (n: number) => `${n} 項未儲存`, save: "儲存", discard: "捨棄", saving: "儲存中…", saved: "已儲存", retry: "重試", bar: "未儲存的變更" },
+        preview: "預覽", labels: { unsaved: (n: number) => `${n} 項未儲存`, save: "儲存", discard: "捨棄", saving: "儲存中…", saved: "已儲存", retry: "重試", bar: "未儲存的變更" },
     },
 };
 const SAVED_VALUES = ["Acme", "billing@acme.test", "200", "https://acme.test/hooks"];
@@ -64,6 +64,7 @@ export function UnsavedBarDemo({ lang }: { lang?: DemoLang }) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [fail, setFail] = useState(false);
+    const [preview, setPreview] = useState("");
     const changes = w.fields.filter((_, i) => values[i] !== kept[i]);
     const save = () => {
         setSaving(true);
@@ -78,6 +79,7 @@ export function UnsavedBarDemo({ lang }: { lang?: DemoLang }) {
         // on a phone the example takes the preview's padding too: the bar is then as wide as on a real page
         <div className="flex w-full max-w-md flex-col gap-2 max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:shrink-0">
             <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox aria-label={w.fail} checked={fail} onCheckedChange={setFail} />{w.fail}</label>
+            {preview && <p className="m-0 text-xs text-muted-foreground">{w.preview}: {preview}</p>}
             <div data-demo="unsaved" tabIndex={0} role="group" aria-label={w.labels.bar} className="h-72 overflow-y-auto rounded-2xl border border-border bg-background px-2 pt-4 focus-ring">
                 <div className="flex flex-col gap-3">
                     {w.fields.map((field, i) => (
@@ -87,7 +89,7 @@ export function UnsavedBarDemo({ lang }: { lang?: DemoLang }) {
                         </label>
                     ))}
                 </div>
-                <UnsavedBar changes={changes} saving={saving} error={error || undefined} labels={w.labels} onSave={save} onDiscard={() => { setValues(kept); setError(""); }} />
+                <UnsavedBar changes={changes} saving={saving} error={error || undefined} labels={w.labels} onSave={save} onDiscard={() => { setValues(kept); setError(""); }} actions={<Button type="button" variant="outline" size="sm" onClick={() => setPreview(preview ? "" : changes.join(", "))}>{w.preview}</Button>} />
             </div>
         </div>
     );

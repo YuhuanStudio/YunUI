@@ -80,6 +80,30 @@ html:root[class] {
 
 
 /* fumadocs' rows and switches stand edge to edge in clipped lists: the ring lies inside them. */
+/* A group's title and its pages, told apart as in the library's own Sidebar (`.nav-section`): the title small and quiet
+   with a line to its chevron, the pages in full ink. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] button[aria-expanded] {
+  gap: 0.625rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] button[aria-expanded]::after {
+  content: "";
+  flex: 1 1 0.75rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--text-primary) 11%, transparent);
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] button[aria-expanded] > svg {
+  order: 1;
+  margin-inline-start: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a {
+  color: var(--text-primary);
+}
+
 :is(#nd-sidebar, #nd-sidebar-mobile, #nd-toc, #nd-subnav) :is(a, button):focus-visible,
 button.h-10.w-full[aria-expanded]:focus-visible {
   outline: 2px solid var(--focus-ring);

@@ -6,7 +6,7 @@ import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { FieldContext, useFieldControl } from "../lib/field-context";
 import { cn } from "../lib/cn";
 import { sameNode } from "../lib/unchanged";
-import { Chevron, IconAction, panelClass, TextAction, fieldTriggerClass, searchFieldClass, searchRowClass } from "./parts";
+import { Chevron, IconAction, panelClass, rowHeadingClass, TextAction, fieldTriggerClass, searchFieldClass, searchRowClass } from "./parts";
 import { SpinnerGlyph } from "./spinner";
 import { TagChip, TagField, TagReasons } from "./tag-field";
 import { LIST_SPLIT, takeTags, type Refused, type TagCheck } from "../lib/tag-entry";
@@ -78,6 +78,8 @@ export interface PickerLabels {
     /** `multiple` with `clearable`: name of the clear button in the field. */
     clearAll?: string;
     maxReached?: string;
+    /** `allowRepeat`: the button on a chosen row that adds it once more. */
+    addAnother?: string;
     removeChip?: (label: string) => string;
     moreCount?: (count: number) => string;
     /** `allowCustom`: the row that takes the typed text. */
@@ -101,6 +103,7 @@ const LABELS: Required<PickerLabels> = {
     clear: "Clear",
     clearAll: "Clear all",
     maxReached: "Maximum reached",
+    addAnother: "Add another",
     removeChip: (label) => `Remove ${label}`,
     moreCount: (n) => `+${n}`,
     create: (text) => `Use “${text}”`,
@@ -170,6 +173,7 @@ export interface PickerSingleProps extends PickerBaseProps {
     onChange: (value: string) => void;
     max?: undefined;
     maxChips?: undefined;
+    allowRepeat?: undefined;
     validate?: undefined;
     split?: undefined;
 }
@@ -181,6 +185,11 @@ export interface PickerMultipleProps extends PickerBaseProps {
     onChange: (value: string[]) => void;
     /** Largest number of values. */
     max?: number;
+    /**
+     * A value may be chosen more than once. A chosen row gets a button that adds it again and says how many there are;
+     * pressing the row still removes it altogether, and each chip removes one. @defaultValue false
+     */
+    allowRepeat?: boolean;
     /** Chips shown before the rest become "+N". @defaultValue 3 */
     maxChips?: number;
     /** `allowCustom`: why a typed or pasted value is wrong, or nothing when it is fine. */
@@ -259,6 +268,7 @@ function ListPicker(props: PickerProps) {
         multiple,
         max,
         maxChips = 3,
+        allowRepeat = false,
     } = props;
     const L = mergeLabels(LABELS, labels);
     // "" is nothing chosen, unless the host offers an option with that value ("All", "Default")
@@ -293,7 +303,9 @@ function ListPicker(props: PickerProps) {
     const listRef = useRef<HTMLDivElement>(null);
     /** The listbox element where it is not the scrolling one (rows with pin buttons). */
     const ownerRef = useRef<HTMLDivElement>(null);
-    const listboxEl = () => (onTogglePin ? ownerRef : listRef).current;
+    /** Rows with buttons of their own: a listbox holds options only, so it stands apart from them. */
+    const rowButtons = !!onTogglePin || allowRepeat;
+    const listboxEl = () => (rowButtons ? ownerRef : listRef).current;
     const panelRef = useRef<HTMLDivElement>(null);
     const filterRef = useRef<HTMLDivElement>(null);
     // The filter menu is a layer of its own in the body; a press in it is a press in the picker.
@@ -507,8 +519,10 @@ function ListPicker(props: PickerProps) {
 
     // One identity each for the life of the picker: with new ones per render no row could skip a redraw,
     // and every arrow press drew the whole list again.
-    const latest = useRef({ pick, onTogglePin });
-    useLayoutEffect(() => { latest.current = { pick, onTogglePin }; });
+    const addAgain = (value: string) => { if (!atMax) emit([...values, value]); };
+    const latest = useRef({ pick, onTogglePin, addAgain });
+    useLayoutEffect(() => { latest.current = { pick, onTogglePin, addAgain }; });
+    const addRow = useCallback((value: string) => latest.current.addAgain(value), []);
     const selectRow = useCallback((value: string) => latest.current.pick(value), []);
     const pinRow = useCallback((value: string, source: HTMLButtonElement) => {
         pinFocus.current = document.activeElement === source ? { value, source } : null;
@@ -529,6 +543,10 @@ function ListPicker(props: PickerProps) {
             onPin={onTogglePin ? pinRow : undefined}
             pinned={isPinned}
             pinLabel={isPinned ? L.unpin : L.pin}
+            times={allowRepeat && selected.has(o.value) ? values.filter((v) => v === o.value).length : undefined}
+            onAdd={allowRepeat && selected.has(o.value) ? addRow : undefined}
+            addLabel={L.addAnother}
+            addDisabled={atMax}
             context={[isPinned && L.pinned, o.group && (o.groupLabel ?? o.group)].filter(Boolean).join(", ") || undefined}
         />
     );
@@ -589,20 +607,22 @@ function ListPicker(props: PickerProps) {
                 <div data-yunui="picker-field" onClick={toggle} className={cn(field, "cursor-pointer gap-1 pr-1.5", values.length > 0 && "pl-1.5", "field-focus-within")}>
                     <span ref={chipsRef} className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
                         {values.length === 0 && <span className="truncate text-muted-foreground">{L.placeholder}</span>}
-                        {values.slice(0, shownChips).map((value) => {
+                        {values.slice(0, shownChips).map((value, index) => {
                             const o = byValue.get(value);
                             const label = o?.label ?? value;
+                            // which of its kind this is: a key of its own, and a name the remove button can be told by
+                            const nth = allowRepeat ? values.slice(0, index).filter((v) => v === value).length : 0;
                             return (
                                 <TagChip
-                                    key={value}
+                                    key={nth ? `${value}\u0000${nth}` : value}
                                     value={value}
                                     label={label}
                                     icon={o?.icon && <Mark>{o.icon}</Mark>}
                                     size={size}
                                     disabled={disabled}
                                     wrong={!o && props.validate?.(value)}
-                                    removeLabel={L.removeChip(label)}
-                                    onRemove={() => emit(values.filter((v) => v !== value))}
+                                    removeLabel={L.removeChip(nth ? `${label} (${nth + 1})` : label)}
+                                    onRemove={() => emit(values.filter((v, i) => (allowRepeat ? i !== index : v !== value)))}
                                     // as wide as its words; only a long one gives way and is cut
                                     className={label.length > 10 ? "min-w-24 shrink" : "shrink-0"}
                                 />
@@ -722,7 +742,7 @@ function ListPicker(props: PickerProps) {
                     {multiple && allowCustom && <div className="shrink-0 px-3 empty:hidden [&:not(:has(p))]:sr-only"><TagReasons id={`${uid}-reasons`} refused={refused} /></div>}
                     <div
                         ref={listRef}
-                        {...(onTogglePin ? undefined : listbox)}
+                        {...(rowButtons ? undefined : listbox)}
                         onMouseMove={() => showSearch && setCursor((i) => (i === -1 ? i : -1))}
                         onScroll={(e) => {
                             const el = e.currentTarget;
@@ -732,8 +752,8 @@ function ListPicker(props: PickerProps) {
                         style={windowed ? { overflowAnchor: "none" } : undefined}
                         className="yunui-soft-edges min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-2 outline-none [scrollbar-width:thin]"
                     >
-                        {/* A listbox holds options only: with pin buttons in the rows it stands apart and owns them. */}
-                        {onTogglePin && <div ref={ownerRef} {...listbox} className="outline-none" />}
+                        {/* A listbox holds options only: with buttons in the rows it stands apart and owns them. */}
+                        {rowButtons && <div ref={ownerRef} {...listbox} className="outline-none" />}
                         {sections.top.length > 0 && (
                             <Section title={L.pinned} still>{sections.top.map((o) => row(o, true))}</Section>
                         )}
@@ -804,7 +824,7 @@ function Section({ title, still, children }: { title?: string; still?: boolean; 
     return (
         <div role="presentation" className="[&+&]:mt-1">
             {title && (
-                <div aria-hidden="true" data-yunui="picker-heading" className={cn("truncate bg-popover pl-(--row-x) pr-(--row-x) pb-1 pt-2 text-2xs font-medium text-muted-foreground", !still && "sticky -top-1 z-10")}>{title}</div>
+                <div aria-hidden="true" data-yunui="picker-heading" className={cn(rowHeadingClass, "bg-popover", !still && "sticky -top-1 z-10")}><span className="truncate">{title}</span></div>
             )}
             {children}
         </div>
@@ -824,6 +844,12 @@ interface PickerRowProps {
     pinned?: boolean;
     /** Name of the pin button. */
     pinLabel?: string;
+    /** How many times it is chosen, where it may be more than once. */
+    times?: number;
+    /** Given, the row has a button that chooses it again. */
+    onAdd?: (value: string) => void;
+    addLabel?: string;
+    addDisabled?: boolean;
     /** Place in the whole list and its length, when only part of the list is in the document. */
     position?: number;
     total?: number;
@@ -835,7 +861,7 @@ interface PickerRowProps {
  * One row, and the only place a list row is laid out: the mark; name and short text on the first line;
  * the muted line and the glyphs on the second. A chosen row is marked by the line at its left and by nothing else. Host content is held to these sizes, so a row never grows or wraps.
  */
-export const PickerRow = memo(function PickerRow({ option, domId, selected, active, disabled, onSelect, onPin, pinned, pinLabel, position, total, context }: PickerRowProps) {
+export const PickerRow = memo(function PickerRow({ option, domId, selected, active, disabled, onSelect, onPin, pinned, pinLabel, times, onAdd, addLabel, addDisabled, position, total, context }: PickerRowProps) {
     const detail = option.description != null && option.description !== false && option.description !== "";
     const marks = option.marks && <span className="flex shrink-0 items-center gap-1 text-muted-foreground [&_*]:text-current [&_svg]:size-3">{option.marks}</span>;
     return (
@@ -851,6 +877,8 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                 "dropdown-item group/row py-0",
                 // the pin row sets its own right side: it widens while the pin is out
                 onPin && "yunui-pin-row",
+                // the pin's room is kept: making it on hover would slide this button out from under the pointer
+                onPin && onAdd && "pr-9!",
                 selected && "active",
                 disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer",
             )}
@@ -870,6 +898,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     <span className="flex min-w-0 items-center gap-2">
                         <span title={option.label} className={cn("min-w-0 flex-1 truncate text-ui")}>{option.label}</span>
                         {!detail && marks}
+                        {times !== undefined && times > 1 && <span className="shrink-0 text-xs tabular-nums text-soft">×{times}</span>}
                         {option.meta != null && option.meta !== false && (
                             <span className="shrink-0 whitespace-nowrap text-xs font-normal tabular-nums text-soft [&_*]:text-xs">{option.meta}</span>
                         )}
@@ -885,6 +914,19 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     )}
                 </span>
             </div>
+            {onAdd && (
+                <IconAction
+                    label={addLabel ?? ""}
+                    data-add=""
+                    // not `disabled`: reaching the maximum must not take the focus away from under the press
+                    aria-disabled={addDisabled || undefined}
+                    aria-describedby={domId}
+                    onClick={(e) => { e.stopPropagation(); onAdd(option.value); }}
+                    className="shrink-0 aria-disabled:opacity-40"
+                >
+                    <Plus aria-hidden />
+                </IconAction>
+            )}
             {onPin && (
                 <IconAction
                     label={pinLabel ?? ""}
@@ -935,7 +977,7 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
                         {filters.map((f) => item(f.key, active.includes(f.key), () => onToggle(f.key), f.title ?? f.node ?? f.key, f.title ? f.node : undefined))}
                         {groups.size > 1 && (
                             <>
-                                <div className={cn("pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-2")}>{L.groups}</div>
+                                <div className={cn(rowHeadingClass, filters.length > 0 && "mt-2")}>{L.groups}</div>
                                 {[...groups].map(([key, g]) => item(`group:${key}`, group === key, () => onGroup(key), g.label, g.icon, <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{g.count}</span>))}
                             </>
                         )}

@@ -30,7 +30,7 @@ import { ChatSources, type ChatSourcesLabels } from "../chat/chat-sources";
 import type { StreamingSource } from "../chat/chat-streaming-text";
 import { useStreamReveal } from "../chat/use-stream-reveal";
 import type { AgentJobCardProps } from "./agent-job-card";
-import { AgentPlan, type AgentPlanProps } from "./agent-plan";
+import type { AgentPlanProps } from "./agent-plan";
 import { AgentRunStatus, type AgentRunState } from "./agent-run-status";
 import type { ArtifactCardProps } from "./artifact-card";
 import {
@@ -50,11 +50,20 @@ const MessageEditor = fetched<MessageEditorProps>(() => import("../chat/message-
 const ReplyNotice = fetched<ReplyNoticeProps>(() => import("../chat/reply-notice").then((m) => m.ReplyNotice));
 const ChatMarker = fetched<ChatMarkerProps>(() => import("../chat/chat-marker").then((m) => m.ChatMarker), <div aria-hidden className="h-8" />);
 
+const AgentPlan = fetched<AgentPlanProps>(() => import("./agent-plan").then((m) => m.AgentPlan), (plan) => <div aria-hidden style={{ height: planRoom(plan) }} />);
 const ApprovalQuestion = fetched<ApprovalQuestionProps>(() => import("./approval-question").then((m) => m.ApprovalQuestion));
 const ArtifactCard = fetched<ArtifactCardProps>(() => import("./artifact-card").then((m) => m.ArtifactCard), <div aria-hidden className="h-12" />);
 const AgentJobCard = fetched<AgentJobCardProps>(() => import("./agent-job-card").then((m) => m.AgentJobCard), <div aria-hidden className="h-12" />);
 const JsonView = fetched<JsonViewProps>(() => import("./json-view").then((m) => m.JsonView));
 const TokenConfidence = fetched<TokenConfidenceProps>(() => import("../patterns/token-confidence").then((m) => m.TokenConfidence));
+
+/** About the height the plan will take: its head, and a row a step while it is open (see `AgentPlan`). */
+function planRoom({ items, open, defaultOpen = true, status, elapsedMs, collapseWhenDone = true, maxHeight }: AgentPlanProps) {
+  const complete = status === "done" || (status === undefined && elapsedMs !== undefined && items.every((item) => item.status === "done" || item.status === "skipped"));
+  if (!(open ?? (complete && collapseWhenDone ? false : defaultOpen))) return 28;
+  const rows = items.reduce((sum, item) => sum + (item.note != null ? 44 : 32), 0);
+  return 28 + Math.min(rows, typeof maxHeight === "number" ? maxHeight : rows);
+}
 
 /** The one activity the run is in now, shown beside the assistant's name. Host-owned; `elapsed` is a host-formatted string. */
 export interface AgentChatStatus {
@@ -122,6 +131,8 @@ export interface AgentReplyProps {
   /** Cited pages: they become the "N sources" control on the answer row. */
   sources?: readonly StreamingSource[];
   sourcesLabels?: ChatSourcesLabels;
+  /** A source in the "N sources" list was chosen (see `ChatSources`' `onSelect`); its link is still followed. */
+  onSourceSelect?: (source: StreamingSource) => void;
   /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
   actions?: React.ReactNode;
   /** The ready-made bar (`MessageActions`): copy, try again, rating, read aloud, share, more. It comes after `actions`. */
@@ -280,10 +291,10 @@ function showsActivity({ parts, tools, reasoning }: Live) {
 }
 
 /** A handler with one identity for the life of the reply, so a host's inline callback does not redraw every part. */
-function useStableHandler(handler: ((id: string) => void) | undefined) {
+function useStableHandler<T = string>(handler: ((value: T) => void) | undefined) {
   const latest = React.useRef(handler);
   React.useLayoutEffect(() => { latest.current = handler; });
-  const stable = React.useCallback((id: string) => latest.current?.(id), []);
+  const stable = React.useCallback((value: T) => latest.current?.(value), []);
   return handler ? stable : undefined;
 }
 
@@ -344,6 +355,7 @@ function ReplyBody({
   questions,
   sources,
   sourcesLabels,
+  onSourceSelect,
   actions,
   bar,
   notice,
@@ -359,9 +371,10 @@ function ReplyBody({
   // a notice says why there is no answer: the empty words would say it twice
   const empty = notice ? undefined : emptyText;
   const showText = Boolean(content) || (!streaming && !reasoning && empty != null);
+  const selectSource = useStableHandler(onSourceSelect);
   // held while it would draw the same: a streamed word changes the text above it, not this row
   const answerRow = useSteady(sources && sources.length > 0 ? (
-    <ChatSources sources={sources} labels={sourcesLabels} leading={actions} trailing={bar} data-testid="agent-reply-sources" />
+    <ChatSources sources={sources} labels={sourcesLabels} onSelect={selectSource} leading={actions} trailing={bar} data-testid="agent-reply-sources" />
   ) : actions || bar ? (
     <div className="-ml-[5px] flex flex-wrap items-center gap-1 text-xs text-muted-foreground">{actions}{bar}</div>
   ) : null);
@@ -1190,8 +1203,9 @@ export function AgentChat({
             ) : null}
           </ChatMessageList>
         </div>
+        {/* the list keeps room for its bar on both sides (`scrollbar-gutter`), so the dock stands in by as much */}
         {composer || notices || footnote ? (
-          <div className={cn("shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", dockClassName)} data-chat-dock="">
+          <div className={cn("shrink-0 py-3 px-[calc(1rem+var(--yunui-scrollbar,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-[calc(1.5rem+var(--yunui-scrollbar,0px))]", dockClassName)} data-chat-dock="">
             <div className="mx-auto w-full max-w-[820px]">
               {notices}
               {steadyComposer ? <SteadyComposer {...steadyComposer} /> : null}

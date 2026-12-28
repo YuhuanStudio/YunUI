@@ -103,6 +103,11 @@ export interface TraceTimelineProps {
   /** `"card"` draws a box around the timeline; leave `"plain"` inside one. @defaultValue "plain" */
   surface?: "plain" | "card";
   labels?: TraceTimelineLabels;
+  /**
+   * Least width of the plot: a number is px, a string any CSS length. A narrower column scrolls it sideways; without
+   * one the plot fits the room it has.
+   */
+  minWidth?: number | string;
   /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
   expanded?: string[];
   defaultExpanded?: string[];
@@ -267,6 +272,7 @@ export function TraceTimeline({
   title,
   surface = "plain",
   labels,
+  minWidth,
   expanded: expandedProp,
   defaultExpanded,
   onExpandedChange,
@@ -453,7 +459,7 @@ export function TraceTimeline({
         </Table>
       ) : (
         <ScrollFade axis="x" depth={32}>
-          <div className="relative min-w-[30rem] pr-px">
+          <div className="@container relative pr-px" style={{ minWidth }}>
             {/* a marker for the whole trace is one line over all the lanes, behind their bars */}
             <div aria-hidden className="pointer-events-none absolute bottom-0 left-27 right-px top-5">
               {markers
@@ -471,7 +477,7 @@ export function TraceTimeline({
                 {linearTicks(0, axis, TICKS).map((tick) => (
                   <span
                     key={tick}
-                    className={cn("absolute top-0 whitespace-nowrap", tick > 0 && pct(tick) < 92 && "-translate-x-1/2")}
+                    className={cn("absolute top-0 whitespace-nowrap @max-[22rem]:even:hidden", tick > 0 && pct(tick) < 92 && "-translate-x-1/2")}
                     // near the end a label is anchored on the right, where it has room for its width
                     style={pct(tick) < 92 ? { left: `${pct(tick)}%` } : { right: 0 }}
                   >

@@ -67,7 +67,7 @@ export { NavStateIndicator, type NavStateIndicatorProps } from "./nav-state-indi
 
 // Metric bar — a labelled row with a proportion bar (spend/usage breakdowns).
 export { MetricBar, type MetricBarProps } from "./metric-bar";
-export { AudioPlayer, type AudioPlayerProps } from "./audio-player";
+export { AudioPlayer, type AudioPlayerProps, type AudioPlayerHandle } from "./audio-player";
 export {
   MediaGallery,
   type MediaGalleryProps,

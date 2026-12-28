@@ -55,6 +55,10 @@ function Example() {
 - 搜索框为空时按 Backspace 移除最后一个标签。Escape 关闭面板并把焦点还给触发器；焦点移出面板也会关闭。
 - 所有文案来自 `labels`；`selectedCount`、`removeChip`、`moreCount` 是函数，单复数与语序由你决定。
 
+## 同一个模型选两次
+
+`allowRepeat` 允许重复选择同一个模型，方便比较它在不同设置下的表现。已选的行会多一个“再加一个”按钮并显示数量；每个标签只移除一个，点击该行则全部移除。`value` 里同一个 id 会出现多次。按钮文案可用 `labels.addAnother` 翻译。
+
 ## 属性
 
 <PropsTable name="ModelMultiSelect" />

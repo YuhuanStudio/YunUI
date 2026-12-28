@@ -127,6 +127,12 @@ A tool takes a `description`, and `addItems` puts your own rows at the end of th
   <ComposerAddMenuDemo />
 </ComponentPreview>
 
+## Loaded when used, and pickers before the chat starts
+
+The "+" and permission menus, the effort slider and the connector panel are fetched only when a composer has something for them; their buttons are drawn from the start, so nothing moves. A test that opens one right after rendering should await it (`findByRole`).
+
+`disabled` turns everything off. Add `keepPickers` when something has to be chosen before the chat can start: the model, effort and permission pickers stay usable while the field and send stay off.
+
 ## Props
 
 <PropsTable name="ChatComposer" />

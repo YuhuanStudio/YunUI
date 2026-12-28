@@ -28,6 +28,7 @@ export { NumberInput, type NumberInputProps } from "./number-input";
 export { Field, type FieldProps, type FieldLabels, type FieldControlProps } from "./field";
 export { useFieldControl, type FieldControlOptions } from "../lib/field-context";
 export { Kbd } from "./kbd";
+export { SkipLink, type SkipLinkProps } from "./skip-link";
 export { SearchInput } from "./search-input";
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./card";
 export { Badge } from "./badge";

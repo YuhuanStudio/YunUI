@@ -61,10 +61,10 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                     relative after:absolute after:-inset-[5px] after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     size-[18px] shrink-0 rounded-md border-2 flex items-center justify-center
                     [&:is(:hover,:focus,:active)]:transition-[color,background-color,border-color,box-shadow,transform] [&:is(:hover,:focus,:active)]:duration-(--dur-fast) [&:is(:hover,:focus,:active)]:ease-(--ease-standard)
-                    focus-ring aria-[invalid=true]:border-(--error)
+                    focus-ring aria-[invalid=true]:border-(--error) enabled:hover:not-focus-visible:not-aria-invalid:shadow-[0_0_0_4px_var(--color-hover)]
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"
-                        : "border-edge bg-transparent enabled:hover:border-primary"
+                        : "border-edge bg-transparent enabled:hover:not-aria-invalid:border-primary"
                     }
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${className}

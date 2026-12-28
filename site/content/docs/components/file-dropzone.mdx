@@ -49,6 +49,14 @@ The host uploads: hand back `items` with `progress`, `status` and `error`, and t
   <UploadQueueDemo />
 </ComponentPreview>
 
+## As a button
+
+`variant="button"` is a plain button that opens the picker, with the same `accept`, limits, refusal reasons, drop and paste. `buttonProps` sets how it looks. The words come from `labels`, else from `useT("common.fileDropzone")`, so refusal reasons are translated once for the whole app.
+
+<ComponentPreview title="File button">
+  <FileButtonDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="FileDropzone" />

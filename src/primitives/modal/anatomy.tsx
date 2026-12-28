@@ -30,15 +30,17 @@ export function useLayerEscape(open: boolean, onEscape: () => void, panel: RefOb
         if (!open) return;
         const layer = {};
         layers.push(layer);
+        // the panel takes the focus a frame or more after it opens; until then a key comes from what had it before
+        const opener = document.activeElement;
         const onKey = (event: KeyboardEvent) => {
             if (event.key !== "Escape" || isComposingKey(event) || layers[layers.length - 1] !== layer) return;
             // in a shadow root `event.target` is the host element; the path starts at what has the focus
             const from = event.composedPath()[0] ?? event.target;
             const target = from instanceof Element ? from : null;
             if (target && target !== document.body && target !== document.documentElement) {
-                if (panel.current && !panel.current.contains(target)) return;
+                if (panel.current && !panel.current.contains(target) && target !== opener) return;
                 // the palette's own field is an expanded combobox whose list is the layer itself
-                const popup = target.closest('[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"], [role="menu"]');
+                const popup = target !== opener && target.closest('[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"], [role="menu"]');
                 if (popup && !popup.hasAttribute("data-layer-field")) return;
             }
             event.preventDefault();

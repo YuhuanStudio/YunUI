@@ -76,7 +76,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>((all, ref) =
                         event.preventDefault();
                         node.current?.focus();
                     }}
-                    className={cn(fieldBoxClass({ invalid, disabled: props.disabled }), "cursor-text", !invalid && !props.disabled && "hover:not-focus-within:border-edge", className)}
+                    className={cn(fieldBoxClass({ invalid, disabled: props.disabled }), "cursor-text", className)}
                 >
                     {icon && <span aria-hidden="true" className="flex shrink-0 pl-3 text-muted-foreground">{icon}</span>}
                     {prefix ? <span id={prefixId} className={cn(words, icon ? "pl-2" : "pl-3.5")}>{prefix}</span> : null}

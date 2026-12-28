@@ -30,6 +30,19 @@ import { StatusIndicator } from "@yuhuanowo/yunui";
   <StatusIndicator status="online" pulse>Streaming</StatusIndicator>
 </ComponentPreview>
 
+## Shapes
+
+Where colour alone is not enough, as in a column of rows, give the mark a `shape`: `dot` (running), `ring` (waiting), `paused` (can wait) or `dash` (cancelled). `label` names it for the tooltip and screen readers; without one the mark is decoration.
+
+<ComponentPreview title="Shapes">
+  <div className="flex items-center gap-4">
+    <StatusIndicator shape="dot" status="online" label="Running" />
+    <StatusIndicator shape="ring" status="away" label="Waiting" />
+    <StatusIndicator shape="paused" label="Can wait" />
+    <StatusIndicator shape="dash" label="Cancelled" />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 `StatusIndicator` also forwards any `<span>` HTML attributes.

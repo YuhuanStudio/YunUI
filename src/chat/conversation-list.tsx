@@ -49,6 +49,11 @@ export interface Conversation {
   running?: boolean;
   unread?: boolean;
   icon?: React.ReactNode;
+  /**
+   * A quiet second line under the title: how many messages, the model, the time. One line, cut where it ends. While a
+   * search shows the words it found, those stand here instead.
+   */
+  meta?: React.ReactNode;
 }
 
 export interface ConversationListLabels {
@@ -282,7 +287,9 @@ const Row = React.memo(function Row({ item, snippet, pattern, active, cursor, re
           {item.icon}
           <span className="min-w-0 flex-1">
             <span className={cn("block truncate", item.unread && "font-semibold text-foreground")} title={item.title}>{marked(item.title, pattern)}</span>
-            {snippet && <span className="block truncate text-2xs font-normal leading-4 text-muted-foreground">{marked(snippet, pattern)}</span>}
+            {(snippet || (item.meta != null && item.meta !== false && item.meta !== "")) && (
+              <span data-yunui="conversation-meta" className="block truncate text-2xs font-normal leading-4 text-muted-foreground">{snippet ? marked(snippet, pattern) : item.meta}</span>
+            )}
           </span>
           {item.running && <span className="sr-only">{labels?.running ?? "Running"}</span>}
           {item.unread && (
@@ -521,7 +528,7 @@ export function ConversationList({
                 key={block[0]?.key ?? i}
                 listRef={list}
                 count={block.length}
-                estimate={34}
+                estimate={block.some((entry) => entry.kind === "row" && entry.item.meta != null) ? 48 : 34}
                 startShown={i === 0}
                 keep={block.some((entry) => entry.kind === "row" && (entry.item.id === cursor || entry.item.id === renaming || entry.item.id === menu?.id))}
                 onShown={(shown) => shownBlock(String(i), shown)}

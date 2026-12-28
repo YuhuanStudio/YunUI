@@ -55,6 +55,10 @@ Set `max` to cap the selection. Once reached, unselected rows become disabled an
 - Backspace in an empty search removes the last chip. Escape closes the panel and returns focus to the trigger; moving focus out of the panel closes it too.
 - Every string comes from `labels`; `selectedCount`, `removeChip` and `moreCount` are functions so plurals and word order are yours.
 
+## The same model twice
+
+`allowRepeat` lets a model be chosen more than once, to compare it at different settings. A chosen row gets an "Add another" button and shows how many there are; each chip removes one, and pressing the row removes them all. `value` then holds the id once for each. `labels.addAnother` words the button.
+
 ## Props
 
 <PropsTable name="ModelMultiSelect" />

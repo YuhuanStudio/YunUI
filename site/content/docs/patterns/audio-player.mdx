@@ -33,6 +33,17 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <WaveformDemo />
 </ComponentPreview>
 
+## Following along
+
+`onTimeUpdate(seconds)` reports the position while the sound plays, and `ref.current.seek(seconds)` moves it, which is what a transcript needs to mark the spoken line and jump to a pressed one. Keep the value in a ref or in the list that uses it, not above the player.
+
+```tsx
+const player = useRef<AudioPlayerHandle>(null);
+
+<AudioPlayer ref={player} src={url} onTimeUpdate={(t) => setSpoken(segmentAt(t))} />
+<button onClick={() => player.current?.seek(segment.start)}>{segment.text}</button>
+```
+
 ## Props
 
 <PropsTable name="AudioPlayer" />

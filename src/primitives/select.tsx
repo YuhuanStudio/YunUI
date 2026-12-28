@@ -377,7 +377,7 @@ export const SelectSeparator = Object.assign(React.forwardRef<
 >(({ className, ...props }, ref) => (
     <SelectPrimitive.Separator
         ref={ref}
-        className={cn("h-2", className)}
+        className={cn("row-rule", className)}
         {...props}
     />
 )), { yunuiSelect: "words" });

@@ -73,15 +73,13 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
     const [scrolled, setScrolled] = useState(false);
     useLayerEscape(open, onClose, panelRef);
     useBodyScrollLock(open);
-    // a11y: trap Tab inside the drawer and restore focus to the opener on close.
-    // `mounted` is part of the flag so the effect (re-)runs after the portal
-    // renders and the panel ref is actually attached.
-    useFocusTrap(panelRef, open && mounted, "container");
-
+    // The trap below keeps Tab inside the drawer and gives the focus back to the opener on close.
     // Presence without a motion library: `present` keeps the portal alive while the
     // exit transition runs, `shown` drives the CSS transition (opacity / translate).
     const [present, setPresent] = useState(open);
     const [shown, setShown] = useState(false);
+    // only once the panel is drawn: asked for sooner, the trap looks for it again a frame later
+    useFocusTrap(panelRef, open && mounted && present, "container");
     useEffect(() => {
         if (open) {
             setPresent(true);

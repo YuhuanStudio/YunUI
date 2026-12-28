@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { onScreen } from "../live/ticker";
 import { audioPeaks } from "../lib/audio-peaks";
 import { Waveform } from "./waveform";
@@ -26,7 +26,17 @@ export interface AudioPlayerLabels {
   error?: string;
 }
 
+/** What a `ref` on the player gives. */
+export interface AudioPlayerHandle {
+  /** Moves to this many seconds from the start, held inside the sound once its length is known. */
+  seek: (seconds: number) => void;
+}
+
 export interface AudioPlayerProps {
+  /** `ref.current.seek(seconds)`, as when a line of a transcript is pressed. */
+  ref?: Ref<AudioPlayerHandle>;
+  /** The position in seconds, as the sound reports it: about four times a second while it plays, and after a seek. */
+  onTimeUpdate?: (seconds: number) => void;
   /** Audio source URL or object URL. */
   src: string;
   /** Optional title shown above the controls. */
@@ -58,7 +68,7 @@ const fmtTime = (s: number) => {
  * A styled wrapper over `<audio>`: play/pause, a seekable progress bar, time
  * readout, and an optional download button. Presentation only — no fetching.
  */
-export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels, peaks, waveform = false, className }: AudioPlayerProps) {
+export function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, autoPlay = false, labels, peaks, waveform = false, className }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -112,6 +122,14 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
     el.currentTime = t;
     setCurrent(t);
   };
+
+  useImperativeHandle(ref, () => ({
+    seek: (seconds) => {
+      const length = audioRef.current?.duration;
+      seek([Math.max(0, length && Number.isFinite(length) ? Math.min(seconds, length) : seconds)]);
+    },
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `seek` only reads refs and sets state
+  }), []);
 
   const playLabel = playing ? (labels?.pause ?? "Pause") : (labels?.play ?? "Play");
 
@@ -173,7 +191,10 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
         autoPlay={autoPlay}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          setCurrent(e.currentTarget.currentTime);
+          onTimeUpdate?.(e.currentTarget.currentTime);
+        }}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onEnded={() => setPlaying(false)}
         onError={() => setFailed(true)}

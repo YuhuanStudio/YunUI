@@ -2,6 +2,7 @@ import * as reuseDemos from "@/components/docs/reuse-demos";
 import * as dataTableDemos from "@/components/docs/data-table-demos";
 import * as watchDemos from "@/components/docs/watch-demos";
 import * as gapDemos from "@/components/docs/gap-demos";
+import * as formsDemos from "@/components/docs/forms-demos";
 import * as hostGapDemos from "@/components/docs/host-gap-demos";
 import * as chatRowDemos from "@/components/docs/chat-row-demos";
 import * as formDemos from "@/components/docs/form-demos";
@@ -308,6 +309,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     ...dataTableDemos,
     ...watchDemos,
     ...gapDemos,
+    ...formsDemos,
     ...hostGapDemos,
     ...chatRowDemos,
     ...chatFlowDemos,

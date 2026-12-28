@@ -148,12 +148,21 @@ function StandIn({ lazy, ref, ...radix }: Handlers & { lazy: Lazy; ref?: React.R
         lazy.tell(state, describedBy);
     });
     React.useEffect(() => {
-        const { focus, move } = lazy.early.current;
+        const had = lazy.early.current;
+        const { focus, move } = had;
         lazy.early.current = { move: null, focus: false, down: lazy.early.current.down };
         const event = (pointerType?: string) => ({ pointerType, defaultPrevented: false, preventDefault() {} });
         if (focus) lazy.handlers.current?.onFocus?.(event());
-        else if (move !== null) lazy.handlers.current?.onPointerMove?.(event(move));
-        return () => { lazy.handlers.current = null; };
+        else if (move !== null) {
+            // Radix hears one move per visit: a leave first, or the second run below would be for nothing
+            lazy.handlers.current?.onPointerLeave?.(event(move));
+            lazy.handlers.current?.onPointerMove?.(event(move));
+        }
+        return () => {
+            lazy.handlers.current = null;
+            // StrictMode runs this twice, and Radix drops its timer in between: tell it again
+            lazy.early.current = { ...had, down: lazy.early.current.down };
+        };
     }, []);
     return <ElementProxy element={lazy.element} ref={ref} />;
 }

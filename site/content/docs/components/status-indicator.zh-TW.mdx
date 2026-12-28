@@ -30,6 +30,19 @@ import { StatusIndicator } from "@yuhuanowo/yunui";
   <StatusIndicator status="online" pulse>Streaming</StatusIndicator>
 </ComponentPreview>
 
+## 形狀
+
+只靠顏色分不清時（例如一整欄的列），給標記一個 `shape`：`dot`（執行中）、`ring`（等待中）、`paused`（可以等）、`dash`（已取消）。`label` 是提示文字，也是螢幕閱讀器讀到的名稱；沒有 `label` 時標記只是裝飾。
+
+<ComponentPreview title="形狀">
+  <div className="flex items-center gap-4">
+    <StatusIndicator shape="dot" status="online" label="執行中" />
+    <StatusIndicator shape="ring" status="away" label="等待中" />
+    <StatusIndicator shape="paused" label="可以等" />
+    <StatusIndicator shape="dash" label="已取消" />
+  </div>
+</ComponentPreview>
+
 ## 屬性
 
 `StatusIndicator` 也會轉發任何 `<span>` HTML 屬性。

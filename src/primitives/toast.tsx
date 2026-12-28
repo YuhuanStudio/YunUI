@@ -21,9 +21,10 @@ const defaultClassNames = {
     icon: "self-start mt-0.5",
     title: "text-ui font-medium",
     description: "text-xs !text-muted-foreground",
-    // above the stretched press area of `onPress`
-    actionButton: "relative z-1 h-7! shrink-0! rounded-full! bg-muted! px-3! text-xs! font-medium! text-foreground! hover:bg-selected!",
-    cancelButton: "relative z-1 h-7! shrink-0! rounded-full! bg-transparent! px-2.5! text-xs! font-medium! text-muted-foreground! hover:bg-hover!",
+    // above the stretched press area of `onPress`; taller than a line of text, so it takes 20px of the row: a toast of
+    // one line stays one line high and the mark stands at its middle
+    actionButton: "relative z-1 -my-1! h-7! shrink-0! rounded-full! bg-muted! px-3! text-xs! font-medium! text-foreground! hover:bg-selected!",
+    cancelButton: "relative z-1 -my-1! h-7! shrink-0! rounded-full! bg-transparent! px-2.5! text-xs! font-medium! text-muted-foreground! hover:bg-hover!",
 };
 
 export function Toaster({

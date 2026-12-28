@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, Kbd } from "../primitives";
 import { cn } from "../lib/cn";
+import { rowHeadingClass } from "../primitives/parts";
 
 export interface ShortcutItem {
   /** What the keys do. */
@@ -40,7 +41,7 @@ export function ShortcutSheet({ open, onOpenChange, title, description, closeLab
         <div className={cn("mt-3 grid gap-x-8 gap-y-4 text-ui sm:grid-cols-2")}>
           {groups.map((group, g) => (
             <section key={g} className="min-w-0">
-              <h3 className="m-0 pb-1 text-2xs font-medium text-muted-foreground">{group.title}</h3>
+              <h3 className={cn("m-0", rowHeadingClass, "px-0 pt-0")}>{group.title}</h3>
               <dl className="m-0">
                 {group.items.map((item, i) => (
                   <div key={i} className="flex min-h-8 items-center justify-between gap-3 py-1">

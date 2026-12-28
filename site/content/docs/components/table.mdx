@@ -98,6 +98,10 @@ Rows have no lines between them: the fill under the pointer tells them apart. Fo
   </div>
 </ComponentPreview>
 
+## Hover
+
+Only a row that can be pressed fills under the pointer: one with `onClick`, `onDoubleClick`, `onContextMenu` or `tabIndex`. Pass `interactive` to say so yourself, either way.
+
 ## Sortable columns
 
 Pass `onSort` to a `TableHead` to make it a sort control: the label becomes a button with an asc/desc/unsorted chevron, and the `<th>` gets `aria-sort`. `sortDirection` is that column's current state (`"asc"` / `"desc"`, or `false` when it isn't the active column). Sorting itself stays with you — YunUI only renders the control and the a11y state. Use `align="right"` for numeric columns; it aligns both the cells and the sort control.
@@ -132,7 +136,7 @@ The sub-components forward the props of their underlying table elements (`<thead
     { name: "TableHeader", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <thead>; the column headings, with no line under them." },
     { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tbody>; holds the rows." },
     { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tfoot>; a summary row, told by its weight and the room above it." },
-    { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a rounded hover fill." },
+    { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a rounded hover fill when it can be pressed." },
     { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, muted, small." },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "Standard data cell <td>." },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "Caption rendered below the table; muted helper text." },

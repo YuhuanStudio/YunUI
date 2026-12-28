@@ -4,12 +4,14 @@
  *
  * `state.prev` is the number of text characters (document order, outside code) that were on
  * screen after the last commit; the host updates it in an effect. Everything past it is wrapped in
- * one `span`. The span keeps its position in the tree, so React reuses the element; the class
- * alternates between two identical keyframes (`a`/`b`) per commit, which restarts the animation
- * on the new tail only. `prev < 0` means "first render": nothing is marked, so a late-mounted
+ * one `yunui-chunk` element, which the renderer draws as a `span` keyed by where it starts: every tail is a
+ * new element. A reused one is seen by the browser's layout-shift score as a box that moved to the next line.
+ * The class alternates between two identical keyframes (`a`/`b`) per commit. `prev < 0` means "first render": nothing is marked, so a late-mounted
  * stream or a long existing answer never replays. Code (`pre`, `code`) is left alone because
  * the code components read their children as plain strings.
  */
+export const CHUNK_TAG = "yunui-chunk";
+
 export interface ChunkFadeState {
     prev: number;
     total: number;
@@ -44,8 +46,8 @@ export function rehypeChunkFade(state: ChunkFadeState) {
                         if (cut > 0) next.push({ type: "text", value: child.value.slice(0, cut) });
                         next.push({
                             type: "element",
-                            tagName: "span",
-                            properties: { className: [cls] },
+                            tagName: CHUNK_TAG,
+                            properties: { className: [cls], dataAt: start + cut },
                             children: [{ type: "text", value: child.value.slice(cut) }],
                         });
                     }

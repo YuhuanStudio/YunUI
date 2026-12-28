@@ -293,6 +293,13 @@
       "description": ""
     },
     {
+      "name": "onSourceSelect",
+      "type": "((source: StreamingSource) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A source in the \"N sources\" list was chosen (see `ChatSources`' `onSelect`); its link is still followed."
+    },
+    {
       "name": "parts",
       "type": "readonly AgentReplyPart[]",
       "required": false,
@@ -3303,7 +3310,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph."
+      "description": "Glyph inside the neutral tile when `icon` is absent, drawn at the tile's size. Defaults to a box glyph."
     },
     {
       "name": "icon",
@@ -3318,6 +3325,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Machine id, rendered as a click-to-copy mono IDBadge under the name."
+    },
+    {
+      "name": "layout",
+      "type": "\"stacked\" | \"inline\"",
+      "required": false,
+      "defaultValue": "stacked",
+      "description": "`\"inline\"` is one line as tall as the icon, for dense tables: name, badges and the id side by side. The\neyebrow is left out."
     },
     {
       "name": "meta",
@@ -3466,6 +3480,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`."
+    },
+    {
+      "name": "allowRepeat",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A model may be chosen more than once, to compare it with itself at other settings: a chosen row gets an \"add\nanother\" button, each chip removes one, and pressing the row removes them all."
     },
     {
       "name": "aria-label",
@@ -3892,6 +3913,15 @@
       "required": false,
       "defaultValue": "public",
       "description": "`public` (full nav + auth) or `minimal` (no links/auth)."
+    }
+  ],
+  "getProviderIconOptions": [
+    {
+      "name": "all",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Every brand there is a picture of (about 700), not only the common providers."
     }
   ],
   "ProviderIcon": [
@@ -4848,6 +4878,13 @@
       "description": "Reasoning effort, beside the model. Leave it out for a model that has none."
     },
     {
+      "name": "keepPickers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "While `disabled`, the model, effort and permission pickers still work: a chat whose setup is chosen before it\nstarts. The field, send and everything else stay off."
+    },
+    {
       "name": "labels",
       "type": "ChatComposerLabels",
       "required": false,
@@ -5752,6 +5789,13 @@
       "description": ""
     },
     {
+      "name": "onSelect",
+      "type": "((source: StreamingSource) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A source was chosen: a plain press on its link, which is still followed, so a dialog the chat is in can close. A\npress that opens it elsewhere (with a modifier key or the middle button) is not reported. With it a source\nwithout a link is a button."
+    },
+    {
       "name": "open",
       "type": "boolean",
       "required": false,
@@ -5907,50 +5951,6 @@
     {
       "name": "labels",
       "type": "ChatComposerConnectorLabels",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "isConnectorOn": [
-    {
-      "name": "description",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "A few words under the name: \"12 tools\", the account, why it failed."
-    },
-    {
-      "name": "enabled",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "On for this conversation. Only a connected one can be."
-    },
-    {
-      "name": "icon",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "status",
-      "type": "\"connected\" | \"connecting\" | \"disconnected\" | \"failed\"",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -8284,6 +8284,13 @@
   ],
   "UnsavedBar": [
     {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More buttons, between Discard and Save: a preview of what would change, say. Use `size=\"sm\"`."
+    },
+    {
       "name": "changes",
       "type": "string[]",
       "required": false,
@@ -8470,11 +8477,25 @@
       "description": "Localized `aria-label`s for the controls (defaults are English)."
     },
     {
+      "name": "onTimeUpdate",
+      "type": "((seconds: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The position in seconds, as the sound reports it: about four times a second while it plays, and after a seek."
+    },
+    {
       "name": "peaks",
       "type": "readonly number[]",
       "required": false,
       "defaultValue": null,
       "description": "Loudness 0..1 along the sound: the seek bar becomes its waveform."
+    },
+    {
+      "name": "ref",
+      "type": "Ref<AudioPlayerHandle>",
+      "required": false,
+      "defaultValue": null,
+      "description": "`ref.current.seek(seconds)`, as when a line of a transcript is pressed."
     },
     {
       "name": "src",
@@ -9931,6 +9952,13 @@
       "description": "With `rowMenu`, the same rows also come on a right press, a held finger or Shift+F10."
     },
     {
+      "name": "rowHeight",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Height of every row in px, empty slots included. Content taller than it still makes its row grow."
+    },
+    {
       "name": "rowId",
       "type": "((row: Row) => string)",
       "required": false,
@@ -9952,11 +9980,18 @@
       "description": "Items of the menu at the end of a row (`DropdownMenuItem`s). Asked for when the menu opens."
     },
     {
+      "name": "rowProps",
+      "type": "((row: Row) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, unknown>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's\nown, and `onClick` runs before `onRowClick` (`preventDefault` stops it)."
+    },
+    {
       "name": "rows",
-      "type": "Row[]",
+      "type": "(Row | null)[]",
       "required": true,
       "defaultValue": null,
-      "description": ""
+      "description": "`null` is an empty slot: it keeps the height of a row, the keyboard skips it and screen readers do not see it.\nSorting and filtering leave it where it is."
     },
     {
       "name": "selectable",
@@ -11057,6 +11092,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Right-aligned value (e.g. \"120 credits\")."
+    },
+    {
+      "name": "valueWidth",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Room kept for the value, so that new digits move nothing: a number is in `ch`, a string is any CSS width.\nThe value stands at its end."
     }
   ],
   "NavStateIndicator": [
@@ -12073,6 +12115,13 @@
       "description": "Name of the close button."
     },
     {
+      "name": "closePosition",
+      "type": "\"heading\" | \"corner\"",
+      "required": false,
+      "defaultValue": "heading",
+      "description": "`\"heading\"`: beside the heading of the navigation. `\"corner\"`: in the top right corner of the whole, over the\ncontent, where a window has it. On a phone both are the corner."
+    },
+    {
       "name": "contentClassName",
       "type": "string",
       "required": false,
@@ -12112,7 +12161,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one."
+      "description": "Draws a close button. In a `Dialog`, hide the dialog's own so there is one."
     },
     {
       "name": "onValueChange",
@@ -12127,6 +12176,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "sidebarFrom",
+      "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "required": false,
+      "defaultValue": "sm",
+      "description": "From which window width the navigation stands beside the content; below it, it is the picker of a phone. Raise it\nin an app with a sidebar of its own, which leaves the page less room than the window has."
     },
     {
       "name": "value",
@@ -12643,9 +12699,23 @@
       "required": false,
       "defaultValue": null,
       "description": "@deprecated No effect: every stat card has one layout now."
+    },
+    {
+      "name": "wrapSubtext",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis."
     }
   ],
   "StatusIsland": [
+    {
+      "name": "anchorGroupRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Holds the triggers the card moves between: a press inside it is not \"outside\"."
+    },
     {
       "name": "anchorRef",
       "type": "RefObject<HTMLElement | null>",
@@ -12666,6 +12736,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Accessible name of the card."
+    },
+    {
+      "name": "motion",
+      "type": "\"scale\" | \"morph\"",
+      "required": false,
+      "defaultValue": "scale",
+      "description": "How the card comes and goes. `morph` grows it out of the trigger's own rounded rectangle, upwards or downwards\nby where there is room, and carries it over when `anchorRef` moves to another trigger while open. With less\nmotion asked for, it only fades."
     },
     {
       "name": "onClose",
@@ -13085,6 +13162,13 @@
       "required": false,
       "defaultValue": "[]",
       "description": ""
+    },
+    {
+      "name": "minWidth",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Least width of the plot: a number is px, a string any CSS length. A narrower column scrolls it sideways; without\none the plot fits the room it has."
     },
     {
       "name": "onExpandedChange",
@@ -14154,11 +14238,25 @@
   ],
   "StatusIndicator": [
     {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the mark means: its tooltip and accessible name. A mark without one is decoration."
+    },
+    {
       "name": "pulse",
       "type": "boolean",
       "required": false,
       "defaultValue": "false",
       "description": "Add a pulsing halo to signal \"live\"."
+    },
+    {
+      "name": "shape",
+      "type": "\"dot\" | \"ring\" | \"paused\" | \"dash\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "A form that says the state without its colour: a full `dot`, an empty `ring`, two bars for `paused` (it can\nwait) or a `dash` (cancelled, nothing). All take the same 8px box. Without it, the small 6px dot."
     },
     {
       "name": "status",
@@ -15826,6 +15924,13 @@
       "description": "`accept` attribute forwarded to the input (e.g. \"image/*,.wav\")."
     },
     {
+      "name": "buttonProps",
+      "type": "Omit<ButtonProps & RefAttributes<HTMLButtonElement>, \"asChild\" | \"disabled\" | \"type\" | \"children\" | \"onClick\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "With `variant=\"button\"`: how the button looks."
+    },
+    {
       "name": "children",
       "type": "ReactNode",
       "required": false,
@@ -15871,7 +15976,7 @@
       "name": "label",
       "type": "ReactNode",
       "required": false,
-      "defaultValue": "Drop a file here, or click to browse",
+      "defaultValue": null,
       "description": "Primary call-to-action text (ignored when `children` is set)."
     },
     {
@@ -15879,7 +15984,7 @@
       "type": "FileDropzoneLabels",
       "required": false,
       "defaultValue": null,
-      "description": ""
+      "description": "Words of this one; left out, they come from the host's `useT(\"common.fileDropzone\")`, else English."
     },
     {
       "name": "locale",
@@ -15943,6 +16048,13 @@
       "required": false,
       "defaultValue": "false",
       "description": "Take files pasted anywhere on the page, except into a text field."
+    },
+    {
+      "name": "variant",
+      "type": "\"zone\" | \"button\"",
+      "required": false,
+      "defaultValue": "zone",
+      "description": "`zone` is the dashed target; `button` is a plain button that opens the picker, for a row of actions. Both take the\nsame files, turn away the same ones with the same words, and take a drop."
     }
   ],
   "FileName": [
@@ -16498,99 +16610,6 @@
       "description": "Accessible labels for the reveal toggle (English defaults)."
     }
   ],
-  "NumberInput": [
-    {
-      "name": "defaultValue",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": "Starting value of a field the host does not control; the field then keeps its own."
-    },
-    {
-      "name": "error",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Error message shown below the field; also switches the border to a red error style."
-    },
-    {
-      "name": "labels",
-      "type": "{ increment?: string; decrement?: string; } | undefined",
-      "required": false,
-      "defaultValue": null,
-      "description": "Accessible labels for the steppers (English defaults)."
-    },
-    {
-      "name": "max",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "min",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onChange",
-      "type": "((value: number) => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": "Called with the next clamped value."
-    },
-    {
-      "name": "scrub",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Drag sideways to change the value: a grip at the start of the field, or `scrubLabel` itself."
-    },
-    {
-      "name": "scrubLabel",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "A short name inside the field (\"W\", \"Radius\") that is dragged sideways; implies `scrub`."
-    },
-    {
-      "name": "size",
-      "type": "\"sm\" | \"md\"",
-      "required": false,
-      "defaultValue": "md",
-      "description": "`sm` is 28 px tall (inspectors, toolbars); `md` 36 px like Input."
-    },
-    {
-      "name": "step",
-      "type": "number",
-      "required": false,
-      "defaultValue": "1",
-      "description": "Increment/decrement step. Shift with an arrow or a drag takes ten of them."
-    },
-    {
-      "name": "steppers",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "The − and + buttons."
-    },
-    {
-      "name": "unit",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "After the number: \"px\", \"%\", \"ms\". Read with the field."
-    },
-    {
-      "name": "value",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": "Current value (controlled)."
-    }
-  ],
   "useFieldControl": [
     {
       "name": "aria-describedby",
@@ -16626,6 +16645,22 @@
       "required": false,
       "defaultValue": null,
       "description": "For a text control, so the field can count it."
+    }
+  ],
+  "SkipLink": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the link says."
+    },
+    {
+      "name": "href",
+      "type": "`#${string}`",
+      "required": true,
+      "defaultValue": null,
+      "description": "The part of the page to go to, by its id: `#main-content`."
     }
   ],
   "SearchInput": [
@@ -17338,6 +17373,15 @@
       "required": false,
       "defaultValue": null,
       "description": "Accessible name for the scroll region, used only when the table is\nactually overflowing and therefore focusable (e.g. \"Transactions,\nscrollable\"). The library ships no copy, so without it the region is\nfocusable but unnamed."
+    }
+  ],
+  "TableRow": [
+    {
+      "name": "interactive",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Fill the row under the pointer. Pass `true` where something else makes the row pressable, `false` to\nkeep a pressable one still."
     }
   ],
   "TableHead": [
@@ -18408,6 +18452,106 @@
       "description": "The tabs to render."
     }
   ],
+  "NumberInput": [
+    {
+      "name": "allowEmpty",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The field can be empty, as for a setting where empty means automatic. Stepping from empty starts at `min`, or 0."
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Starting value of a field the host does not control; the field then keeps its own."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Error message shown below the field; also switches the border to a red error style."
+    },
+    {
+      "name": "labels",
+      "type": "{ increment?: string; decrement?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible labels for the steppers (English defaults)."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "((value: Reported<E>) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called with the next clamped value; with `allowEmpty`, with `undefined` when the text is deleted."
+    },
+    {
+      "name": "scrub",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Drag sideways to change the value: a grip at the start of the field, or `scrubLabel` itself."
+    },
+    {
+      "name": "scrubLabel",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A short name inside the field (\"W\", \"Radius\") that is dragged sideways; implies `scrub`."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`sm` is 28 px tall (inspectors, toolbars); `md` 36 px like Input."
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Increment/decrement step. Shift with an arrow or a drag takes ten of them."
+    },
+    {
+      "name": "steppers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The − and + buttons."
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "After the number: \"px\", \"%\", \"ms\". Read with the field."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Current value (controlled)."
+    }
+  ],
   "Pager": [
     {
       "name": "ariaLabel",
@@ -18664,6 +18808,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify."
+    },
+    {
+      "name": "allowRepeat",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A value may be chosen more than once. A chosen row gets a button that adds it again and says how many there are;\npressing the row still removes it altogether, and each chip removes one."
     },
     {
       "name": "aria-label",
@@ -18927,6 +19078,20 @@
       "description": ""
     },
     {
+      "name": "addDisabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "addLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "context",
       "type": "string",
       "required": false,
@@ -18946,6 +19111,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "onAdd",
+      "type": "((value: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Given, the row has a button that chooses it again."
     },
     {
       "name": "onPin",
@@ -18995,6 +19167,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "times",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "How many times it is chosen, where it may be more than once."
     },
     {
       "name": "total",
@@ -20488,6 +20667,13 @@
       "required": false,
       "defaultValue": "horizontal",
       "description": "Layout direction. Arrow keys follow it."
+    },
+    {
+      "name": "surface",
+      "type": "\"bar\" | \"capsules\"",
+      "required": false,
+      "defaultValue": "bar",
+      "description": "`capsules` gives each child a surface of its own, all of one height, for a bar that floats over scrolling\ncontent; the space between them lets presses through. `variant` then has no say. Wrap several controls in a\nfragment or an element to keep them on one capsule."
     },
     {
       "name": "variant",

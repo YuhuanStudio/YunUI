@@ -40,6 +40,12 @@ export interface ChatSourcesProps {
   labels?: ChatSourcesLabels;
   /** Answer actions (copy, retry, feedback) shown on the same row, before the sources control. */
   leading?: React.ReactNode;
+  /**
+   * A source was chosen: a plain press on its link, which is still followed, so a dialog the chat is in can close. A
+   * press that opens it elsewhere (with a modifier key or the middle button) is not reported. With it a source
+   * without a link is a button.
+   */
+  onSelect?: (source: StreamingSource) => void;
   /** The same after the sources control: actions that are out of sight most of the time leave no gap before it. */
   trailing?: React.ReactNode;
   className?: string;
@@ -59,9 +65,10 @@ export function ChatSources({
   labels,
   leading,
   trailing,
+  onSelect,
   className,
   ...props
-}: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">) {
+}: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "onSelect">) {
   const baseId = useId();
   const { Link } = useYunUI();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -121,7 +128,11 @@ export function ChatSources({
               return (
                 <li key={source.id} className="min-w-0">
                   {safeHref ? (
-                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className="dropdown-item h-8 w-full min-w-0 focus-ring-inset">{row}</Link>
+                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} onClick={onSelect && ((event) => {
+                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onSelect(source);
+                    })} className="dropdown-item h-8 w-full min-w-0 focus-ring-inset">{row}</Link>
+                  ) : onSelect ? (
+                    <button type="button" onClick={() => onSelect(source)} className="dropdown-item h-8 w-full min-w-0 text-left focus-ring-inset">{row}</button>
                   ) : (
                     <div className="flex h-8 min-w-0 items-center gap-2.5 pl-(--row-x) pr-(--row-x) text-ui text-soft">{row}</div>
                   )}

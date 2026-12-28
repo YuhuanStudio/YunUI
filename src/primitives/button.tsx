@@ -50,8 +50,8 @@ const sizes = {
     sm: "btn-sm",
     md: "",
     lg: "btn-lg",
-    icon: "w-9 h-9 p-0",
-    "icon-lg": "w-11 h-11 p-0",
+    icon: "w-9 h-9 shrink-0 p-0",
+    "icon-lg": "w-11 h-11 shrink-0 p-0",
 };
 
 /** Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting. */

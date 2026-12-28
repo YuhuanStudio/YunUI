@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -17,6 +17,11 @@ export interface MetricBarProps {
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
+    /**
+     * Room kept for the value, so that new digits move nothing: a number is in `ch`, a string is any CSS width.
+     * The value stands at its end.
+     */
+    valueWidth?: number | string;
     /** Bar fill, 0–100. */
     percentage: number;
     /** CSS color for the bar fill. Default: the primary color. */
@@ -24,17 +29,21 @@ export interface MetricBarProps {
     className?: string;
 }
 
-export function MetricBar({ icon, label, value, percentage, color, className }: MetricBarProps) {
+export function MetricBar({ icon, label, value, valueWidth, percentage, color, className }: MetricBarProps) {
+    // a small but real amount of use still shows as a visible sliver
+    const shown = percentage > 0 ? Math.max(3, Math.min(100, percentage)) : 0;
     return (
         <div className={cn("flex items-center gap-3", className)}>
             {icon !== false && icon}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1 gap-2">
                     <span title={typeof label === "string" ? label : undefined} className="truncate text-ui font-medium">{label}</span>
-                    {value != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{value}</span>}
+                    {value != null && (
+                        <span className="shrink-0 text-end text-xs tabular-nums text-muted-foreground" style={valueWidth === undefined ? undefined : { minWidth: typeof valueWidth === "number" ? `${valueWidth}ch` : valueWidth }}>{value}</span>
+                    )}
                 </div>
-                {/* design-ok: not `Progress` — a share of a whole, and its test reads the sliver width off the progressbar */}
-                <div className="h-1.5 bg-selected rounded-full overflow-hidden">
+                {/* design-ok: not `Progress` — a share of a whole, with its own colour and a least sliver */}
+                <div className="isolate h-1.5 bg-selected rounded-full overflow-hidden">
                     <div
                         role="progressbar"
                         // The bar had a visible label beside it and no accessible
@@ -44,9 +53,9 @@ export function MetricBar({ icon, label, value, percentage, color, className }: 
                         aria-valuenow={Math.max(0, Math.min(100, percentage))}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className={cn("yunui-bar-fill h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-standard)", !color && "bg-primary")}
-                        // a small but real amount of use still shows as a visible sliver
-                        style={{ width: `${percentage > 0 ? Math.max(3, Math.min(100, percentage)) : 0}%`, backgroundColor: color }}
+                        // the whole track, moved back by what is not used: its end stays round and nothing is laid out again
+                        className={cn("yunui-bar-fill h-full w-full rounded-full transition-[translate] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none translate-x-(--bar-back) rtl:-translate-x-(--bar-back)", !color && "bg-primary", !shown && "opacity-0")}
+                        style={{ "--bar-back": `${shown - 100}%`, backgroundColor: color } as CSSProperties}
                     />
                 </div>
             </div>

@@ -199,7 +199,7 @@ describe("Picker list, chips and foot", () => {
     await user.click(screen.getByRole("button", { name: /Model/ }));
     await act(() => new Promise((r) => setTimeout(r, 20)));
     expect(scroll).not.toHaveBeenCalled();
-    expect(screen.getByText("Pinned", { selector: "[data-yunui=picker-heading]" }).classList).not.toContain("sticky");
+    expect(screen.getByText("Pinned", { selector: "[data-yunui=picker-heading] > *" }).parentElement!.classList).not.toContain("sticky");
     await user.keyboard("{ArrowUp}");
     expect(scroll).toHaveBeenCalled();
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;

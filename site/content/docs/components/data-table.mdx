@@ -82,6 +82,12 @@ The table scrolls sideways. With `responsive`, up to 768px each row becomes a sm
 
 Rows have no lines; the fill under the pointer tells them apart. For dense figures that would run together, pass `lines`.
 
+## Columns that fit, rows that stay
+
+`width: "content"` makes a column as wide as its widest value and heading, so nothing in it is cut; columns with no width share what is left and cut their own text. `hideBelow: 640` leaves a column out while the table itself is narrower than 640px. In a windowed table a content column is measured from the rows drawn so far and only grows.
+
+In a live list, pass `null` where a finished row was: the slot keeps the height of a row (`rowHeight`, 40 by default), the keyboard skips it, screen readers do not see it and sorting leaves it in place. `rowProps` adds attributes to a row, such as a `data-*` state you style.
+
 ## Props
 
 <PropsTable

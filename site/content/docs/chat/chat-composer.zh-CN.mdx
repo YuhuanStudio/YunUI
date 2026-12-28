@@ -127,6 +127,12 @@ const modelItems: ChatComposerModel[] = [
   <ComposerAddMenuDemo />
 </ComponentPreview>
 
+## 用到时才加载，以及开始对话前的选择器
+
+“+” 菜单、权限菜单、思考强度滑块和连接器面板，要到输入框真的有内容可放时才下载；按钮从一开始就画好，页面不会跳动。测试里如果渲染后马上打开它们，请用 `findByRole` 等待。
+
+`disabled` 会停用全部。有些对话要先做完选择才能开始，这时加上 `keepPickers`：模型、思考强度和权限选择器照常可用，输入框和发送键仍然停用。
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

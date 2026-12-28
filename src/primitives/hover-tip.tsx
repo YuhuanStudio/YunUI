@@ -1,7 +1,7 @@
 "use client";
 
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { TooltipBubble } from "./tooltip-bubble";
 
@@ -143,7 +143,12 @@ function Bubble({ element, now, gone, content, delay = 300, describes = false, o
         element.addEventListener("blur", close);
         // anything scrolling moves the element from under its bubble
         window.addEventListener("scroll", close, { capture: true, passive: true });
+        // Radix gives Escape to the layer on top, and a bubble is one: a popover under it would stay. The bubble goes
+        // before Radix hears the key, and takes nothing.
+        const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && latest.current.shown) flushSync(close); };
+        window.addEventListener("keydown", escape, true);
         return () => {
+            window.removeEventListener("keydown", escape, true);
             element.removeEventListener("pointerenter", stay);
             element.removeEventListener("pointerleave", leave);
             element.removeEventListener("pointerdown", close);

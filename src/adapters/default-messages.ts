@@ -36,6 +36,26 @@ const ENGLISH: Record<string, Record<string, string>> = {
         loading: "Loading…",
         dismiss: "Dismiss"
     },
+    "common.fileDropzone": {
+        label: "Drop a file here, or click to browse",
+        choose: "Choose file",
+        chooseMany: "Choose files",
+        queued: "Waiting",
+        uploading: "Uploading",
+        done: "Uploaded",
+        failed: "Upload failed",
+        remove: "Remove {name}",
+        retry: "Retry {name}",
+        list: "Files",
+        wrongType: "This kind of file is not accepted",
+        tooLarge: "Larger than {limit}",
+        tooMany: "No more than {max} files",
+        tooManyOne: "No more than {max} file",
+        dismiss: "Dismiss {name}"
+    },
+    "common.skipLink": {
+        label: "Skip to main content"
+    },
     "common.thinking": {
         label: "Thinking",
         active: "Live",

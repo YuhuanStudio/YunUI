@@ -35,9 +35,21 @@ export interface SettingsShellProps {
     children: ReactNode;
     navigationLabel?: string;
     /**
-     * Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.
+     * Draws a close button. In a `Dialog`, hide the dialog's own so there is one.
      */
     onClose?: () => void;
+    /**
+     * `"heading"`: beside the heading of the navigation. `"corner"`: in the top right corner of the whole, over the
+     * content, where a window has it. On a phone both are the corner.
+     * @defaultValue "heading"
+     */
+    closePosition?: "heading" | "corner";
+    /**
+     * From which window width the navigation stands beside the content; below it, it is the picker of a phone. Raise it
+     * in an app with a sidebar of its own, which leaves the page less room than the window has.
+     * @defaultValue "sm"
+     */
+    sidebarFrom?: "sm" | "md" | "lg" | "xl";
     /** Name of the close button. @defaultValue "Close" */
     closeLabel?: string;
     /** Stands under the navigation (version, sign out); at the foot of the screen on a phone. */
@@ -46,6 +58,14 @@ export interface SettingsShellProps {
     sidebarClassName?: string;
     contentClassName?: string;
 }
+
+/** Written out: Tailwind reads classes, it does not run them. */
+const WIDE = {
+    sm: { show: "hidden sm:flex", hide: "sm:hidden" },
+    md: { show: "hidden md:flex", hide: "md:hidden" },
+    lg: { show: "hidden lg:flex", hide: "lg:hidden" },
+    xl: { show: "hidden xl:flex", hide: "xl:hidden" },
+} as const;
 
 /**
  * Canonical settings layout: grouped desktop navigation, compact mobile
@@ -60,7 +80,9 @@ export function SettingsShell({
     children,
     navigationLabel = "Settings",
     onClose,
+    closePosition = "heading",
     closeLabel = "Close",
+    sidebarFrom = "sm",
     footer,
     className,
     sidebarClassName,
@@ -75,19 +97,22 @@ export function SettingsShell({
             <X aria-hidden />
         </IconAction>
     );
+    const wide = WIDE[sidebarFrom];
+    const corner = closePosition === "corner";
     return (
-        <div className={cn("flex h-full min-h-0", className)}>
+        <div className={cn("relative flex h-full min-h-0", className)}>
             <aside
                 className={cn(
-                    "hidden w-56 shrink-0 flex-col bg-muted-soft sm:flex",
+                    "w-56 shrink-0 flex-col bg-muted-soft",
+                    wide.show,
                     sidebarClassName,
                 )}
             >
                 {/* the list's 12px and --row-x: the heading starts where the rows' text does */}
                 {/* the close button stays in the corner, level with the title, however tall the head is (a search field under it) */}
-                <div className={cn("flex shrink-0 items-start justify-between gap-2 pb-2 pl-6.5 pt-4", close ? "pr-3" : "pr-4")}>
+                <div className={cn("flex shrink-0 items-start justify-between gap-2 pb-2 pl-6.5 pt-4", close && !corner ? "pr-3" : "pr-4")}>
                     <div className="min-w-0 flex-1">{header}</div>
-                    {close}
+                    {!corner && close}
                 </div>
                 <nav
                     ref={pill.containerRef}
@@ -135,7 +160,15 @@ export function SettingsShell({
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <div className="shrink-0 px-4 pb-3 pt-4 sm:hidden">
+                {/* its own ground: the content may scroll under it */}
+                {corner && onClose && (
+                    <div className={cn("absolute right-3 top-3 z-10", wide.show)}>
+                        <IconAction label={closeLabel} size="md" onClick={onClose} className="bg-muted">
+                            <X aria-hidden />
+                        </IconAction>
+                    </div>
+                )}
+                <div className={cn("shrink-0 px-4 pb-3 pt-4", wide.hide)}>
                     <div className="mb-3 flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">{header}</div>
                         {close}
@@ -168,7 +201,7 @@ export function SettingsShell({
                 <div className={cn("min-h-0 flex-1 overflow-hidden", contentClassName)}>
                     {children}
                 </div>
-                {footer != null && <div className="shrink-0 px-4 py-3 sm:hidden">{footer}</div>}
+                {footer != null && <div className={cn("shrink-0 px-4 py-3", wide.hide)}>{footer}</div>}
             </div>
         </div>
     );

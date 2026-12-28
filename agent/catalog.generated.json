@@ -1453,7 +1453,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"ghost\" | \"red\" | \"amber\" | \"link\" | \"accent\" | \"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"brand\" | \"primary\" | undefined",
+          "type": "\"ghost\" | \"red\" | \"amber\" | \"link\" | \"accent\" | \"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"primary\" | \"brand\" | undefined",
           "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
           "source": "src/primitives/button.tsx",
           "default": "\"default\""
@@ -1868,6 +1868,117 @@
           "default": "the locale's initials"
         }
       ]
+    },
+    {
+      "entry": ".",
+      "name": "CalloutBlock",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/content/callout-block.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { CalloutBlock } from \"@yuhuanowo/yunui\";",
+      "description": "An aside in a text (note / tip / important / warning / caution / success): no box. The short line at the left, grown\nto the aside's height in the kind's colour and clear of any edge, then a glyph and a word in that ink and the text\nin ordinary ink. (A message of an app, not of an article, is an `Alert`.)",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "({ type, title, children, className, }: CalloutBlockProps): React.JSX.Element",
+      "props": "CalloutBlockProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "type",
+          "required": true,
+          "type": "CalloutType",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "CalloutBlockProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/content/callout-block.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { CalloutBlockProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        },
+        {
+          "name": "type",
+          "required": true,
+          "type": "CalloutType",
+          "description": "",
+          "source": "src/content/callout-block.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "CalloutType",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/content/callout-block.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { CalloutType } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": ".",
@@ -5494,7 +5605,7 @@
       "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSeparator } from \"@yuhuanowo/yunui\";",
-      "description": "Space between groups of menu items.",
+      "description": "A line between groups of menu items; before a `DropdownMenuLabel`, which brings its own, only the space.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6132,7 +6243,7 @@
           "route": "/docs/components/file-dropzone"
         }
       },
-      "signature": "({ onFiles, accept, multiple, disabled, icon, label, hint, children, className, maxSize, maxFiles, onReject, paste, items, onRemove, onRetry, locale, labels, }: FileDropzoneProps): JSX.Element",
+      "signature": "({ onFiles, accept, multiple, disabled, icon, variant, buttonProps, label: labelProp, hint, children, className, maxSize, maxFiles, onReject, paste, items, onRemove, onRetry, locale, labels, }: FileDropzoneProps): JSX.Element",
       "props": "FileDropzoneProps",
       "propsFields": [
         {
@@ -6141,6 +6252,14 @@
           "type": "string | undefined",
           "description": "`accept` attribute forwarded to the input (e.g. \"image/*,.wav\").",
           "source": "src/primitives/file-dropzone.tsx"
+        },
+        {
+          "name": "buttonProps",
+          "required": false,
+          "type": "Omit<ButtonProps & RefAttributes<HTMLButtonElement>, \"children\" | \"onClick\" | \"disabled\" | \"type\" | \"asChild\"> | undefined",
+          "description": "With `variant=\"button\"`: how the button looks.",
+          "source": "src/primitives/file-dropzone.tsx",
+          "default": "{ variant: \"outline\" }"
         },
         {
           "name": "children",
@@ -6195,7 +6314,7 @@
           "name": "labels",
           "required": false,
           "type": "FileDropzoneLabels | undefined",
-          "description": "",
+          "description": "Words of this one; left out, they come from the host's `useT(\"common.fileDropzone\")`, else English.",
           "source": "src/primitives/file-dropzone.tsx"
         },
         {
@@ -6261,6 +6380,14 @@
           "type": "boolean | undefined",
           "description": "Take files pasted anywhere on the page, except into a text field.",
           "source": "src/primitives/file-dropzone.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"button\" | \"zone\" | undefined",
+          "description": "`zone` is the dashed target; `button` is a plain button that opens the picker, for a row of actions. Both take the\nsame files, turn away the same ones with the same words, and take a drop.",
+          "source": "src/primitives/file-dropzone.tsx",
+          "default": "\"zone\""
         }
       ]
     },
@@ -6383,6 +6510,14 @@
           "source": "src/primitives/file-dropzone.tsx"
         },
         {
+          "name": "buttonProps",
+          "required": false,
+          "type": "Omit<ButtonProps & RefAttributes<HTMLButtonElement>, \"children\" | \"onClick\" | \"disabled\" | \"type\" | \"asChild\"> | undefined",
+          "description": "With `variant=\"button\"`: how the button looks.",
+          "source": "src/primitives/file-dropzone.tsx",
+          "default": "{ variant: \"outline\" }"
+        },
+        {
           "name": "children",
           "required": false,
           "type": "ReactNode",
@@ -6435,7 +6570,7 @@
           "name": "labels",
           "required": false,
           "type": "FileDropzoneLabels | undefined",
-          "description": "",
+          "description": "Words of this one; left out, they come from the host's `useT(\"common.fileDropzone\")`, else English.",
           "source": "src/primitives/file-dropzone.tsx"
         },
         {
@@ -6501,6 +6636,14 @@
           "type": "boolean | undefined",
           "description": "Take files pasted anywhere on the page, except into a text field.",
           "source": "src/primitives/file-dropzone.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"button\" | \"zone\" | undefined",
+          "description": "`zone` is the dashed target; `button` is a plain button that opens the picker, for a row of actions. Both take the\nsame files, turn away the same ones with the same words, and take a drop.",
+          "source": "src/primitives/file-dropzone.tsx",
+          "default": "\"zone\""
         }
       ]
     },
@@ -10507,9 +10650,17 @@
           "route": "/docs/components/number-input"
         }
       },
-      "signature": "(props: NumberInputProps & React.RefAttributes<HTMLInputElement>): React.ReactNode",
-      "props": "NumberInputProps & React.RefAttributes<HTMLInputElement>",
+      "signature": "<E extends boolean = false>(props: NumberInputProps<E> & React.RefAttributes<HTMLInputElement>): React.ReactNode",
+      "props": "NumberInputProps<E> & React.RefAttributes<HTMLInputElement>",
       "propsFields": [
+        {
+          "name": "allowEmpty",
+          "required": false,
+          "type": "E | undefined",
+          "description": "The field can be empty, as for a setting where empty means automatic. Stepping from empty starts at `min`, or 0.",
+          "source": "src/primitives/number-input.tsx",
+          "default": "false"
+        },
         {
           "name": "defaultValue",
           "required": false,
@@ -10548,8 +10699,8 @@
         {
           "name": "onChange",
           "required": false,
-          "type": "((value: number) => void) | undefined",
-          "description": "Called with the next clamped value.",
+          "type": "((value: Reported<E>) => void) | undefined",
+          "description": "Called with the next clamped value; with `allowEmpty`, with `undefined` when the text is deleted.",
           "source": "src/primitives/number-input.tsx"
         },
         {
@@ -10624,6 +10775,14 @@
       },
       "propsFields": [
         {
+          "name": "allowEmpty",
+          "required": false,
+          "type": "E | undefined",
+          "description": "The field can be empty, as for a setting where empty means automatic. Stepping from empty starts at `min`, or 0.",
+          "source": "src/primitives/number-input.tsx",
+          "default": "false"
+        },
+        {
           "name": "defaultValue",
           "required": false,
           "type": "number | undefined",
@@ -10661,8 +10820,8 @@
         {
           "name": "onChange",
           "required": false,
-          "type": "((value: number) => void) | undefined",
-          "description": "Called with the next clamped value.",
+          "type": "((value: Reported<E>) => void) | undefined",
+          "description": "Called with the next clamped value; with `allowEmpty`, with `undefined` when the text is deleted.",
           "source": "src/primitives/number-input.tsx"
         },
         {
@@ -11416,6 +11575,14 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "allowRepeat",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A value may be chosen more than once. A chosen row gets a button that adds it again and says how many there are;\npressing the row still removes it altogether, and each chip removes one.",
+          "source": "src/primitives/picker.tsx",
+          "default": "false"
+        },
+        {
           "name": "aria-label",
           "required": false,
           "type": "string | undefined",
@@ -11739,6 +11906,13 @@
       },
       "propsFields": [
         {
+          "name": "addAnother",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`allowRepeat`: the button on a chosen row that adds it once more.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "clear",
           "required": false,
           "type": "string | undefined",
@@ -11895,6 +12069,14 @@
           "type": "boolean | ((text: string) => boolean) | undefined",
           "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
           "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowRepeat",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A value may be chosen more than once. A chosen row gets a button that adds it again and says how many there are;\npressing the row still removes it altogether, and each chip removes one.",
+          "source": "src/primitives/picker.tsx",
+          "default": "false"
         },
         {
           "name": "aria-label",
@@ -12283,6 +12465,14 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "allowRepeat",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A value may be chosen more than once. A chosen row gets a button that adds it again and says how many there are;\npressing the row still removes it altogether, and each chip removes one.",
+          "source": "src/primitives/picker.tsx",
+          "default": "false"
+        },
+        {
           "name": "aria-label",
           "required": false,
           "type": "string | undefined",
@@ -12571,6 +12761,13 @@
           "required": false,
           "type": "boolean | ((text: string) => boolean) | undefined",
           "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowRepeat",
+          "required": false,
+          "type": "undefined",
+          "description": "",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -15594,6 +15791,80 @@
     },
     {
       "entry": ".",
+      "name": "SkipLink",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/skip-link.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { SkipLink } from \"@yuhuanowo/yunui\";",
+      "description": "The first thing Tab reaches on a page: out of sight until it has the focus, then above everything. It moves the\nfocus to its target, also one that cannot take the focus by itself, and leaves the address alone, so that a\nrouter that reads the hash is not disturbed. Put it before the header.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/skip-link.mdx",
+          "route": "/docs/components/skip-link"
+        }
+      },
+      "signature": "(props: SkipLinkProps & React.RefAttributes<HTMLAnchorElement>): React.ReactNode",
+      "props": "SkipLinkProps & React.RefAttributes<HTMLAnchorElement>",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What the link says.",
+          "source": "src/primitives/skip-link.tsx",
+          "default": "`useT(\"common.skipLink\")`, else \"Skip to main content\""
+        },
+        {
+          "name": "href",
+          "required": true,
+          "type": "`#${string}`",
+          "description": "The part of the page to go to, by its id: `#main-content`.",
+          "source": "src/primitives/skip-link.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "SkipLinkProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/skip-link.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SkipLinkProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What the link says.",
+          "source": "src/primitives/skip-link.tsx",
+          "default": "`useT(\"common.skipLink\")`, else \"Skip to main content\""
+        },
+        {
+          "name": "href",
+          "required": true,
+          "type": "`#${string}`",
+          "description": "The part of the page to go to, by its id: `#main-content`.",
+          "source": "src/primitives/skip-link.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "Slider",
       "kind": "component",
       "typeOnly": false,
@@ -16718,7 +16989,7 @@
       "source": "src/primitives/chip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { StatusIndicator } from \"@yuhuanowo/yunui\";",
-      "description": "A small colored status dot with an optional label (e.g. provider online/offline).",
+      "description": "A small colored status mark with optional words beside it (e.g. provider online/offline).",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -16729,14 +17000,28 @@
           "route": "/docs/components/status-indicator"
         }
       },
-      "signature": "({ status, pulse, className, children, ...props }: StatusIndicatorProps): React.JSX.Element",
+      "signature": "({ status, pulse, shape, label, className, children, ...props }: StatusIndicatorProps): React.JSX.Element",
       "props": "StatusIndicatorProps",
       "propsFields": [
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the mark means: its tooltip and accessible name. A mark without one is decoration.",
+          "source": "src/primitives/chip.tsx"
+        },
         {
           "name": "pulse",
           "required": false,
           "type": "boolean | undefined",
           "description": "Add a pulsing halo to signal \"live\".",
+          "source": "src/primitives/chip.tsx"
+        },
+        {
+          "name": "shape",
+          "required": false,
+          "type": "\"dot\" | \"ring\" | \"paused\" | \"dash\" | undefined",
+          "description": "A form that says the state without its colour: a full `dot`, an empty `ring`, two bars for `paused` (it can\nwait) or a `dash` (cancelled, nothing). All take the same 8px box. Without it, the small 6px dot.",
           "source": "src/primitives/chip.tsx"
         },
         {
@@ -17361,15 +17646,25 @@
       "source": "src/primitives/table.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TableRow } from \"@yuhuanowo/yunui\";",
-      "description": "Table row (`<tr>`) with a hover fill, which its cells paint so that it has corners.",
+      "description": "Table row (`<tr>`). One that can be pressed has a hover fill, which its cells paint so that it has corners.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
-      "props": "React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>",
+      "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean; } & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
+      "props": "React.HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean; } & React.RefAttributes<HTMLTableRowElement>",
+      "propsFields": [
+        {
+          "name": "interactive",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fill the row under the pointer. Pass `true` where something else makes the row pressable, `false` to\nkeep a pressable one still.",
+          "source": "src/primitives/table.tsx",
+          "default": "true with `onClick`, `onDoubleClick`, `onContextMenu` or `tabIndex`"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -18502,6 +18797,14 @@
           "source": "src/primitives/toolbar.tsx"
         },
         {
+          "name": "surface",
+          "required": false,
+          "type": "\"bar\" | \"capsules\" | undefined",
+          "description": "`capsules` gives each child a surface of its own, all of one height, for a bar that floats over scrolling\ncontent; the space between them lets presses through. `variant` then has no say. Wrap several controls in a\nfragment or an element to keep them on one capsule.",
+          "source": "src/primitives/toolbar.tsx",
+          "default": "\"bar\""
+        },
+        {
           "name": "variant",
           "required": false,
           "type": "\"floating\" | \"inline\" | undefined",
@@ -18666,6 +18969,14 @@
           "source": "src/primitives/toolbar.tsx"
         },
         {
+          "name": "surface",
+          "required": false,
+          "type": "\"bar\" | \"capsules\" | undefined",
+          "description": "`capsules` gives each child a surface of its own, all of one height, for a bar that floats over scrolling\ncontent; the space between them lets presses through. `variant` then has no say. Wrap several controls in a\nfragment or an element to keep them on one capsule.",
+          "source": "src/primitives/toolbar.tsx",
+          "default": "\"bar\""
+        },
+        {
           "name": "variant",
           "required": false,
           "type": "\"floating\" | \"inline\" | undefined",
@@ -18763,15 +19074,25 @@
       "source": "src/primitives/table.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tr } from \"@yuhuanowo/yunui\";",
-      "description": "Table row (`<tr>`) with a hover fill, which its cells paint so that it has corners.",
+      "description": "Table row (`<tr>`). One that can be pressed has a hover fill, which its cells paint so that it has corners.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
-      "props": "React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>",
+      "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean; } & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
+      "props": "React.HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean; } & React.RefAttributes<HTMLTableRowElement>",
+      "propsFields": [
+        {
+          "name": "interactive",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fill the row under the pointer. Pass `true` where something else makes the row pressable, `false` to\nkeep a pressable one still.",
+          "source": "src/primitives/table.tsx",
+          "default": "true with `onClick`, `onDoubleClick`, `onContextMenu` or `tabIndex`"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -19912,14 +20233,14 @@
       "source": "src/lib/format.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import { formatBytes } from \"@yuhuanowo/yunui\";",
-      "description": "1_536_000 → \"1.5 MB\", in the locale's digits and unit names. Steps of 1000, as file managers count.",
+      "description": "1_536_000 → \"1.5 MB\", in the locale's digits and unit names. Steps of 1000, as file managers count; `base: 1024`\nsteps by 1024 and still writes KB, MB, GB, as macOS states memory.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
         }
       },
-      "signature": "(bytes: number, locale?: string): string"
+      "signature": "(bytes: number, locale?: string, { base }?: { base?: 1000 | 1024; }): string"
     },
     {
       "entry": ".",
@@ -19954,6 +20275,23 @@
         }
       },
       "signature": "(input: DateInput, locale?: string): string"
+    },
+    {
+      "entry": ".",
+      "name": "formatDuration",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/lib/format.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { formatDuration } from \"@yuhuanowo/yunui\";",
+      "description": "One short reading of a length of time, for tables and panels: \"40 ms\", \"2.4 s\", \"2m 5s\", \"1h 6m\", in the locale's\nunit names. From a minute on, whole seconds; from an hour on, whole minutes.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(ms: number, locale?: string): string"
     },
     {
       "entry": ".",
@@ -20090,6 +20428,23 @@
         }
       },
       "signature": "(nodes: TreeNode[], { ids, parentId, index }: TreeMove): TreeNode[]"
+    },
+    {
+      "entry": ".",
+      "name": "parseCalloutType",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/content/callout-block.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { parseCalloutType } from \"@yuhuanowo/yunui\";",
+      "description": "Parse a GitHub-style callout marker (`[!NOTE] optional title`) from the first\nline of a blockquote. Returns `{ type: null }` when the line isn't a callout.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(text: string): { type: CalloutType | null; title: string | null; }"
     },
     {
       "entry": ".",
@@ -22093,6 +22448,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "onSourceSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source in the \"N sources\" list was chosen (see `ChatSources`' `onSelect`); its link is still followed.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "parts",
           "required": false,
           "type": "readonly AgentReplyPart[] | undefined",
@@ -22469,6 +22831,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onSourceSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source in the \"N sources\" list was chosen (see `ChatSources`' `onSelect`); its link is still followed.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -24639,6 +25008,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "onSourceSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source in the \"N sources\" list was chosen (see `ChatSources`' `onSelect`); its link is still followed.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "parts",
           "required": false,
           "type": "readonly AgentReplyPart[] | undefined",
@@ -24847,6 +25223,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onSourceSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source in the \"N sources\" list was chosen (see `ChatSources`' `onSelect`); its link is still followed.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -36526,7 +36909,7 @@
           "route": "/docs"
         }
       },
-      "signature": "(): { value: string; label: string; }[]"
+      "signature": "({ all }?: { all?: boolean; }): { value: string; label: string; }[]"
     },
     {
       "entry": "./ai",
@@ -36837,7 +37220,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, sendWhileLoading, disabled, placeholder, queue, longPaste, quote, attachments, toolbar, attach, tools, addItems, meter, onVoice, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, modelFooter, modelAnchorRef, dragging: draggingProp, onDraggingChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, sendWhileLoading, disabled, keepPickers, placeholder, queue, longPaste, quote, attachments, toolbar, attach, tools, addItems, meter, onVoice, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, modelFooter, modelAnchorRef, dragging: draggingProp, onDraggingChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -36910,6 +37293,14 @@
           "type": "ChatComposerEffort | undefined",
           "description": "Reasoning effort, beside the model. Leave it out for a model that has none.",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "keepPickers",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "While `disabled`, the model, effort and permission pickers still work: a chat whose setup is chosen before it\nstarts. The field, send and everything else stay off.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "false"
         },
         {
           "name": "labels",
@@ -38270,6 +38661,14 @@
           "type": "ChatComposerEffort | undefined",
           "description": "Reasoning effort, beside the model. Leave it out for a model that has none.",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "keepPickers",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "While `disabled`, the model, effort and permission pickers still work: a chat whose setup is chosen before it\nstarts. The field, send and everything else stay off.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "false"
         },
         {
           "name": "labels",
@@ -40451,8 +40850,8 @@
           "route": "/docs/chat/chat-sources"
         }
       },
-      "signature": "({ sources, open, defaultOpen, onOpenChange, labels, leading, trailing, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">): React.JSX.Element | null",
-      "props": "ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">",
+      "signature": "({ sources, open, defaultOpen, onOpenChange, labels, leading, trailing, onSelect, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\" | \"onSelect\">): React.JSX.Element | null",
+      "props": "ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\" | \"onSelect\">",
       "propsFields": [
         {
           "name": "className",
@@ -40487,6 +40886,13 @@
           "required": false,
           "type": "((open: boolean) => void) | undefined",
           "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source was chosen: a plain press on its link, which is still followed, so a dialog the chat is in can close. A\npress that opens it elsewhere (with a modifier key or the middle button) is not reported. With it a source\nwithout a link is a button.",
           "source": "src/chat/chat-sources.tsx"
         },
         {
@@ -40594,6 +41000,13 @@
           "required": false,
           "type": "((open: boolean) => void) | undefined",
           "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": false,
+          "type": "((source: StreamingSource) => void) | undefined",
+          "description": "A source was chosen: a plain press on its link, which is still followed, so a dialog the chat is in can close. A\npress that opens it elsewhere (with a modifier key or the middle button) is not reported. With it a source\nwithout a link is a button.",
           "source": "src/chat/chat-sources.tsx"
         },
         {
@@ -44988,6 +45401,13 @@
           "source": "src/chat/conversation-list.tsx"
         },
         {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A quiet second line under the title: how many messages, the model, the time. One line, cut where it ends. While a\nsearch shows the words it found, those stand here instead.",
+          "source": "src/chat/conversation-list.tsx"
+        },
+        {
           "name": "pinned",
           "required": false,
           "type": "boolean | undefined",
@@ -46500,7 +46920,7 @@
           "route": "/docs/patterns/audio-player"
         }
       },
-      "signature": "({ src, title, downloadName, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): JSX.Element",
+      "signature": "({ ref, onTimeUpdate, src, title, downloadName, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): JSX.Element",
       "props": "AudioPlayerProps",
       "propsFields": [
         {
@@ -46532,10 +46952,24 @@
           "source": "src/patterns/audio-player.tsx"
         },
         {
+          "name": "onTimeUpdate",
+          "required": false,
+          "type": "((seconds: number) => void) | undefined",
+          "description": "The position in seconds, as the sound reports it: about four times a second while it plays, and after a seek.",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
           "name": "peaks",
           "required": false,
           "type": "readonly number[] | undefined",
           "description": "Loudness 0..1 along the sound: the seek bar becomes its waveform.",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "Ref<AudioPlayerHandle> | undefined",
+          "description": "`ref.current.seek(seconds)`, as when a line of a transcript is pressed.",
           "source": "src/patterns/audio-player.tsx"
         },
         {
@@ -46557,6 +46991,31 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Without `peaks`: work them out from the file once the player is in view. The file is fetched a second time, so its\naddress has to allow that; where it cannot be read the plain seek bar stays.",
+          "source": "src/patterns/audio-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "AudioPlayerHandle",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/audio-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { AudioPlayerHandle } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "What a `ref` on the player gives.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "seek",
+          "required": true,
+          "type": "(seconds: number) => void",
+          "description": "Moves to this many seconds from the start, held inside the sound once its length is known.",
           "source": "src/patterns/audio-player.tsx"
         }
       ]
@@ -46606,10 +47065,24 @@
           "source": "src/patterns/audio-player.tsx"
         },
         {
+          "name": "onTimeUpdate",
+          "required": false,
+          "type": "((seconds: number) => void) | undefined",
+          "description": "The position in seconds, as the sound reports it: about four times a second while it plays, and after a seek.",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
           "name": "peaks",
           "required": false,
           "type": "readonly number[] | undefined",
           "description": "Loudness 0..1 along the sound: the seek bar becomes its waveform.",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "Ref<AudioPlayerHandle> | undefined",
+          "description": "`ref.current.seek(seconds)`, as when a line of a transcript is pressed.",
           "source": "src/patterns/audio-player.tsx"
         },
         {
@@ -48896,6 +49369,14 @@
           "default": "true"
         },
         {
+          "name": "rowHeight",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Height of every row in px, empty slots included. Content taller than it still makes its row grow.",
+          "source": "src/patterns/data-table.tsx",
+          "default": "40"
+        },
+        {
           "name": "rowId",
           "required": false,
           "type": "((row: Row) => string) | undefined",
@@ -48919,10 +49400,17 @@
           "source": "src/patterns/data-table.tsx"
         },
         {
+          "name": "rowProps",
+          "required": false,
+          "type": "((row: Row) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, unknown>) | undefined",
+          "description": "Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's\nown, and `onClick` runs before `onRowClick` (`preventDefault` stops it).",
+          "source": "src/patterns/data-table.tsx"
+        },
+        {
           "name": "rows",
           "required": true,
-          "type": "Row[]",
-          "description": "",
+          "type": "(Row | null)[]",
+          "description": "`null` is an empty slot: it keeps the height of a row, the keyboard skips it and screen readers do not see it.\nSorting and filtering leave it where it is.",
           "source": "src/patterns/data-table.tsx"
         },
         {
@@ -49033,6 +49521,13 @@
           "source": "src/patterns/data-table.tsx"
         },
         {
+          "name": "hideBelow",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Left out while the table itself is narrower than this, in px. Ignored while rows are cards.",
+          "source": "src/patterns/data-table.tsx"
+        },
+        {
           "name": "hideable",
           "required": false,
           "type": "boolean | undefined",
@@ -49066,9 +49561,9 @@
           "name": "minWidth",
           "required": false,
           "type": "number | undefined",
-          "description": "Narrowest it can be resized to.",
+          "description": "Narrowest it can be resized to; beside `width: \"content\"` columns, the least a column without a width keeps.",
           "source": "src/patterns/data-table.tsx",
-          "default": "80"
+          "default": "80 to resize, 160 beside content columns"
         },
         {
           "name": "pending",
@@ -49091,7 +49586,7 @@
           "type": "boolean | undefined",
           "description": "",
           "source": "src/patterns/data-table.tsx",
-          "default": "true"
+          "default": "true, false for a `width: \"content\"` column"
         },
         {
           "name": "sortValue",
@@ -49118,8 +49613,8 @@
         {
           "name": "width",
           "required": false,
-          "type": "number | undefined",
-          "description": "Width in px. Columns without one share the room that is left.",
+          "type": "number | \"content\" | undefined",
+          "description": "Width in px, or `\"content\"`: as wide as its widest value and heading, never cut. Columns without one share the\nroom that is left. A content column is not resized by hand. In a windowed table (from 100 rows) it is measured\nfrom the rows drawn so far and only grows.",
           "source": "src/patterns/data-table.tsx"
         }
       ]
@@ -49645,6 +50140,14 @@
           "default": "true"
         },
         {
+          "name": "rowHeight",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Height of every row in px, empty slots included. Content taller than it still makes its row grow.",
+          "source": "src/patterns/data-table.tsx",
+          "default": "40"
+        },
+        {
           "name": "rowId",
           "required": false,
           "type": "((row: Row) => string) | undefined",
@@ -49668,10 +50171,17 @@
           "source": "src/patterns/data-table.tsx"
         },
         {
+          "name": "rowProps",
+          "required": false,
+          "type": "((row: Row) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, unknown>) | undefined",
+          "description": "Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's\nown, and `onClick` runs before `onRowClick` (`preventDefault` stops it).",
+          "source": "src/patterns/data-table.tsx"
+        },
+        {
           "name": "rows",
           "required": true,
-          "type": "Row[]",
-          "description": "",
+          "type": "(Row | null)[]",
+          "description": "`null` is an empty slot: it keeps the height of a row, the keyboard skips it and screen readers do not see it.\nSorting and filtering leave it where it is.",
           "source": "src/patterns/data-table.tsx"
         },
         {
@@ -53655,7 +54165,7 @@
           "route": "/docs/patterns/metric-bar"
         }
       },
-      "signature": "({ icon, label, value, percentage, color, className }: MetricBarProps): JSX.Element",
+      "signature": "({ icon, label, value, valueWidth, percentage, color, className }: MetricBarProps): JSX.Element",
       "props": "MetricBarProps",
       "propsFields": [
         {
@@ -53698,6 +54208,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Right-aligned value (e.g. \"120 credits\").",
+          "source": "src/patterns/metric-bar.tsx"
+        },
+        {
+          "name": "valueWidth",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Room kept for the value, so that new digits move nothing: a number is in `ch`, a string is any CSS width.\nThe value stands at its end.",
           "source": "src/patterns/metric-bar.tsx"
         }
       ]
@@ -53758,6 +54275,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Right-aligned value (e.g. \"120 credits\").",
+          "source": "src/patterns/metric-bar.tsx"
+        },
+        {
+          "name": "valueWidth",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Room kept for the value, so that new digits move nothing: a number is in `ch`, a string is any CSS width.\nThe value stands at its end.",
           "source": "src/patterns/metric-bar.tsx"
         }
       ]
@@ -56848,7 +57372,7 @@
           "route": "/docs/patterns/settings-shell"
         }
       },
-      "signature": "({ header, groups, value, onValueChange, children, navigationLabel, onClose, closeLabel, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): JSX.Element",
+      "signature": "({ header, groups, value, onValueChange, children, navigationLabel, onClose, closePosition, closeLabel, sidebarFrom, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): JSX.Element",
       "props": "SettingsShellProps",
       "propsFields": [
         {
@@ -56872,6 +57396,14 @@
           "description": "Name of the close button.",
           "source": "src/patterns/settings-shell.tsx",
           "default": "\"Close\""
+        },
+        {
+          "name": "closePosition",
+          "required": false,
+          "type": "\"heading\" | \"corner\" | undefined",
+          "description": "`\"heading\"`: beside the heading of the navigation. `\"corner\"`: in the top right corner of the whole, over the\ncontent, where a window has it. On a phone both are the corner.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"heading\""
         },
         {
           "name": "contentClassName",
@@ -56912,7 +57444,7 @@
           "name": "onClose",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.",
+          "description": "Draws a close button. In a `Dialog`, hide the dialog's own so there is one.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {
@@ -56928,6 +57460,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "sidebarFrom",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
+          "description": "From which window width the navigation stands beside the content; below it, it is the picker of a phone. Raise it\nin an app with a sidebar of its own, which leaves the page less room than the window has.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"sm\""
         },
         {
           "name": "value",
@@ -56977,6 +57517,14 @@
           "default": "\"Close\""
         },
         {
+          "name": "closePosition",
+          "required": false,
+          "type": "\"heading\" | \"corner\" | undefined",
+          "description": "`\"heading\"`: beside the heading of the navigation. `\"corner\"`: in the top right corner of the whole, over the\ncontent, where a window has it. On a phone both are the corner.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"heading\""
+        },
+        {
           "name": "contentClassName",
           "required": false,
           "type": "string | undefined",
@@ -57015,7 +57563,7 @@
           "name": "onClose",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.",
+          "description": "Draws a close button. In a `Dialog`, hide the dialog's own so there is one.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {
@@ -57031,6 +57579,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "sidebarFrom",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
+          "description": "From which window width the navigation stands beside the content; below it, it is the picker of a phone. Raise it\nin an app with a sidebar of its own, which leaves the page less room than the window has.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"sm\""
         },
         {
           "name": "value",
@@ -58525,7 +59081,7 @@
           "route": "/docs/patterns/stat-card"
         }
       },
-      "signature": "({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, className }: StatCardProps): JSX.Element",
+      "signature": "({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, wrapSubtext, className }: StatCardProps): JSX.Element",
       "props": "StatCardProps",
       "propsFields": [
         {
@@ -58604,6 +59160,14 @@
           "type": "boolean | undefined",
           "description": "",
           "source": "src/patterns/stat-card.tsx"
+        },
+        {
+          "name": "wrapSubtext",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis.",
+          "source": "src/patterns/stat-card.tsx",
+          "default": "false"
         }
       ]
     },
@@ -58730,9 +59294,16 @@
           "route": "/docs/patterns/status-island"
         }
       },
-      "signature": "({ open, onClose, anchorRef, label, width, children, className }: StatusIslandProps): ReactPortal | null",
+      "signature": "({ open, onClose, anchorRef, label, width, motion, anchorGroupRef, children, className }: StatusIslandProps): ReactPortal | null",
       "props": "StatusIslandProps",
       "propsFields": [
+        {
+          "name": "anchorGroupRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "Holds the triggers the card moves between: a press inside it is not \"outside\".",
+          "source": "src/patterns/status-island.tsx"
+        },
         {
           "name": "anchorRef",
           "required": true,
@@ -58760,6 +59331,14 @@
           "type": "string",
           "description": "Accessible name of the card.",
           "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "motion",
+          "required": false,
+          "type": "\"scale\" | \"morph\" | undefined",
+          "description": "How the card comes and goes. `morph` grows it out of the trigger's own rounded rectangle, upwards or downwards\nby where there is room, and carries it over when `anchorRef` moves to another trigger while open. With less\nmotion asked for, it only fades.",
+          "source": "src/patterns/status-island.tsx",
+          "default": "\"scale\""
         },
         {
           "name": "onClose",
@@ -59281,6 +59860,13 @@
       },
       "propsFields": [
         {
+          "name": "anchorGroupRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "Holds the triggers the card moves between: a press inside it is not \"outside\".",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
           "name": "anchorRef",
           "required": true,
           "type": "RefObject<HTMLElement | null>",
@@ -59307,6 +59893,14 @@
           "type": "string",
           "description": "Accessible name of the card.",
           "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "motion",
+          "required": false,
+          "type": "\"scale\" | \"morph\" | undefined",
+          "description": "How the card comes and goes. `morph` grows it out of the trigger's own rounded rectangle, upwards or downwards\nby where there is room, and carries it over when `anchorRef` moves to another trigger while open. With less\nmotion asked for, it only fades.",
+          "source": "src/patterns/status-island.tsx",
+          "default": "\"scale\""
         },
         {
           "name": "onClose",
@@ -60383,7 +60977,7 @@
           "route": "/docs/patterns/trace-timeline"
         }
       },
-      "signature": "({ tracks, spans, markers, duration, formatTime, label, title, surface, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): JSX.Element",
+      "signature": "({ tracks, spans, markers, duration, formatTime, label, title, surface, labels, minWidth, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): JSX.Element",
       "props": "TraceTimelineProps",
       "propsFields": [
         {
@@ -60447,6 +61041,13 @@
           "required": false,
           "type": "TraceMarker[] | undefined",
           "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "minWidth",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Least width of the plot: a number is px, a string any CSS length. A narrower column scrolls it sideways; without\none the plot fits the room it has.",
           "source": "src/patterns/trace-timeline.tsx"
         },
         {
@@ -60676,6 +61277,13 @@
           "source": "src/patterns/trace-timeline.tsx"
         },
         {
+          "name": "minWidth",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Least width of the plot: a number is px, a string any CSS length. A narrower column scrolls it sideways; without\none the plot fits the room it has.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
           "name": "onExpandedChange",
           "required": false,
           "type": "((ids: string[]) => void) | undefined",
@@ -60778,9 +61386,16 @@
           "route": "/docs/patterns/unsaved-bar"
         }
       },
-      "signature": "({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, labels, className }: UnsavedBarProps): JSX.Element",
+      "signature": "({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, actions, labels, className }: UnsavedBarProps): JSX.Element",
       "props": "UnsavedBarProps",
       "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "ReactNode",
+          "description": "More buttons, between Discard and Save: a preview of what would change, say. Use `size=\"sm\"`.",
+          "source": "src/patterns/action-bar.tsx"
+        },
         {
           "name": "changes",
           "required": false,
@@ -60952,6 +61567,13 @@
         }
       },
       "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "ReactNode",
+          "description": "More buttons, between Discard and Save: a preview of what would change, say. Use `size=\"sm\"`.",
+          "source": "src/patterns/action-bar.tsx"
+        },
         {
           "name": "changes",
           "required": false,
@@ -61589,14 +62211,14 @@
       "source": "src/patterns/data-table.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { sortRows } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "Rows in the order a sort asks for; rows without a value come last either way.",
+      "description": "Rows in the order a sort asks for; rows without a value come last either way. A `null` slot stays where it is.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
           "route": "/docs/patterns"
         }
       },
-      "signature": "<Row>(rows: Row[], columns: DataTableColumn<Row>[], sort: DataTableSort): Row[]"
+      "signature": "<Row, Slot extends Row | null = Row>(rows: Slot[], columns: DataTableColumn<Row>[], sort: DataTableSort): Slot[]"
     },
     {
       "entry": "./patterns",

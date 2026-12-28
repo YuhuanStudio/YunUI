@@ -732,8 +732,11 @@ summary {
     transform var(--dur-base) var(--ease-standard);
 }
 
+/* Only what can be pressed answers the pointer: `.card-interactive`, or a card that is itself a link or a button. */
 @media (hover: hover) {
-.card:hover {
+a.card:hover,
+button.card:hover,
+.card[role="button"]:hover {
   border-color: var(--border-default);
   box-shadow: var(--shadow-sm);
 }
@@ -750,6 +753,7 @@ summary {
 
 @media (hover: hover) {
 .card-interactive:hover {
+  border-color: var(--border-default);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
@@ -1218,13 +1222,25 @@ select.input:focus,
   --row-fill: transparent;
 }
 @media (hover: hover) {
-  .yunui-data-table .yunui-dt-row:hover {
+  /* a table that is only read stays still, as `TableRow` does */
+  .yunui-data-table .yunui-dt-row[data-answers]:hover {
     --row-fill: var(--color-hover);
   }
 }
 .yunui-data-table table:not([data-locked]) .yunui-dt-row > .yunui-dt-end {
   border-start-end-radius: var(--radius-xl);
   border-end-end-radius: var(--radius-xl);
+}
+/* `width: "content"`: the other columns give up their width to it, and cut their own text. */
+.yunui-data-table table[data-fit]:not([data-locked]) .yunui-dt-row > .yunui-dt-cut {
+  max-width: 0;
+}
+.yunui-data-table th[data-whole] > .hit-area {
+  max-width: none;
+}
+/* an empty slot keeps the room of a row */
+.yunui-data-table .yunui-dt-room {
+  padding: 0;
 }
 /* the header stays at the top of its own scroll, and pinned cells hide what passes behind them */
 .yunui-data-table .yunui-dt-head .yunui-dt-cell {
@@ -1404,7 +1420,9 @@ select.input:focus,
   .yunui-data-table-cards .yunui-dt-narrow {
     display: inline;
   }
-  .yunui-data-table-cards .yunui-dt-body {
+  .yunui-data-table-cards .yunui-dt-body,
+  .yunui-data-table-cards .yunui-dt-slot,
+  .yunui-data-table-cards .yunui-dt-room {
     display: block;
   }
   .yunui-data-table-cards .yunui-dt-row {
@@ -1436,6 +1454,7 @@ select.input:focus,
     clip-path: none;
     /* over the cell's own utilities: on a card it is a piece of a line */
     height: auto !important;
+    max-width: none !important;
     padding: 0 !important;
     text-align: start !important;
   }
@@ -1702,7 +1721,8 @@ select.input option,
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--text-tertiary);
+  /* a row is what is read: full ink, its glyph a step back. The heading over it is the quiet one (`.row-heading`). */
+  color: var(--text-primary);
   border-radius: var(--radius-xl);
   transition:
     background-color var(--dur-fast) var(--ease-standard),
@@ -1712,6 +1732,23 @@ select.input option,
     opacity var(--dur-fast) var(--ease-standard),
     transform var(--dur-instant) var(--ease-standard);
   white-space: nowrap;
+}
+
+/* Asked of the glyphs alone (`.lucide`), not of every svg on the page.
+   A glyph with a colour of its own keeps it, and so does one in a row that has one ("Delete") */
+.nav-item > .lucide:not([class*="text-"]),
+.dropdown-item:not([class*="text-"]) > .lucide:not([class*="text-"]) {
+  color: var(--text-tertiary);
+}
+.nav-item.active > .lucide:not([class*="text-"]),
+.dropdown-item.active:not([class*="text-"]) > .lucide:not([class*="text-"]) {
+  color: var(--text-primary);
+}
+@media (hover: hover) {
+.nav-item:hover > .lucide:not([class*="text-"]),
+.dropdown-item:hover:not([class*="text-"]) > .lucide:not([class*="text-"]) {
+  color: var(--text-primary);
+}
 }
 
 .nav-item > span {
@@ -1937,10 +1974,12 @@ select.input option,
     overflow: hidden;
     min-height: 2.25rem;
   }
+  /* no room for the words: their line divides the groups */
   .yunui-sidebar-rail .nav-section {
     overflow: hidden;
     white-space: nowrap;
-    color: transparent;
+    gap: 0;
+    font-size: 0;
   }
   /* the logo stands over the icons' column */
   .yunui-sidebar-rail .yunui-sidebar-brand {
@@ -1979,10 +2018,47 @@ select.input option,
   }
 }
 
+/* The heading of a group of rows, in a sidebar and in a menu alike: small, quiet, and a line from its last letter to the
+   edge, which says where one group ends and the next begins. */
+.row-heading,
 .nav-section {
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.row-heading::after,
+.nav-section::after,
+.row-rule::after {
+  content: "";
+  flex: 1 1 0.75rem;
+  min-width: 0.75rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--text-primary) 11%, transparent);
+}
+/* what stands at the end of a heading (a button) comes after the line */
+.nav-section > .nav-section-end {
+  order: 1;
+}
+/* A group with no heading: the line alone. Before a heading it would be the second one, and only the room is left. */
+.row-rule {
+  display: flex;
+  align-items: center;
+  height: 0.5625rem;
+  padding-inline: var(--row-x);
+}
+.row-rule:has(+ .row-heading)::after,
+.row-rule:has(+ [role="group"] > .row-heading:first-child)::after {
+  content: none;
+}
+/* and right after one it says nothing the heading's own line has not said */
+.row-heading + .row-rule {
+  display: none;
+}
+
+.nav-section {
+  font-size: 0.6875rem;
   line-height: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   /* --text-tertiary, not --text-muted — the third place in this file to need
      the same correction. In dark, --text-muted (#52525b) on --bg-base is
      2.57:1, and this is 10px uppercase, which WCAG gives no small-text
@@ -2296,7 +2372,7 @@ select.input option,
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   border-radius: var(--radius-xl);
   transition:
     background-color var(--dur-fast) var(--ease-standard),
@@ -3461,7 +3537,6 @@ body,
 /* Sidebar section labels: sentence case at 12, not 10px capitals. */
 [data-yunui-density="compact"] .nav-section {
   font-size: 0.75rem;
-  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -3488,6 +3563,10 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+[data-yunui-density="compact"] .yunui-stat-sub[data-wrap] {
+  overflow: visible;
+  white-space: normal;
 }
 /* Fine print (pills, chart legend and readout, detail units, trace labels) is
    hard-coded at 10 to 11px by default; the density scale lifts it to 12. Chart
@@ -3962,7 +4041,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 :root {
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
-  --chart-3: #1baf7a;
+  --chart-3: #0f9480;
   --chart-4: #eda100;
   --chart-5: #e87ba4;
   --chart-6: #008300;

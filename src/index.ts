@@ -78,7 +78,7 @@ export { ScrollFade, SCROLL_FADE_DEPTH, hasMoreBelow, type ScrollFadeProps } fro
 export { balancedBreaks } from "./lib/balanced-breaks";
 export { FileDropzone, type FileDropzoneProps, type FileDropzoneLabels, type FileRefusal, type RefusedFile } from "./primitives/file-dropzone";
 export { type UploadItem } from "./primitives/file-list";
-export { formatBytes } from "./lib/format";
+export { formatBytes, formatDuration } from "./lib/format";
 export {
   AreaChart,
   type AreaChartProps,
@@ -151,3 +151,5 @@ export {
 } from "./primitives/command-palette";
 export { SortableList, type SortableListProps, type SortableListLabels } from "./primitives/sortable-list";
 export { useReorder, type UseReorder, type UseReorderOptions, type ReorderMove, type ReorderLabels, type ReorderItemProps, type ReorderHandleProps } from "./lib/use-reorder";
+// Also in `/content`; from here a page that only shows a callout does not reach the markdown renderer.
+export { CalloutBlock, parseCalloutType, type CalloutBlockProps, type CalloutType } from "./content/callout-block";

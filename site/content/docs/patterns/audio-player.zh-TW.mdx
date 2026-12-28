@@ -33,6 +33,17 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <WaveformDemo lang="zh-TW" />
 </ComponentPreview>
 
+## 跟讀
+
+`onTimeUpdate(seconds)` 回報播放位置，`ref.current.seek(seconds)` 跳到指定秒數，逐字稿要標出正在說的段落、點一下跳過去就用這兩個。位置請存在 ref 或用到它的清單裡，不要放在播放器上層。
+
+```tsx
+const player = useRef<AudioPlayerHandle>(null);
+
+<AudioPlayer ref={player} src={url} onTimeUpdate={(t) => setSpoken(segmentAt(t))} />
+<button onClick={() => player.current?.seek(segment.start)}>{segment.text}</button>
+```
+
 ## 屬性
 
 <PropsTable name="AudioPlayer" />

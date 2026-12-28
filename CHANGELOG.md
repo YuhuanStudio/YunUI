@@ -11,8 +11,27 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Upgrading from 0.2.21
+
+The look is new throughout, so go through your screens once. No import path changed. What to check, most likely first:
+
+1. **Heights and corners.** Buttons, fields and tabs are capsules and smaller (`md` is 36 px, was 43); cards turn on 18 px. `rounded-xl` / `2xl` / `3xl` in your own markup are now 12 / 18 / 24 px.
+2. **Rows.** Rows of sidebars and menus are in full ink, their headings quiet with a line. The chosen row has the line at its left and no check mark. If you had dimmed rows or drawn separators yourself, take that out.
+3. **Hover.** A `TableRow`, a `DataTable` row and a `.card` that cannot be pressed no longer answer the pointer. `interactive` on the row, or `card-interactive`, brings it back.
+4. **Class names that are gone** are listed under Removed. Search your code for them.
+5. **Tests.** `SegmentedSelect` is a tab list, model menus have `role="option"`, `IDBadge` holds its text twice, and `Steps` have no numbers. A change of theme has no transition to wait for. The menus of `ChatComposer` are fetched, so a test that opens one right after `render` has to await it.
+6. **Page scrolling.** The stylesheet no longer sets `scroll-behavior: smooth`. Add it to your own CSS if you want it.
+7. **Icons.** The default `iconBasePath` follows the new version. If you serve them yourself, run `npx yunui icons public/icons` again: some files are new and some changed under the same name.
+8. **Vite and Rolldown.** Every component is a chunk of its own. A build that groups vendor code by importer can end up with a hundred small files per page; group what every page loads anyway: `codeSplitting: { groups: [{ test: /node_modules/, tags: ["$initial"] }] }`. Next.js needs nothing.
+9. **`rehype-katex`** is no longer a peer dependency; remove it if nothing else of yours uses it.
+
 ### Changed
 
+- `ChatComposer` and `AgentChat` fetch their menus, effort slider, connector panel and plan when they are used: about 13 to 16 KB less (gzip) on a chat page's first load.
+- Fields, switches, checkboxes and radios answer the pointer quietly: a border one step up, or a soft halo.
+- Only what can be pressed answers the pointer: a `TableRow` with a handler (or `interactive`), a `DataTable` row that can be opened, chosen or has a menu, and a `.card` that is a link or a button (or `card-interactive`).
+- `TraceTimeline` fits its column; an inline `EmptyState` reads up to 28rem; chart colour 3 has 3:1 on white.
+- **Groups of rows are told apart at rest.** In `Sidebar`, `SettingsShell`, menus, `Select`, pickers, `CommandPalette` and `ConversationList` a heading is small and quiet with a line to the edge, and the rows are in full ink. `DropdownMenuSeparator` and `SelectSeparator` draw a line again; next to a heading they draw none. In your own markup: `row-heading` and `row-rule`.
 - Opening a menu, `Select` or `Dialog` over a very large page is a little quicker: the page behind keeps its position.
 - `ConfirmModal` `warning` (the default) shows a warning triangle, as `Alert` does, not the arrows of a refresh; `icon` replaces it.
 - `ToolCallGroup` `duration` takes a node, for a coloured `+9 −1`.
@@ -92,12 +111,20 @@ patch = fixes, anything may change between 0.x releases).
 - One set of words and marks for agent states: "Failed" and "Denied" in place of "Error" and "Rejected", "Regenerate" where nothing failed. A row that waits for approval cannot be folded, and the title is the last thing to give way on a phone.
 - `AgentAvatar` draws other marks than before for every seed: abstract shapes that read the same upside down, told apart in black alone.
 - `AgentPlan` says its progress once, with Stop in the head. `ThinkingBlock` has no sparkle. `GenerationStats` writes a second or more in seconds. A closed `ChatSources` without favicons shows one globe. `MistakeCard`'s button says "Got it". A failed `ChatAttachment` is an ordinary box.
-- A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
 - The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
 - `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
 
 ### Added
 
+- `Conversation` `meta`: a second line in `ConversationList`. `ModelMultiSelect` and `Picker` `allowRepeat`. `ChatSources` `onSelect` and `AgentReply` `onSourceSelect`. `ChatComposer` `keepPickers`: the model, effort and permission pickers work while it is `disabled`.
+- `StatusIsland` `motion="morph"`: the card grows out of the pressed capsule, up or down, and moves to the next one (`anchorGroupRef`) without closing.
+- `FileDropzone` `variant="button"`: a button that picks files, with the same checks; its words come from `useT("common.fileDropzone")`. `Toolbar` `surface="capsules"`. `SkipLink`.
+- `NumberInput` `allowEmpty`. `UnsavedBar` `actions`. `AudioPlayer` `onTimeUpdate` and `ref.seek()`.
+- `StatusIndicator` `shape` (`dot`, `ring`, `paused`, `dash`) and `label`. `ModelEntity` `layout="inline"`. `StatCard` `wrapSubtext`. `MetricBar` `valueWidth`. `TraceTimeline` `minWidth`.
+- `DataTable`: columns with `width: "content"` and `hideBelow`, `rowProps`, `rowHeight`, and `null` rows as empty slots.
+- `formatDuration(ms, locale)`, and `formatBytes(…, { base: 1024 })`. `GenerationStats` writes a minute or more as "2m 5s".
+- About 350 more brand pictures (model makers from Hugging Face, providers from models.dev, everyday services), with YuhuanStudio, Yunshu and Yunxin among them. `getProviderIconOptions({ all: true })` lists all. They come from the CDN once this version is released; `npx yunui icons` copies them before that.
+- `SettingsShell`: `closePosition="corner"` and `sidebarFrom`. `CalloutBlock` from the root entry, without the markdown renderer.
 - `ContextMenu` at a place the host says: `open`, `at` and `onOpenChange`, without children. It keeps what is selected in the page (Safari let go of it), and `contentProps` reaches its panel: `data-*`, `onCloseAutoFocus`. `SplitHandle` alone. `CommandOutput`: `follow` and `onFollowChange`.
 - `ChatMarker`: `kind="note"` and `tone="error"`. `NavItem`: rows of `items` take `title` and `data-*`, and `itemsFooter` folds with them.
 - `useSkipOffscreen(…, { once: true })` for lists that scroll fast or change all the time. `holdTransitions()`, for a theme set elsewhere than on `<html>`.
@@ -175,6 +202,12 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `AgentChat`: the composer and the transcript share both edges with any kind of scrollbar. `ChatHeader` keeps no gap for an empty slot. The words of a streaming answer are not scored as layout shift.
+- `StatusIsland` stays until its exit has really ended, delays included. The "Scroll horizontally" hint of a code block is left out where it does not fit.
+- Icons: Tencent showed China Telecom's mark; `kwaipilot` and `sparkdesk` named files that are not there; "Intelligent …" was Intel, "Telegram …" China Telecom and "K2 Horizon" Moonshot. `ModelIcon` shows the maker's tile before the provider's.
+- The files under `icons/` whose origin was another project are replaced under the same names, and `THIRD_PARTY_NOTICES.md` says where each comes from.
+- `Button size="icon"` and `Switch` keep their size in a full row. `ThemeToggle` no longer takes 8 px more than its button. The mark of a one-line toast with an action stands level with its words.
+- `Sheet` takes the focus as it opens, and it, `Modal` and `CommandPalette` hear an Escape pressed before that. A hover tip no longer takes the Escape of a popover under it. `Tooltip` opens on the first hover under StrictMode.
 - `ArtifactCard` broke on a `status` it does not know; it draws a plain file.
 - A change of theme started colour transitions in shadow roots; `YunUIProvider` `shadowRoots` holds them there too.
 - `NavItem` with `items` lost its arrow when `chevron` was given. `InspectorRow`: the control goes down to 72 px.

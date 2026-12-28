@@ -9,32 +9,44 @@ import { fitHeight, sizesItself } from "../lib/fit-textarea";
 import { mergeLabels } from "../lib/merge-labels";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { onDemand } from "../lib/on-demand";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, panelClass, TextAction } from "../primitives/parts";
 import { Picker } from "../primitives/picker";
 import { StateMessage } from "../primitives/state-message";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../primitives/popover";
-import { StepSlider } from "../primitives/step-slider";
+import type { StepSliderProps } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
-import { ComposerConnectorList, isConnectorOn, type ChatComposerConnectorLabels, type ChatComposerConnectors } from "./composer-connectors";
+import type { ChatComposerConnector, ChatComposerConnectorLabels, ChatComposerConnectors } from "./composer-connectors";
 import type { ChatComposerQueue, ChatComposerQueueLabels } from "./composer-extras";
+import { fetched as fetchedPart } from "./fetched";
 
 // Fetched when a host has something for them to show. Read with `use`, so that once it is here it is drawn at once
-// (`lazy` would still show its fallback for a turn); until then the room it will take is held.
+// (`lazy` would still show its fallback for a turn); until then its place is held.
 const extras = onDemand(() => import("./composer-extras"));
+// The menus behind "+" and the permissions: a plain composer has neither. Until they are here their buttons are drawn
+// as they will be, so nothing moves.
+const menus = onDemand(() => import("../primitives/dropdown-menu"));
+// What opens in a popover of its own, fetched with the composer that will offer it.
+const StepSlider = fetchedPart<StepSliderProps>(() => import("../primitives/step-slider").then((m) => m.StepSlider), <div aria-hidden className="h-12" />);
+const ConnectorList = fetchedPart<{ connectors: ChatComposerConnectors; labels?: ChatComposerConnectorLabels }>(
+  () => import("./composer-connectors").then((m) => m.ComposerConnectorList),
+  <div aria-hidden className="h-24" />,
+);
 // the tooltip of the send button arrives after the composer: it is not part of what a chat loads first
 const SendTip = React.lazy(() => import("../primitives/picker-tip"));
+
+const isConnectorOn = (item: ChatComposerConnector) => (item.status ?? "connected") === "connected" && !!item.enabled;
 
 function Fetched<T>({ from, draw }: { from: () => Promise<T | undefined>; draw: (part: T) => React.ReactNode }) {
   const part = React.use(from());
   return part ? <>{draw(part)}</> : null;
 }
 
-const fetched = <T,>(from: () => Promise<T | undefined>, height: number, draw: (part: T) => React.ReactNode) => (
-  <React.Suspense fallback={<div aria-hidden style={{ height }} />}>
+const fetched = <T,>(from: () => Promise<T | undefined>, fallback: React.ReactNode, draw: (part: T) => React.ReactNode) => (
+  <React.Suspense fallback={fallback}>
     <Fetched from={from} draw={draw} />
   </React.Suspense>
 );
+const room = (height: number) => <div aria-hidden style={{ height }} />;
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -194,6 +206,11 @@ export interface ChatComposerProps {
    */
   sendWhileLoading?: boolean;
   disabled?: boolean;
+  /**
+   * While `disabled`, the model, effort and permission pickers still work: a chat whose setup is chosen before it
+   * starts. The field, send and everything else stay off. @defaultValue false
+   */
+  keepPickers?: boolean;
   placeholder?: string;
   /** Messages waiting while a reply runs, over the prompt. */
   queue?: ChatComposerQueue;
@@ -394,6 +411,7 @@ export function ChatComposer({
   loading = false,
   sendWhileLoading = false,
   disabled = false,
+  keepPickers = false,
   placeholder = "Send a message…",
   queue,
   longPaste,
@@ -434,6 +452,7 @@ export function ChatComposer({
   stopLabel,
   className,
 }: ChatComposerProps) {
+  const pickersOff = disabled && !keepPickers;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -517,6 +536,9 @@ export function ChatComposer({
   }, [maxRows]);
 
   useEffect(() => { resize(); }, [value, resize]);
+  const hasEffort = !!effort && effort.options.length > 1;
+  useEffect(() => { if (hasEffort) StepSlider.preload(); }, [hasEffort]);
+  useEffect(() => { if (connectors) ConnectorList.preload(); }, [!!connectors]);
   // The old object when nothing moved, or every keystroke renders the composer twice.
   const moveSelection = useCallback((next: Selection) => setSelection((current) => (current.start === next.start && current.end === next.end ? current : next)), []);
   useEffect(() => {
@@ -752,35 +774,58 @@ export function ChatComposer({
   const [tipWanted, setTipWanted] = useState(false);
   // A menu row that opens something else says what, and it opens once the menu is gone: focus then goes there.
   const afterMenu = useRef<(() => void) | null>(null);
-  const modeRows = (compact: boolean) => modes && (
-    <DropdownMenuRadioGroup value={modes.value} onValueChange={modes.onChange} aria-label={modesLabel}>
+  // A menu button pressed before the menus are here: its menu opens when they arrive, and focus stays on it.
+  const wantedMenu = useRef<"add" | "modes" | null>(null);
+  const focusOwed = useRef<"add" | "modes" | null>(null);
+  const modesButton = useRef<HTMLButtonElement>(null);
+  const holdFocus = (which: "add" | "modes") => (node: HTMLButtonElement | null) => {
+    const ref = which === "add" ? plusButton : modesButton;
+    ref.current = node;
+    if (!node) return;
+    if (focusOwed.current === which) { focusOwed.current = null; node.focus(); }
+    // React runs this while the button is still in the page, so it can see that it had the focus
+    return () => { if (document.activeElement === node) focusOwed.current = which; ref.current = null; };
+  };
+  // what would open the real trigger; a press counts from the moment it goes down, as theirs does
+  const want = (which: "add" | "modes") => ({
+    onPointerDown: (event: React.PointerEvent) => { if (event.button === 0) wantedMenu.current = which; },
+    onKeyDown: (event: React.KeyboardEvent) => { if (event.key === "ArrowDown") wantedMenu.current = which; },
+    onClick: () => { wantedMenu.current = which; },
+  });
+  const loaded = { onPointerDown: undefined, onKeyDown: undefined, onClick: undefined };
+  const modeRows = (M: typeof import("../primitives/dropdown-menu"), compact: boolean) => modes && (
+    <M.DropdownMenuRadioGroup value={modes.value} onValueChange={modes.onChange} aria-label={modesLabel}>
       {modes.options.map((option) => (
-        <DropdownMenuRadioItem key={option.value} value={option.value} data-lines={!compact && option.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
+        <M.DropdownMenuRadioItem key={option.value} value={option.value} data-lines={!compact && option.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
           {option.icon && <span aria-hidden className={cn("flex shrink-0", option.caution && "text-warning")}>{option.icon}</span>}
           <span className="flex min-w-0 flex-col">
             <span>{option.label}</span>
             {!compact && option.description != null && <span className="whitespace-normal text-2xs font-normal text-muted-foreground">{option.description}</span>}
           </span>
-        </DropdownMenuRadioItem>
+        </M.DropdownMenuRadioItem>
       ))}
-    </DropdownMenuRadioGroup>
+    </M.DropdownMenuRadioGroup>
   );
   const hasAdded = !!addItems?.length;
-  const addButton = hasTools || hasAdded || toolsFolded || menusFolded ? (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <TextAction ref={plusButton} size="md" disabled={disabled} aria-label={plusLabel} title={plusLabel} className={cn(roundClass, "data-[state=open]:bg-selected data-[state=open]:text-foreground", toolsFolded && activeTools.length > 0 && "bg-selected text-foreground")}>
-          <Plus aria-hidden />
-        </TextAction>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
-        {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</DropdownMenuItem>}
-        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
-        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("commands"); }; }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
-        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
-        {hasTools && attach && <DropdownMenuSeparator />}
+  const hasAddMenu = hasTools || hasAdded || toolsFolded || menusFolded;
+  // the menu also holds the permissions once they are folded into it
+  const addOff = disabled && !(keepPickers && toolsFolded && hasModes);
+  const addTrigger = (
+    <TextAction ref={holdFocus("add")} size="md" disabled={addOff} aria-haspopup="menu" aria-expanded={false} aria-label={plusLabel} title={plusLabel} {...want("add")} className={cn(roundClass, "data-[state=open]:bg-selected data-[state=open]:text-foreground", toolsFolded && activeTools.length > 0 && "bg-selected text-foreground")}>
+      <Plus aria-hidden />
+    </TextAction>
+  );
+  const addButton = hasAddMenu ? fetched(menus, addTrigger, (M) => (
+    <M.DropdownMenu modal={false} defaultOpen={wantedMenu.current === "add"}>
+      <M.DropdownMenuTrigger asChild>{React.cloneElement(addTrigger, loaded)}</M.DropdownMenuTrigger>
+      <M.DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
+        {attach && <M.DropdownMenuItem disabled={disabled || !onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</M.DropdownMenuItem>}
+        {menusFolded && sourceItems !== undefined && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</M.DropdownMenuItem>}
+        {menusFolded && commandItems !== undefined && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("commands"); }; }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</M.DropdownMenuItem>}
+        {toolsFolded && connectors && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</M.DropdownMenuItem>}
+        {hasTools && attach && <M.DropdownMenuSeparator />}
         {tools?.map((tool) => (
-          <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} data-lines={tool.description != null ? 2 : undefined} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
+          <M.DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={disabled || tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} data-lines={tool.description != null ? 2 : undefined} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
             {tool.icon}
             {tool.description != null ? (
               <span className="flex min-w-0 flex-col">
@@ -788,26 +833,33 @@ export function ChatComposer({
                 <span className="max-w-64 whitespace-normal text-2xs font-normal text-muted-foreground">{tool.description}</span>
               </span>
             ) : tool.label}
-          </DropdownMenuCheckboxItem>
+          </M.DropdownMenuCheckboxItem>
         ))}
-        {hasAdded && (hasTools || attach) && <DropdownMenuSeparator />}
-        {addItems?.map((item) => ("node" in item ? <React.Fragment key={item.id}>{item.node}</React.Fragment> : (
-          <DropdownMenuItem key={item.id} disabled={item.disabled || !item.onSelect} onSelect={item.onSelect} data-lines={item.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
+        {hasAdded && !disabled && (hasTools || attach) && <M.DropdownMenuSeparator />}
+        {/* a row the host draws itself cannot be switched off: it is left out */}
+        {addItems?.map((item) => ("node" in item ? (disabled ? null : <React.Fragment key={item.id}>{item.node}</React.Fragment>) : (
+          <M.DropdownMenuItem key={item.id} disabled={disabled || item.disabled || !item.onSelect} onSelect={item.onSelect} data-lines={item.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
             {item.icon}
             <span className="flex min-w-0 flex-col">
               <span>{item.label}</span>
               {item.description != null && <span className="max-w-64 whitespace-normal text-2xs font-normal text-muted-foreground">{item.description}</span>}
             </span>
-          </DropdownMenuItem>
+          </M.DropdownMenuItem>
         )))}
-        {toolsFolded && hasModes && <><DropdownMenuSeparator /><DropdownMenuLabel>{modesLabel}</DropdownMenuLabel>{modeRows(true)}</>}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  ) : attach ? (
+        {toolsFolded && hasModes && <><M.DropdownMenuSeparator /><M.DropdownMenuLabel>{modesLabel}</M.DropdownMenuLabel>{modeRows(M, true)}</>}
+      </M.DropdownMenuContent>
+    </M.DropdownMenu>
+  )) : attach ? (
     <TextAction size="md" disabled={disabled || !onFiles} aria-label={attachLabel} title={attachLabel} onClick={pickFiles} className={roundClass}>
       <Plus aria-hidden />
     </TextAction>
   ) : null;
+  const modesTrigger = (
+    <TextAction ref={holdFocus("modes")} size="md" disabled={pickersOff} data-yunui="chat-composer-modes" aria-haspopup="menu" aria-expanded={false} aria-label={`${modesLabel}: ${mode?.label ?? ""}`} title={modesLabel} {...want("modes")} className={cn(toolClass, "gap-1.5 px-2 data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
+      {mode?.icon && <span aria-hidden className={cn("flex", mode.caution && "text-warning")}>{mode.icon}</span>}
+      <span>{mode?.label}</span>
+    </TextAction>
+  );
 
   return (
     <div
@@ -829,16 +881,16 @@ export function ChatComposer({
         const files = Array.from(event.dataTransfer.files);
         if (files.length) onFiles?.(files);
       }}
-      className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-2xl border border-border bg-card p-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) field-focus-within sm:p-3", disabled && "opacity-50", dragging && "border-edge", className)}>
+      className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-2xl border border-border bg-card p-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) field-focus-within sm:p-3", pickersOff && "opacity-50", dragging && "border-edge", className)}>
       {dragging && (
         <div role="status" data-yunui="chat-composer-drop" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-2xl border border-dashed border-edge bg-card text-sm font-medium text-foreground">
           {labels?.drop ?? "Drop files to attach"}
         </div>
       )}
-      {queue && queue.items.length > 0 && fetched(extras, 28 + 28 * Math.min(queue.items.length, 3) + (queue.items.length > 3 ? 24 : 0), ({ ComposerQueue }) => (
+      {queue && queue.items.length > 0 && fetched(extras, room(28 + 28 * Math.min(queue.items.length, 3) + (queue.items.length > 3 ? 24 : 0)), ({ ComposerQueue }) => (
         <ComposerQueue queue={queue} labels={labels} disabled={disabled} />
       ))}
-      {quote && fetched(extras, 36, ({ ComposerQuote }) => (
+      {quote && fetched(extras, room(36), ({ ComposerQuote }) => (
         <ComposerQuote quote={quote} labels={labels} disabled={disabled} onRemove={() => { quote.onRemove(); textareaRef.current?.focus(); }} />
       ))}
       {((sourceChips && selectedSourceIds.length > 0) || attachments || pastes.length > 0) && (
@@ -861,7 +913,7 @@ export function ChatComposer({
             );
           })}
           {attachments}
-          {pastes.length > 0 && fetched(extras, 42, ({ ComposerPastes }) => (
+          {pastes.length > 0 && fetched(extras, room(42), ({ ComposerPastes }) => (
             <ComposerPastes pastes={pastes} labels={labels} disabled={disabled} removeLabel={menuLabels.removeSource} onPutBack={putBack} onRemove={(id) => { longPaste?.onRemove(id); textareaRef.current?.focus(); }} />
           ))}
         </div>
@@ -899,7 +951,7 @@ export function ChatComposer({
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
           style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)` } as React.CSSProperties}
-          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", minRows === 1 && "placeholder:truncate placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap", disabled && "cursor-not-allowed")}
+          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && keepPickers && "opacity-50", minRows === 1 && "placeholder:truncate placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap", disabled && "cursor-not-allowed")}
         />
       </div>
 
@@ -923,17 +975,12 @@ export function ChatComposer({
               {connectorsOn.length > 3 && <span aria-hidden className="text-2xs tabular-nums">+{connectorsOn.length - 3}</span>}
             </TextAction>
           )}
-          {!toolsFolded && hasModes && (
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <TextAction size="md" disabled={disabled} data-yunui="chat-composer-modes" aria-label={`${modesLabel}: ${mode?.label ?? ""}`} title={modesLabel} className={cn(toolClass, "gap-1.5 px-2 data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
-                  {mode?.icon && <span aria-hidden className={cn("flex", mode.caution && "text-warning")}>{mode.icon}</span>}
-                  <span>{mode?.label}</span>
-                </TextAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="w-72">{modeRows(false)}</DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          {!toolsFolded && hasModes && fetched(menus, modesTrigger, (M) => (
+            <M.DropdownMenu modal={false} defaultOpen={wantedMenu.current === "modes"}>
+              <M.DropdownMenuTrigger asChild>{React.cloneElement(modesTrigger, loaded)}</M.DropdownMenuTrigger>
+              <M.DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="w-72">{modeRows(M, false)}</M.DropdownMenuContent>
+            </M.DropdownMenu>
+          ))}
           {!toolsFolded && activeTools.map((tool) => (
             <TextAction key={tool.id} size="md" disabled={disabled || tool.disabled || !tool.onToggle} aria-pressed aria-label={tool.label} title={tool.label} onClick={tool.onToggle} className={cn("group/tool gap-1.5 bg-selected px-2 text-foreground", toolClass)}>
               {/* pointed at, the glyph says what a press does */}
@@ -959,7 +1006,7 @@ export function ChatComposer({
                 onInteractOutside={(event) => { if (connectorsButton.current?.contains(event.target as Node)) event.preventDefault(); }}
                 onCloseAutoFocus={(event) => { event.preventDefault(); (connectorsButton.current ?? plusButton.current)?.focus(); }}
               >
-                <ComposerConnectorList connectors={connectors} labels={labels} />
+                <ConnectorList connectors={connectors} labels={labels} />
               </PopoverContent>
             </Popover>
           )}
@@ -980,7 +1027,7 @@ export function ChatComposer({
               options={modelOptions}
               value={modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : ""}
               onChange={(id) => onModelChange?.(id)}
-              disabled={disabled}
+              disabled={pickersOff}
               labels={{ placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }}
               footer={modelFooter == null ? undefined : (
                 // Out to the rows' own edges. The menu closes after the press has reached the host's button: closing on the
@@ -997,7 +1044,7 @@ export function ChatComposer({
           {effort && effort.options.length > 1 && (
             <Popover>
               <PopoverTrigger asChild>
-                <TextAction size="md" disabled={disabled} data-yunui="chat-composer-effort" aria-label={`${effort.label ?? "Effort"}: ${effortLabel ?? ""}`} title={effort.label ?? "Effort"} className={cn(menusFolded || toolsFolded ? roundClass : "gap-1.5 px-2", "data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
+                <TextAction size="md" disabled={pickersOff} data-yunui="chat-composer-effort" aria-label={`${effort.label ?? "Effort"}: ${effortLabel ?? ""}`} title={effort.label ?? "Effort"} className={cn(menusFolded || toolsFolded ? roundClass : "gap-1.5 px-2", "data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
                   <Brain aria-hidden />
                   {!(menusFolded || toolsFolded) && <span>{effortLabel}</span>}
                 </TextAction>

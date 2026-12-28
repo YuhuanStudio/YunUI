@@ -1,0 +1,23 @@
+import { SkipLink } from "yunui";
+
+A link that is the first thing Tab reaches: out of sight until it has the focus, then above sticky headers. Following it moves the focus to the target, even one that cannot take it by itself, and leaves the address unchanged, so hash routers are not disturbed. Put it before the header. The words are `children`, else `useT("common.skipLink")`. Safari reaches links with Option+Tab unless the system setting says otherwise.
+
+## Import
+
+```tsx
+import { SkipLink } from "@yuhuanowo/yunui";
+
+<SkipLink href="#main-content" />
+<header>…</header>
+<main id="main-content">…</main>
+```
+
+## Example
+
+<ComponentPreview title="Skip link">
+  <SkipLinkDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="SkipLink" />

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlockEditPayload } from './code.js';
 export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
+export { C as CalloutBlock, a as CalloutBlockProps, b as CalloutType, p as parseCalloutType } from './callout-block-CNi_lZgU.js';
 export { C as CodeLine } from './code-block-CPEYKppD.js';
 
 interface MarkdownRendererProps {
@@ -63,28 +64,6 @@ interface MarkdownRendererProps {
  * content styles to be imported by the host app.
  */
 declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, tableActions, }: MarkdownRendererProps): React.JSX.Element;
-
-type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "success";
-interface CalloutBlockProps {
-    type: CalloutType;
-    title?: string;
-    children: React.ReactNode;
-    className?: string;
-}
-/**
- * An aside in a text (note / tip / important / warning / caution / success): no box. The short line at the left, grown
- * to the aside's height in the kind's colour and clear of any edge, then a glyph and a word in that ink and the text
- * in ordinary ink. (A message of an app, not of an article, is an `Alert`.)
- */
-declare function CalloutBlock({ type, title, children, className, }: CalloutBlockProps): React.JSX.Element;
-/**
- * Parse a GitHub-style callout marker (`[!NOTE] optional title`) from the first
- * line of a blockquote. Returns `{ type: null }` when the line isn't a callout.
- */
-declare function parseCalloutType(text: string): {
-    type: CalloutType | null;
-    title: string | null;
-};
 
 interface MathRendererProps {
     math: string;
@@ -217,4 +196,4 @@ interface InlineCitationProps {
  */
 declare function InlineCitation({ label, title, meta, description, icon, onOpen, className, }: InlineCitationProps): React.JSX.Element;
 
-export { BlockMath, CalloutBlock, type CalloutBlockProps, type CalloutType, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, type LightboxItem, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps, parseCalloutType };
+export { BlockMath, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, type LightboxItem, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps };

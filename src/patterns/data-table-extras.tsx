@@ -108,6 +108,8 @@ function write({ table, extra, placePins }: Sizing, all: Record<string, number>)
     const fill = table.querySelector<HTMLElement>("col[data-fill]");
     if (fill) fill.style.width = "";
     table.setAttribute("data-locked", "true");
+    // columns sized by their content are sized by hand from here on
+    if (table.hasAttribute("data-fit")) table.style.tableLayout = "fixed";
     table.style.minWidth = `${Object.values(all).reduce((sum, w) => sum + w, extra)}px`;
     placePins();
 }

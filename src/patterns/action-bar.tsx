@@ -150,6 +150,8 @@ export interface UnsavedBarProps {
     saving?: boolean;
     /** Why the last save failed; the save button offers to try again. */
     error?: ReactNode;
+    /** More buttons, between Discard and Save: a preview of what would change, say. Use `size="sm"`. */
+    actions?: ReactNode;
     /** Save is off, e.g. while a field is wrong. */
     saveDisabled?: boolean;
     /** Ask the browser to confirm leaving the page while something is unsaved. */
@@ -159,7 +161,7 @@ export interface UnsavedBarProps {
 }
 
 /** Says what is unsaved, with Save and Discard, at the foot of a form. */
-export function UnsavedBar({ open, count, changes, onSave, onDiscard, saving = false, error, saveDisabled, guard = false, labels, className }: UnsavedBarProps) {
+export function UnsavedBar({ open, count, changes, onSave, onDiscard, saving = false, error, saveDisabled, guard = false, actions, labels, className }: UnsavedBarProps) {
     const many = count ?? changes?.length;
     const dirty = open ?? (many ?? 0) > 0;
     const failed = !saving && !!error;
@@ -204,6 +206,7 @@ export function UnsavedBar({ open, count, changes, onSave, onDiscard, saving = f
                     <Button type="button" variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>
                         {labels?.discard ?? "Discard"}
                     </Button>
+                    {actions}
                     <Button type="button" size="sm" onClick={onSave} loading={saving} disabled={saveDisabled}>
                         {saving ? labels?.saving ?? "Saving…" : failed ? labels?.retry ?? "Try again" : labels?.save ?? "Save"}
                     </Button>

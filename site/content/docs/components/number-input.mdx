@@ -38,6 +38,14 @@ It is fully controlled: pass `value` (a number) and `onChange`, which receives t
 - The native number spinners are hidden (the `yunui-number` class) — the component's own buttons replace them, so the control looks the same in every browser.
 - Both step buttons are labelled; override the English defaults with `labels={{ increment, decrement }}`.
 
+## Empty
+
+`allowEmpty` lets the field hold nothing, for a setting where empty means automatic: deleting the text calls `onChange(undefined)`, and the steppers start from empty at `min`, or 0.
+
+<ComponentPreview title="Empty means automatic">
+  <NumberInputEmptyDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="NumberInput" />

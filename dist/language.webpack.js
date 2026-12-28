@@ -1,12 +1,12 @@
 "use client";
-export { LanguageSwitcher, language_switcher_default as default } from './chunk-ESNJZNGE.js';
+export { LanguageSwitcher, language_switcher_default as default } from './chunk-KCE7O3KA.js';
 import './chunk-WJJ2ZMV6.js';
 import './chunk-7NZQUPSB.js';
 import './chunk-U766DGQ3.js';
 import './chunk-5NWAOVJR.js';
 import './chunk-W2SXYN5U.js';
 import './chunk-YDO5NCZ7.js';
-import './chunk-NKHVPDMY.js';
+import './chunk-NHSJQR4H.js';
 import './chunk-QPQLRDFA.js';
 import './chunk-LDSQY7D7.js';
 import './chunk-YQZMSOMH.js';

@@ -42,8 +42,6 @@ export interface ChatComposerConnectorLabels {
   manageConnectors?: string;
 }
 
-export const isConnectorOn = (item: ChatComposerConnector) => (item.status ?? "connected") === "connected" && !!item.enabled;
-
 /** The panel's rows: a switch for what is connected, a button for what is not. */
 export function ComposerConnectorList({ connectors, labels }: { connectors: ChatComposerConnectors; labels?: ChatComposerConnectorLabels }) {
   const connectLabel = labels?.connect ?? "Connect";

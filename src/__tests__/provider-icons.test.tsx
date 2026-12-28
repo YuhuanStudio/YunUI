@@ -109,9 +109,13 @@ describe("model names measured against models.dev", () => {
   });
 
   it("names that only look alike get no icon", async () => {
-    const { getModelIconPath } = await import("../ai/provider-icons");
-    expect(getModelIconPath(null, "palmyra-x5")).toBeNull();
-    expect(getModelIconPath(null, "intellect-3")).toBeNull();
+    const { getModelIconPath, getIconPath } = await import("../ai/provider-icons");
+    for (const id of ["Intelligent-Internet/II-Medical-8B", "TelegramMessenger/TinyASR", "StephanAkkerman/FinTwitBERT", "PekingU/rtdetr_o365", "IFM/K2-Horizon-7B", "k2-fsa/OmniVoice", "oliverguhr/multilingual-sonar-base", "FastVideo/Fast-8-Step-V2"]) {
+      expect(getModelIconPath(id.split("/")[0], id), id).toBeNull();
+    }
+    // brands with ordinary words for names
+    for (const name of ["Box Office", "render-farm", "Linear Algebra Inc", "renderer"]) expect(getIconPath(name), name).toBeNull();
+    expect(getIconPath("Hetzner Cloud")).toBe("/icons/providers/hetzner.webp");
   });
 
   it("finds a provider with a plan or a region after its name, and the brands that were missing", async () => {
@@ -119,5 +123,35 @@ describe("model names measured against models.dev", () => {
     expect(getIconPath("tencent-token-plan-intl")).toBe("/icons/providers/tencent.webp");
     expect(getIconPath("Snowflake Cortex")).toBe("/icons/providers/snowflake.webp");
     for (const name of ["modal", "ovhcloud", "requesty", "helicone", "hostinger-router", "neon"]) expect(getIconPath(name)).not.toBeNull();
+  });
+});
+
+describe("the pictures themselves", () => {
+  it("every name leads to a file that is there, in its exact case", async () => {
+    const { readdirSync, readFileSync } = (await import("node:fs")) as unknown as { readdirSync: (dir: string) => string[]; readFileSync: (path: string, encoding: "utf8") => string };
+    const { getIconPath, getDeveloperIconPath, getProviderIconOptions } = await import("../ai/provider-icons");
+    const files = new Set(["models", "providers"].flatMap((dir) => readdirSync(`icons/${dir}`).map((name) => `/icons/${dir}/${name}`)));
+    // macOS finds "Kwaipilot.webp" for "kwaipilot.webp"; the servers of a host do not
+    const source = readFileSync("src/ai/provider-icons.tsx", "utf8");
+    const map = (name: string) => [...source.slice(source.indexOf(`const ${name}`)).split("\n};")[0]!.matchAll(/^ {4}"?([\w.-]+)"?: "([^"]+)"/gm)];
+    for (const [, key, file] of map("developerIconMap")) expect(files, `developer ${key}`).toContain(`/icons/models/${file}`);
+    for (const [, key, file] of map("providerIconMap")) expect(files, `provider ${key}`).toContain(`/icons/providers/${file}`);
+    const all = getProviderIconOptions({ all: true });
+    expect(all.length).toBeGreaterThan(600);
+    for (const { value } of all) expect(files).toContain(value);
+    const extra = JSON.parse(readFileSync("scripts/extra-icons.json", "utf8")) as { slug: string; aka?: string[] }[];
+    for (const { slug, aka = [] } of extra) for (const name of [slug, ...aka]) expect(getIconPath(name), name).toBe(`/icons/providers/${slug}.webp`);
+    expect(getDeveloperIconPath("tencent")).toBe("/icons/models/tencent.webp");
+  });
+
+  it("knows our own, the makers on Hugging Face, and shows the maker of a model before the one who serves it", async () => {
+    const { getIconPath, getModelIconPath, getProviderName, ModelIcon } = await import("../ai/provider-icons");
+    for (const name of ["YuhuanStudio", "yunshu", "Yunxin"]) expect(getIconPath(name)).toBe("/icons/providers/yuhuanstudio.webp");
+    expect(getProviderName("yunshu")).toBe("Yunshu");
+    expect(getModelIconPath("kyutai", "kyutai/moshiko")).toMatch(/kyutai/);
+    expect(getModelIconPath(null, "kyutai/something-new")).toMatch(/kyutai/);
+    expect(getModelIconPath(null, "mlx-community/something-new")).toBeNull();
+    const { container } = render(<ModelIcon developer="liquid" provider="openrouter" />);
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/providers\/liquid\.webp$/);
   });
 });

@@ -6,7 +6,7 @@ import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
 import { HoverTip } from "../primitives/hover-tip";
 import { IconAction } from "../primitives/parts";
-import { formatCostUsd, formatTokenCount } from "../lib/format";
+import { formatCostUsd, formatDuration, formatTokenCount } from "../lib/format";
 import { prefersReducedMotion } from "../lib/motion-env";
 
 export interface GenerationStatsDetail {
@@ -219,8 +219,10 @@ export function GenerationStats({
   const [open, setOpen] = useState(false);
   const out = has(outputTokens) ? outputTokens : has(tokens) ? tokens : undefined;
   const speed = tokensPerSecond === null ? undefined : (tokensPerSecond ?? (out && latencyMs && latencyMs > 0 ? (out / latencyMs) * 1000 : undefined));
-  // One rule in every variant: under a second in milliseconds, from a second on in seconds.
-  const ms = (v: number, digits = 1) => (formatLatency ? formatLatency(v) : Math.round(v) >= 1000 ? `${formatNumber(v / 1000, digits)} ${labels?.seconds ?? "s"}` : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
+  // One rule in every variant: under a second in milliseconds, from a second on in seconds, and from a minute on as
+  // "2m 5s", unless the host writes its own units or numbers.
+  const long = (v: number) => v >= 59_950 && !labels?.seconds && formatNumber === defaultFormat;
+  const ms = (v: number, digits = 1) => (formatLatency ? formatLatency(v) : long(v) ? formatDuration(v) : Math.round(v) >= 1000 ? `${formatNumber(v / 1000, digits)} ${labels?.seconds ?? "s"}` : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
   const usd = (v: number) => (formatCost ? formatCost(v) : formatCostUsd(v));
 
   if (
@@ -283,7 +285,7 @@ export function GenerationStats({
 
   if (variant === "inline") {
     const s = labels?.seconds ?? "s";
-    const sec = (v: number, digits = 1) => formatLatency ? formatLatency(v) : `${formatNumber(v / 1000, digits)} ${s}`;
+    const sec = (v: number, digits = 1) => formatLatency ? formatLatency(v) : long(v) ? formatDuration(v) : `${formatNumber(v / 1000, digits)} ${s}`;
     const reading = (text: string) => (live ? <LiveReading text={text} /> : text);
     const input = has(promptTokens) ? promptTokens : inputTokens;
     const firstMs = has(ttftMs) ? ttftMs : firstTokenMs;

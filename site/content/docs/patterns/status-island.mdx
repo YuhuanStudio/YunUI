@@ -38,6 +38,14 @@ const [open, setOpen] = useState(false);
   <StatusIslandDemo />
 </ComponentPreview>
 
+## Morph
+
+With `motion="morph"` the card grows out of the pressed capsule's own rounded shape, upwards or downwards by where there is room. Point `anchorRef` at another capsule while it is open and it carries over without closing; `anchorGroupRef`, the element that holds the capsules, keeps a press on a neighbour from counting as outside. Content is revealed, never scaled. With less motion asked for, the card only fades. Either way the card stays until its exit has played, delays included.
+
+<ComponentPreview title="Morph">
+  <StatusIslandMorphDemo />
+</ComponentPreview>
+
 ## Props
 
 ### StatusIsland

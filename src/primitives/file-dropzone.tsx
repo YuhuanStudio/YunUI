@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type DragEvent } from "react";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { formatBytes } from "../lib/format";
 import { mergeLabels } from "../lib/merge-labels";
 import { FileMark, FileName, FileRow, type FileListLabels, type UploadItem } from "./file-list";
 import { IconAction } from "./parts";
+import { Button } from "./button";
+import { useYunUI } from "../adapters/context";
+import { withEnglish } from "../adapters/default-messages";
 
 // =====================================================
 // FILE DROPZONE
@@ -15,7 +18,7 @@ import { IconAction } from "./parts";
 // `onFiles`. Presentation + interaction only — the host does the uploading, and
 // hands back `items` to have them listed with their progress. Files over a limit
 // are turned away here, each with its reason. Pass `children` to fully customize
-// the inner content.
+// the inner content. `variant="button"` is the same thing with a button for a face.
 // =====================================================
 
 export type FileRefusal = "type" | "size" | "count";
@@ -34,20 +37,6 @@ export interface FileDropzoneLabels extends Partial<FileListLabels> {
   dismiss?: (name: string) => string;
 }
 
-const LABELS: Required<FileDropzoneLabels> = {
-  queued: "Waiting",
-  uploading: "Uploading",
-  done: "Uploaded",
-  failed: "Upload failed",
-  remove: (name) => `Remove ${name}`,
-  retry: (name) => `Retry ${name}`,
-  list: "Files",
-  wrongType: "This kind of file is not accepted",
-  tooLarge: (limit) => `Larger than ${limit}`,
-  tooMany: (max) => `No more than ${max} ${max === 1 ? "file" : "files"}`,
-  dismiss: (name) => `Dismiss ${name}`,
-};
-
 /** Whether `accept` (".pdf,image/*,text/plain") takes the file, as the file picker would read it. */
 function accepted(file: File, accept: string): boolean {
   const name = file.name.toLowerCase();
@@ -61,6 +50,14 @@ function accepted(file: File, accept: string): boolean {
 }
 
 export interface FileDropzoneProps {
+  /**
+   * `zone` is the dashed target; `button` is a plain button that opens the picker, for a row of actions. Both take the
+   * same files, turn away the same ones with the same words, and take a drop.
+   * @defaultValue "zone"
+   */
+  variant?: "zone" | "button";
+  /** With `variant="button"`: how the button looks. @defaultValue { variant: "outline" } */
+  buttonProps?: Omit<ComponentProps<typeof Button>, "asChild" | "children" | "disabled" | "onClick" | "type">;
   /** Called with the selected/dropped files (already filtered to a File[]). */
   onFiles: (files: File[]) => void;
   /** `accept` attribute forwarded to the input (e.g. "image/*,.wav"). */
@@ -92,6 +89,7 @@ export interface FileDropzoneProps {
   onRetry?: (id: string) => void;
   /** For sizes. @defaultValue the page's `lang` */
   locale?: string;
+  /** Words of this one; left out, they come from the host's `useT("common.fileDropzone")`, else English. */
   labels?: FileDropzoneLabels;
 }
 
@@ -106,7 +104,9 @@ export function FileDropzone({
   multiple = false,
   disabled = false,
   icon,
-  label = "Drop a file here, or click to browse",
+  variant = "zone",
+  buttonProps,
+  label: labelProp,
   hint,
   children,
   className,
@@ -123,7 +123,20 @@ export function FileDropzone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
-  const L = mergeLabels(LABELS, labels);
+  const t = withEnglish(useYunUI().useT("common.fileDropzone"), "common.fileDropzone");
+  const L = mergeLabels<Required<FileDropzoneLabels>>({
+    queued: t("queued"),
+    uploading: t("uploading"),
+    done: t("done"),
+    failed: t("failed"),
+    remove: (name) => t("remove", { name }),
+    retry: (name) => t("retry", { name }),
+    list: t("list"),
+    wrongType: t("wrongType"),
+    tooLarge: (limit) => t("tooLarge", { limit }),
+    tooMany: (max) => t(max === 1 ? "tooManyOne" : "tooMany", { max }),
+    dismiss: (name) => t("dismiss", { name }),
+  }, labels);
   const [refused, setRefused] = useState<RefusedFile[]>([]);
   // the page's language, known once in the browser
   const [lang, setLang] = useState(locale);
@@ -189,13 +202,52 @@ export function FileDropzone({
   };
 
   const failures = items?.filter((item) => item.status === "error").length ?? 0;
-  const zone = (
+  const browse = () => !disabled && inputRef.current?.click();
+  const drag = {
+    onDrop,
+    onDragOver,
+    // moving over a child is not leaving the zone
+    onDragLeave: (e: DragEvent) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDragging(false),
+  };
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={accept}
+      multiple={multiple}
+      disabled={disabled}
+      className="hidden"
+      onChange={(e) => {
+        emit(e.target.files);
+        // so that the same file can be picked again
+        e.target.value = "";
+      }}
+    />
+  );
+  const zone = variant === "button" ? (
+    <>
+      <Button
+        variant="outline"
+        {...buttonProps}
+        {...drag}
+        type="button"
+        disabled={disabled}
+        onClick={browse}
+        className={cn(dragging && !disabled && "bg-selected", buttonProps?.className, className)}
+      >
+        {children ?? (
+          <>
+            {icon && <span aria-hidden className="flex [&_svg]:size-4">{icon}</span>}
+            {labelProp ?? t(multiple ? "chooseMany" : "choose")}
+          </>
+        )}
+      </Button>
+      {input}
+    </>
+  ) : (
     <div
-      onClick={() => !disabled && inputRef.current?.click()}
-      onDrop={onDrop}
-      onDragOver={onDragOver}
-      // moving over a child is not leaving the zone
-      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDragging(false)}
+      onClick={browse}
+      {...drag}
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled || undefined}
@@ -214,29 +266,18 @@ export function FileDropzone({
         className,
       )}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        disabled={disabled}
-        className="hidden"
-        onChange={(e) => {
-          emit(e.target.files);
-          e.target.value = "";
-        }}
-      />
+      {input}
       {children ?? (
         <>
           {icon && <div aria-hidden className="text-muted-foreground [&_svg]:size-5">{icon}</div>}
-          <div className="text-ui font-medium text-balance">{label}</div>
+          <div className="text-ui font-medium text-balance">{labelProp ?? t("label")}</div>
           {hint && <div className="text-xs text-muted-foreground text-balance">{hint}</div>}
         </>
       )}
     </div>
   );
 
-  return (
+  const body = (
     <>
       {zone}
       {refused.length > 0 && (
@@ -269,4 +310,6 @@ export function FileDropzone({
       </span>
     </>
   );
+  // in a row of actions the lists stay under their own button
+  return variant === "button" ? <div className="relative inline-flex min-w-0 max-w-full flex-col items-start">{body}</div> : body;
 }

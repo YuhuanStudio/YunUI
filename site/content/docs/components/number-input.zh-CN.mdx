@@ -38,6 +38,14 @@ import { NumberInput } from "@yuhuanowo/yunui";
 - 原生数字微调箭头已隐藏（`yunui-number` 类）——由组件自己的按钮取代，因此在各浏览器中外观一致。
 - 两个步进按钮都有无障碍名称；可用 `labels={{ increment, decrement }}` 覆盖英文默认值。
 
+## 可留空
+
+`allowEmpty` 让字段可以什么都不填，用于「留空代表自动」的设置：删掉文字会调用 `onChange(undefined)`，从空白按加减按钮时由 `min`（没有就是 0）开始。
+
+<ComponentPreview title="Empty means automatic">
+  <NumberInputEmptyDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="NumberInput" />

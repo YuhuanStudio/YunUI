@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatAttachment } from "../chat/chat-attachment";
@@ -38,7 +38,8 @@ describe("ChatComposer tools", () => {
   ];
 
   it("wait in the plus menu, and one that is on is a chip that turns it off", async () => {
-    render(<ChatComposer {...base} tools={tools} />);
+    // the menu is fetched when there is something for it
+    await act(async () => { render(<ChatComposer {...base} tools={tools} />); });
     expect(screen.queryByRole("button", { name: "Code" })).toBeNull();
     const web = screen.getByRole("button", { name: "Web search" });
     expect(web).toHaveAttribute("aria-pressed", "true");
@@ -99,9 +100,12 @@ describe("ChatComposer connectors and modes", () => {
 
   it("counts what is on, switches what is connected and offers to connect the rest", async () => {
     render(<ChatComposer {...base} connectors={connectors} />);
+    // the rows are fetched when a host first has connectors
+    await act(async () => { await import("../chat/composer-connectors"); });
     // one that is not connected is never on
     const trigger = screen.getByRole("button", { name: "Connectors: 1 on" });
     await userEvent.click(trigger);
+    await screen.findAllByRole("switch");
     expect(screen.getByRole("dialog", { name: "Connectors" })).toBeInTheDocument();
     expect(screen.getAllByRole("switch")).toHaveLength(2);
     expect(screen.getByRole("status")).toHaveTextContent("Connecting…");

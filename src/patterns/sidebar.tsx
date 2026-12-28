@@ -441,11 +441,12 @@ export function Sidebar({
                         <div key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-2")}>
                             {/* the heading starts where the rows' text does */}
                             {section.action != null ? (
-                                <div className="nav-section flex items-center gap-2 pl-(--row-x)! pr-1! pt-2! pb-1!">
-                                    <span className="min-w-0 flex-1 truncate">{section.title}</span>
-                                    <span className="yunui-rail-full -my-1 flex shrink-0 items-center">{section.action}</span>
+                                <div className="nav-section pl-(--row-x)! pr-1! pt-2! pb-1!">
+                                    <span className="min-w-0 truncate">{section.title}</span>
+                                    <span className="yunui-rail-full nav-section-end -my-1 flex shrink-0 items-center">{section.action}</span>
                                 </div>
                             ) : section.title && <div className="nav-section pl-(--row-x)! pt-2! pb-1!">{section.title}</div>}
+                            {i > 0 && section.action == null && !section.title && <div aria-hidden="true" className="row-rule" />}
                             {section.items.map((item) => renderItem(item))}
                         </div>
                     )))}

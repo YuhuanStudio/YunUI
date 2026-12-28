@@ -1,16 +1,16 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-B-6oMzOC.js';
+import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-NZXMNwzv.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
-export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-BBElRhs-.js';
+export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-BoYtYmEM.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-import { P as PickerOption } from './picker-BKwWSQBJ.js';
+import { P as PickerOption } from './picker-C8QHwdGs.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
@@ -842,6 +842,8 @@ interface AgentReplyProps {
     /** Cited pages: they become the "N sources" control on the answer row. */
     sources?: readonly StreamingSource[];
     sourcesLabels?: ChatSourcesLabels;
+    /** A source in the "N sources" list was chosen (see `ChatSources`' `onSelect`); its link is still followed. */
+    onSourceSelect?: (source: StreamingSource) => void;
     /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
     actions?: React.ReactNode;
     /** The ready-made bar (`MessageActions`): copy, try again, rating, read aloud, share, more. It comes after `actions`. */

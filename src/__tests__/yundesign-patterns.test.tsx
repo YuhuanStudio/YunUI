@@ -145,7 +145,7 @@ describe("EmptyState sizes", () => {
         expect(container.querySelector("[data-size=section]")).not.toBeNull();
         expect(screen.getByRole("heading", { name: "Nothing" })).toBeTruthy();
         rerender(<EmptyState size="inline" icon={<svg />} title="No requests yet" />);
-        expect(container.querySelector("[data-size=panel]")!.className).toContain("max-w-[260px]");
+        expect(container.querySelector("[data-size=panel]")!.className).toContain("[--state-width:28rem]");
         expect(container.querySelector("[aria-hidden]")).not.toBeNull();
         expect(screen.queryByRole("heading")).toBeNull();
     });

@@ -24,13 +24,15 @@ describe("ChatComposer, as hosts asked", () => {
 
   it("draws a tool's second line and the host's own rows in the + menu", async () => {
     const select = vi.fn();
-    render(
-      <ChatComposer
-        {...composer}
-        tools={[{ id: "web", label: "Web search", icon: <svg />, description: "Looks things up first", onToggle: () => {} }]}
-        addItems={[{ id: "shot", label: "Take a screenshot", description: "Of this window", onSelect: select }, { id: "own", node: <p>Host drawn</p> }]}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ChatComposer
+          {...composer}
+          tools={[{ id: "web", label: "Web search", icon: <svg />, description: "Looks things up first", onToggle: () => {} }]}
+          addItems={[{ id: "shot", label: "Take a screenshot", description: "Of this window", onSelect: select }, { id: "own", node: <p>Host drawn</p> }]}
+        />,
+      );
+    });
     await userEvent.click(screen.getByRole("button", { name: /Tools/ }));
     expect(screen.getByText("Looks things up first")).toBeInTheDocument();
     expect(screen.getByText("Host drawn")).toBeInTheDocument();

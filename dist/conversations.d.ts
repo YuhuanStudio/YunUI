@@ -40,6 +40,11 @@ interface Conversation {
     running?: boolean;
     unread?: boolean;
     icon?: React.ReactNode;
+    /**
+     * A quiet second line under the title: how many messages, the model, the time. One line, cut where it ends. While a
+     * search shows the words it found, those stand here instead.
+     */
+    meta?: React.ReactNode;
 }
 interface ConversationListLabels {
     /** Name of the list. @defaultValue "Conversations" */

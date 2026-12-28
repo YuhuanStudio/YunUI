@@ -3,13 +3,14 @@
 import {
     memo, useEffect, useMemo, useRef, useState,
     type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
-    type ReactNode, type RefObject,
+    type HTMLAttributes, type ReactNode, type RefObject,
 } from "react";
 import { Columns3, MoreHorizontal } from "lucide-react";
 import { fetched } from "../chat/fetched";
 import { cn } from "../lib/cn";
+import { chain } from "../lib/lazy-overlay";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
-import { useSteady } from "../lib/unchanged";
+import { sameNode, useSteady } from "../lib/unchanged";
 import { RowBlock, toBlocks, WINDOW_BLOCK, WINDOW_FROM } from "../lib/windowed-rows";
 import { Button } from "../primitives/button";
 import { Checkbox } from "../primitives/checkbox";
@@ -40,9 +41,18 @@ export interface DataTableColumn<Row> {
     /** Glyph before the heading. */
     icon?: ReactNode;
     align?: "left" | "right" | "center";
-    /** Width in px. Columns without one share the room that is left. */
-    width?: number;
-    /** Narrowest it can be resized to. @defaultValue 80 */
+    /**
+     * Width in px, or `"content"`: as wide as its widest value and heading, never cut. Columns without one share the
+     * room that is left. A content column is not resized by hand. In a windowed table (from 100 rows) it is measured
+     * from the rows drawn so far and only grows.
+     */
+    width?: number | "content";
+    /** Left out while the table itself is narrower than this, in px. Ignored while rows are cards. */
+    hideBelow?: number;
+    /**
+     * Narrowest it can be resized to; beside `width: "content"` columns, the least a column without a width keeps.
+     * @defaultValue 80 to resize, 160 beside content columns
+     */
     minWidth?: number;
     /** The heading sorts by this column. */
     sortable?: boolean;
@@ -52,7 +62,7 @@ export interface DataTableColumn<Row> {
     pinnable?: boolean;
     /** Can be hidden from the column menu. @defaultValue true */
     hideable?: boolean;
-    /** @defaultValue true */
+    /** @defaultValue true, false for a `width: "content"` column */
     resizable?: boolean;
     /** The whole column is being worked out: every cell whose `state` says nothing is pending. */
     pending?: boolean;
@@ -117,7 +127,18 @@ export interface DataTableLabels {
 
 export interface DataTableProps<Row> {
     columns: DataTableColumn<Row>[];
-    rows: Row[];
+    /**
+     * `null` is an empty slot: it keeps the height of a row, the keyboard skips it and screen readers do not see it.
+     * Sorting and filtering leave it where it is.
+     */
+    rows: (Row | null)[];
+    /** Height of every row in px, empty slots included. Content taller than it still makes its row grow. @defaultValue 40 */
+    rowHeight?: number;
+    /**
+     * Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's
+     * own, and `onClick` runs before `onRowClick` (`preventDefault` stops it).
+     */
+    rowProps?: (row: Row) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, unknown>;
     /** A stable name for a row. @defaultValue `row.id` */
     rowId?: (row: Row) => string;
     /** Words that name a row to assistive technology. @defaultValue the row's id */
@@ -203,13 +224,18 @@ export function nextSort(sort: DataTableSort, column: string): DataTableSort {
     return sort.direction === "asc" ? { column, direction: "desc" } : null;
 }
 
-/** Rows in the order a sort asks for; rows without a value come last either way. */
-export function sortRows<Row>(rows: Row[], columns: DataTableColumn<Row>[], sort: DataTableSort): Row[] {
+/** Rows in the order a sort asks for; rows without a value come last either way. A `null` slot stays where it is. */
+export function sortRows<Row, Slot extends Row | null = Row>(rows: Slot[], columns: DataTableColumn<Row>[], sort: DataTableSort): Slot[] {
     const column = sort && columns.find((c) => c.id === sort.column);
     if (!column) return rows;
+    if (rows.some((row) => row === null)) {
+        const ordered = sortRows(rows.filter((row) => row !== null), columns, sort);
+        let next = 0;
+        return rows.map((row) => (row === null ? row : ordered[next++]));
+    }
     const value = column.sortValue ?? ((row: Row) => (row as Record<string, unknown>)[column.id] as string | number | undefined);
     const way = sort.direction === "asc" ? 1 : -1;
-    return rows
+    return (rows as (Slot & Row)[])
         .map((row) => {
             const v = value(row);
             return [row, v instanceof Date ? v.getTime() : typeof v === "boolean" ? Number(v) : v] as const;
@@ -307,11 +333,15 @@ interface RowProps<Row> {
     pendingText: string;
     failedText: string;
     retryText: string;
+    /** What `rowProps` gave for this row. */
+    more?: ReturnType<NonNullable<DataTableProps<Row>["rowProps"]>>;
+    /** Columns are sized by what is in them. */
+    fit: boolean;
 }
 
 const pinStyle = (index: number, pins: number) => (index < pins ? { insetInlineStart: `var(--dt-pin-${index}, 0px)` } : undefined);
 const alignClass = { left: "text-left", right: "text-right tabular-nums", center: "text-center" } as const;
-const cellClass = "yunui-dt-cell h-10 overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5";
+const cellClass = "yunui-dt-cell h-(--dt-row,2.5rem) overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5";
 
 /** A row's menu: its trigger now, what is in it when it is first opened. */
 function Kebab<Row>({ row, name, label, actions }: { row: Row; name: string; label: string; actions: RefObject<Actions<Row>> }) {
@@ -327,7 +357,7 @@ function Kebab<Row>({ row, name, label, actions }: { row: Row; name: string; lab
     );
 }
 
-function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, selected, active, clickable, hasMenu, retryable, cards, selectText, menuText, pendingText, failedText, retryText }: RowProps<Row>) {
+function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, selected, active, clickable, hasMenu, retryable, cards, selectText, menuText, pendingText, failedText, retryText, more, fit }: RowProps<Row>) {
     // The host's renderers are asked only when the row or the columns are new. What they give back is compared, so a
     // host that writes its columns inline changes nothing here unless what would be seen or done has changed.
     const made = useMemo(() => {
@@ -356,7 +386,7 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
                 data-place={cards ? place : undefined}
                 data-label={cards && place === "field" ? plainLabel(column) : undefined}
                 aria-busy={state === "pending" || undefined}
-                className={cn(cellClass, alignClass[column.align ?? "left"], i < pins && "yunui-dt-pin", i === pins - 1 && "yunui-dt-pin-last", !hasMenu && i === columns.length - 1 && "yunui-dt-end")}
+                className={cn(cellClass, fit && column.width !== "content" && "yunui-dt-cut", alignClass[column.align ?? "left"], i < pins && "yunui-dt-pin", i === pins - 1 && "yunui-dt-pin-last", !hasMenu && i === columns.length - 1 && "yunui-dt-end")}
                 style={pinStyle(i, pins)}
             >
                 {cards && place !== "meta" && column.cardCell && state === "ready" ? (
@@ -370,25 +400,27 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
         });
         if (facts.length) drawn.push(<td key="\u0000facts" className="yunui-dt-cell yunui-dt-facts"><div className="yunui-dt-factline">{facts}</div></td>);
         return drawn;
-    }, [row, id, columns, pins, actions, hasMenu, retryable, cards, pendingText, failedText, retryText]);
+    }, [row, id, columns, pins, actions, hasMenu, retryable, cards, pendingText, failedText, retryText, fit]);
     const cells = useSteady(made);
 
     return (
         // a plain row: the fill, the corners and the focus frame are the cells' (yunui.css)
         <tr
+            {...more}
             data-row={id}
             aria-rowindex={index}
-            data-state={selected === true ? "selected" : undefined}
+            data-state={selected === true ? "selected" : (more?.["data-state"] as string | undefined)}
             data-active={active || undefined}
             aria-current={active || undefined}
-            tabIndex={clickable ? -1 : undefined}
-            onClick={clickable ? (event: ReactMouseEvent<HTMLTableRowElement>) => {
+            tabIndex={clickable ? -1 : more?.tabIndex}
+            onClick={clickable ? chain(more?.onClick, (event: ReactMouseEvent<HTMLTableRowElement>) => {
                 const target = event.target as Element;
                 // a press in a menu drawn elsewhere on the page arrives here too
                 if (!event.currentTarget.contains(target) || target.closest(INTERACTIVE) || window.getSelection()?.toString()) return;
                 actions.current.click(row);
-            } : undefined}
-            className={cn("yunui-dt-row", clickable && "cursor-pointer")}
+            }) : more?.onClick}
+            data-answers={clickable || hasMenu || selected !== null || undefined}
+            className={cn("yunui-dt-row", clickable && "cursor-pointer", more?.className)}
         >
             {selected !== null && (
                 <TableCell
@@ -410,7 +442,35 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
     );
 }
 
-const DataRow = memo(DataRowImpl) as typeof DataRowImpl;
+// `rowProps` makes a new object on every call, so that one is compared by what it says.
+const DataRow = memo(DataRowImpl, (before, after) =>
+    (Object.keys(after) as (keyof typeof after)[]).every((key) => (key === "more" ? sameNode(before.more, after.more) : Object.is(before[key], after[key]))),
+) as typeof DataRowImpl;
+
+/** The width up to which `responsive` rows are cards, as in yunui.css. */
+const CARDS = "(max-width: 768px)";
+
+/** The columns a table this narrow leaves out. It is state only as that set changes, so resizing draws nothing else. */
+function useTooNarrow<Row>(ref: RefObject<HTMLElement | null>, columns: DataTableColumn<Row>[], responsive: boolean) {
+    const [out, setOut] = useState("");
+    const limits = columns.filter((c) => c.hideBelow !== undefined);
+    const key = limits.map((c) => `${c.id}\u0001${c.hideBelow}`).join("\u0001");
+    useIsomorphicLayoutEffect(() => {
+        const el = ref.current;
+        if (!el || !key) return setOut("");
+        const measure = () => {
+            const width = el.clientWidth;
+            const all = !width || (responsive && !!window.matchMedia?.(CARDS).matches);
+            setOut(all ? "" : limits.filter((c) => width < c.hideBelow!).map((c) => c.id).join("\u0001"));
+        };
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [key, responsive]); // eslint-disable-line react-hooks/exhaustive-deps
+    return out;
+}
 
 /**
  * A table of records: sorting, choosing rows, filter chips, columns that can be resized, pinned and hidden, and cells
@@ -420,7 +480,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const {
         columns, rows, rowId = defaultId as (row: Row) => string, rowLabel, label, manualSort, selectable = false,
         bulkActions, activeRow, lines = false, filters, filtered, columnMenu = true, toolbar, onRowClick, rowMenu, rowContextMenu = true, onRetryCell, loading = false,
-        loadingRows = 5, error, onRetry, emptyState, footer, maxHeight, responsive = false, virtualize, className,
+        loadingRows = 5, error, onRetry, emptyState, footer, maxHeight, responsive = false, virtualize, className, rowHeight, rowProps,
     } = props;
     const text = { ...LABELS, ...props.labels };
 
@@ -434,24 +494,32 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     // pinned columns come first, in their own order; the rest keep the host's
     const hiddenKey = hidden.join("\u0001");
     const pinnedKey = pinned.join("\u0001");
+    const rootRef = useRef<HTMLDivElement>(null);
+    const narrow = useTooNarrow(rootRef, columns, responsive);
     const [shown, pins] = useMemo(() => {
-        const visible = columns.filter((c) => !hidden.includes(c.id));
+        const out = narrow.split("\u0001");
+        const visible = columns.filter((c) => !hidden.includes(c.id) && !out.includes(c.id));
         const held = visible.filter((c) => pinned.includes(c.id));
         return [[...held, ...visible.filter((c) => !pinned.includes(c.id))], held.length] as [DataTableColumn<Row>[], number];
-    }, [columns, hiddenKey, pinnedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [columns, hiddenKey, pinnedKey, narrow]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const activeFilter = filters?.find((f) => f.id === filterId);
     const match = activeFilter?.match;
-    const kept = match ? rows.filter(match) : rows;
+    const found = match ? rows.filter((row) => row === null || match(row)) : rows;
+    // slots alone are not a match
+    const kept = match && found.every((row) => row === null) && rows.some((row) => row !== null) ? [] : found;
     // Choosing a row must not sort a thousand of them again.
     const sorted = useMemo(
         () => (manualSort ? kept : sortRows(kept, columns, sort)),
         [rows, filterId, columns, sort?.column, sort?.direction, manualSort], // eslint-disable-line react-hooks/exhaustive-deps
     );
-    const ids = sorted.map(rowId);
+    const ids = sorted.map((row, at) => (row === null ? `\u0000slot-${at}` : rowId(row)));
+    // a screen reader counts the records, not the slots between them
+    let records = 0;
+    const places = sorted.map((row) => (row === null ? records : ++records));
 
     const chosen = new Set(selectedIds);
-    const can = (row: Row) => (typeof selectable === "function" ? selectable(row) : selectable);
+    const can = (row: Row | null) => row !== null && (typeof selectable === "function" ? selectable(row) : selectable);
     const selects = selectable !== false;
     const pickable = selects ? ids.filter((_, i) => can(sorted[i])) : [];
     const on = pickable.filter((id) => chosen.has(id)).length;
@@ -513,7 +581,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const tableRef = useRef<HTMLTableElement | null>(null);
     const scrollRef = useRef<HTMLElement | null>(null);
     const locked = shown.length > 0 && shown.some((c) => widths[c.id] !== undefined);
-    const widthOf = (column: DataTableColumn<Row>) => widths[column.id] ?? column.width;
+    const widthOf = (column: DataTableColumn<Row>) => widths[column.id] ?? (typeof column.width === "number" ? column.width : undefined);
+    // Columns sized by their content need the browser's own table layout; widths set by hand take the fixed one back.
+    const fit = !locked && shown.some((c) => c.width === "content");
+    const shares = fit ? shown.filter((c) => c.width === undefined).length : 0;
     const extra = (selects ? SELECT_WIDTH : 0) + (rowMenu ? MENU_WIDTH : 0);
     const total = shown.reduce((sum, c) => sum + (widthOf(c) ?? WIDTH), extra);
 
@@ -536,6 +607,25 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         table.toggleAttribute("data-unpinned", room > 0 && left > room * 0.66);
     };
     useIsomorphicLayoutEffect(() => placePins.current(), [shown, pins, selects, locked, widths]);
+
+    // A windowed table measures the rows it has, so a content column would change width as they come and go. Each
+    // one is held at the widest it has been: read once as a block of rows arrives, not as the table scrolls.
+    const frame = useRef(0);
+    const hold = () => {
+        cancelAnimationFrame(frame.current);
+        frame.current = requestAnimationFrame(() => {
+            const found = heads().filter((th) => th.hasAttribute("data-whole"));
+            const wide = found.map((th) => th.offsetWidth);
+            found.forEach((th, i) => {
+                if (wide[i] > (parseFloat(th.style.width) || 0)) th.style.width = `${wide[i]}px`;
+            });
+            placePins.current();
+        });
+    };
+    useIsomorphicLayoutEffect(() => {
+        heads().forEach((th) => { th.style.width = ""; });
+        return () => cancelAnimationFrame(frame.current);
+    }, [shown, fit]);
     useEffect(() => {
         const table = tableRef.current;
         const scroller = table?.parentElement;
@@ -607,12 +697,19 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
     const menuFor = (target: HTMLElement) => {
         const id = target.closest<HTMLElement>("tr[data-row]")?.dataset.row;
-        const at = id === undefined ? -1 : ids.indexOf(id);
-        return at < 0 ? null : rowMenu?.(sorted[at]);
+        const row = id === undefined ? null : sorted[ids.indexOf(id)];
+        return row ? rowMenu?.(row) : null;
     };
 
-    const drawRow = (row: Row, at: number) => {
+    const drawRow = (row: Row | null, at: number) => {
         const id = ids[at];
+        if (row === null) {
+            return (
+                <tr key={id} aria-hidden="true" className="yunui-dt-slot">
+                    <td colSpan={span} className="yunui-dt-room" style={{ height: rowHeight ?? ROW_HEIGHT - 1 }} />
+                </tr>
+            );
+        }
         const name = rowLabel?.(row) ?? id;
         return (
             <DataRow<Row>
@@ -620,7 +717,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 row={row}
                 id={id}
                 name={name}
-                index={at + 2}
+                index={places[at] + 1}
+                more={rowProps?.(row)}
+                fit={fit}
                 columns={cards}
                 pins={pins}
                 actions={actions}
@@ -643,7 +742,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const picked = selectedIds.length;
 
     return (
-        <div data-yunui="data-table" className={cn("yunui-data-table flex w-full min-w-0 flex-col gap-2 text-left", responsive && "yunui-data-table-cards", className)}>
+        <div ref={rootRef} data-yunui="data-table" className={cn("yunui-data-table flex w-full min-w-0 flex-col gap-2 text-left", responsive && "yunui-data-table-cards", className)}>
             {toolbarShown && (
                 <div className="flex items-center gap-2">
                     {/* cards have no header, so choosing all comes here, over the boxes of the rows */}
@@ -663,7 +762,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                                         <Chip key={f.id} pressed={f.id === filterId} onClick={() => setFilterId(f.id)} className="shrink-0 gap-1.5">
                                             {f.tone && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOTS[f.tone])} />}
                                             {f.label}
-                                            <span className="tabular-nums opacity-70">{f.count ?? (f.match ? rows.filter(f.match).length : rows.length)}</span>
+                                            <span className="tabular-nums opacity-70">{f.count ?? (rows.filter((row) => row !== null && (f.match?.(row) ?? true)).length)}</span>
                                         </Chip>
                                     ))}
                                 </div>
@@ -720,11 +819,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         lines={lines}
                         scrollLabel={label ?? text.moreScroll}
                         containerClassName={cn("rounded-none p-0", maxHeight !== undefined && "max-h-(--dt-max) overflow-y-auto [overflow-anchor:none]")}
-                        className="yunui-dt-table table-fixed"
-                        style={{ minWidth: total }}
+                        className={cn("yunui-dt-table", !fit && "table-fixed")}
+                        style={{ minWidth: fit ? undefined : total, ...(rowHeight === undefined ? undefined : ({ "--dt-row": `${rowHeight}px` } as React.CSSProperties)) }}
+                        data-fit={fit || undefined}
                         aria-label={label}
                         data-locked={locked || undefined}
-                        aria-rowcount={state ? undefined : sorted.length + 1}
+                        aria-rowcount={state ? undefined : records + 1}
                         aria-busy={loading || undefined}
                         onKeyDown={rowKey}
                         onFocus={(event) => {
@@ -737,7 +837,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     >
                         <colgroup className="yunui-dt-cols">
                             {selects && <col style={{ width: SELECT_WIDTH }} />}
-                            {shown.map((column) => <col key={column.id} data-col={column.id} style={{ width: locked ? widthOf(column) ?? WIDTH : column.width }} />)}
+                            {shown.map((column) => <col key={column.id} data-col={column.id} style={{ width: locked ? widthOf(column) ?? WIDTH : column.width === "content" ? undefined : column.width ?? (fit ? `${100 / shares}%` : undefined) }} />)}
                             {/* takes what is left once widths are held, and nothing before */}
                             <col data-fill style={{ width: locked ? undefined : 0 }} />
                             {rowMenu && <col style={{ width: MENU_WIDTH }} />}
@@ -753,13 +853,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                                     <TableHead
                                         key={column.id}
                                         data-col={column.id}
+                                        data-whole={(fit && column.width === "content") || undefined}
                                         align={column.align}
                                         aria-busy={column.pending || undefined}
                                         className={cn("yunui-dt-cell overflow-hidden px-3 [&>button>svg:last-child]:shrink-0", i < pins && "yunui-dt-pin", i === pins - 1 && "yunui-dt-pin-last")}
                                         style={pinStyle(i, pins)}
                                         onSort={column.sortable ? () => setSort(nextSort(sort, column.id)) : undefined}
                                         sortDirection={sort?.column === column.id ? sort.direction : false}
-                                        trailing={column.resizable !== false && (
+                                        trailing={(column.resizable ?? column.width !== "content") && (
                                             <span
                                                 role="separator"
                                                 tabIndex={0}
@@ -781,7 +882,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                                         )}
                                     >
                                         {column.icon && <span aria-hidden className="mr-1.5 inline-flex align-[-2px] [&_svg]:size-3.5">{column.icon}</span>}
-                                        <span className="inline-block min-w-0 max-w-full truncate align-bottom">{column.header}</span>
+                                        {/* a percentage width would let a content column close over its own heading */}
+                                        <span className={cn("inline-block align-bottom", !(fit && column.width === "content") && "min-w-0 max-w-full truncate")}>{column.header}</span>
+                                        {/* a share of the room has no least width of its own */}
+                                        {fit && column.width === undefined && <span aria-hidden className="block h-0" style={{ width: (column.minWidth ?? 160) - 24 }} />}
                                     </TableHead>
                                 ))}
                                 <th aria-hidden="true" className="yunui-dt-cell yunui-dt-fill" />
@@ -802,7 +906,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                             </tbody>
                         ) : state ? null : windowed ? (
                             toBlocks(sorted).map((block, b) => (
-                                <RowBlock key={b} as="tbody" className="yunui-dt-body" listRef={scrollRef as RefObject<HTMLElement | null>} count={block.length} estimate={ROW_HEIGHT} columns={span} startShown={b === 0} keep={false} onShown={ignore}>
+                                <RowBlock key={b} as="tbody" className="yunui-dt-body" listRef={scrollRef as RefObject<HTMLElement | null>} count={block.length} estimate={rowHeight ?? ROW_HEIGHT} columns={span} startShown={b === 0} keep={false} onShown={fit ? hold : ignore}>
                                     {() => block.map((row, i) => drawRow(row, b * WINDOW_BLOCK + i))}
                                 </RowBlock>
                             ))

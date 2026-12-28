@@ -6,13 +6,21 @@ import { cn } from "../lib/cn";
 import { useFieldControl } from "../lib/field-context";
 import { FieldError, fieldBoxClass, IconAction } from "./parts";
 
-export interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type" | "size"> {
+/** What `onChange` hands over: a number, or with `allowEmpty` also `undefined`. */
+type Reported<E extends boolean> = [E] extends [true] ? number | undefined : number;
+
+export interface NumberInputProps<E extends boolean = false> extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type" | "size"> {
     /** Current value (controlled). */
     value?: number;
     /** Starting value of a field the host does not control; the field then keeps its own. */
     defaultValue?: number;
-    /** Called with the next clamped value. */
-    onChange?: (value: number) => void;
+    /** Called with the next clamped value; with `allowEmpty`, with `undefined` when the text is deleted. */
+    onChange?: (value: Reported<E>) => void;
+    /**
+     * The field can be empty, as for a setting where empty means automatic. Stepping from empty starts at `min`, or 0.
+     * @defaultValue false
+     */
+    allowEmpty?: E;
     min?: number;
     max?: number;
     /** Increment/decrement step. Shift with an arrow or a drag takes ten of them. @defaultValue 1 */
@@ -37,18 +45,17 @@ export interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInp
 const PER_STEP = 3;
 const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
 
-/**
- * Numeric field with −/+ steppers, min/max clamping, and the Input error API. With `scrub` it is dragged sideways like
- * a field of a design tool (after Beautiful UI's `FineTuneCard`, commit d89776f, MIT).
- */
-export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
-    ({ className, value: valueProp, defaultValue, onChange: onChangeProp, min, max, step = 1, error, unit, size = "md", scrub: scrubProp, scrubLabel, steppers: steppersProp, disabled, readOnly, labels, id, "aria-describedby": describedBy, "aria-label": ariaLabel, onKeyDown, onBlur, ...props }, ref) => {
+const NumberField = React.forwardRef<HTMLInputElement, NumberInputProps<boolean>>(
+    (all, ref) => {
+        const { className, value: valueProp, defaultValue, onChange: onChangeProp, allowEmpty, min, max, step = 1, error, unit, size = "md", scrub: scrubProp, scrubLabel, steppers: steppersProp, disabled, readOnly, labels, id, "aria-describedby": describedBy, "aria-label": ariaLabel, onKeyDown, onBlur, ...props } = all;
         const [own, setOwn] = React.useState(defaultValue);
-        const uncontrolled = valueProp === undefined && defaultValue !== undefined;
+        // an empty controlled field passes `value={undefined}`, so it is told by the prop being there
+        const uncontrolled = valueProp === undefined && (defaultValue !== undefined ? !(allowEmpty && "value" in all) : !!allowEmpty && !("value" in all));
         const value = uncontrolled ? own : valueProp;
-        const onChange = (next: number) => {
+        const onChange = (next: number | undefined) => {
             if (uncontrolled) setOwn(next);
-            onChangeProp?.(next);
+            // `undefined` comes only with `allowEmpty`, whose `onChange` takes it
+            (onChangeProp as ((value: number | undefined) => void) | undefined)?.(next);
         };
         const { field, id: fieldId, describedBy: described } = useFieldControl({ id, "aria-describedby": describedBy });
         const shownError = field?.messaged ? undefined : error;
@@ -57,15 +64,19 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         const unitId = unit ? `${fieldId}-unit` : undefined;
         const describedByIds = [described, unitId, errorId].filter(Boolean).join(" ") || undefined;
         const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-        const base = typeof value === "number" && !Number.isNaN(value) ? value : 0;
+        const filled = typeof value === "number" && !Number.isNaN(value);
+        const empty = !!allowEmpty && !filled;
+        const base = filled ? value : empty ? clamp(0) : 0;
+        /** Where an empty field starts. */
+        const start = () => clamp(min ?? 0);
         /** Stepped from a value, without the tail that adding fractions leaves (0.1 + 0.2). */
         const stepped = (from: number, steps: number) => clamp(Number((from + steps * step).toFixed(Math.max(decimals(step), decimals(from)))));
-        const bump = (steps: number) => onChange(stepped(base, steps));
+        const bump = (steps: number) => onChange(empty ? start() : stepped(base, steps));
         const scrub = scrubProp || scrubLabel != null;
         const steppers = steppersProp ?? !scrub;
         const sm = size === "sm";
-        const atMin = min != null && base <= min;
-        const atMax = max != null && base >= max;
+        const atMin = !empty && min != null && base <= min;
+        const atMax = !empty && max != null && base >= max;
         const off = disabled || readOnly;
         // below `min` while it is still being typed ("1" on the way to "15"): kept as text until it fits or is left
         const [draft, setDraft] = React.useState<string>();
@@ -78,7 +89,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             drag.current?.();
             setDraft(undefined);
             const handle = event.currentTarget;
-            const from = base;
+            const from = empty ? start() : base;
             const sign = getComputedStyle(handle).direction === "rtl" ? -1 : 1;
             let x = event.clientX;
             let steps = 0;
@@ -112,7 +123,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                 e.preventDefault();
                 e.stopPropagation();
                 stop();
-                if (last !== from) onChange(from);
+                if (last !== from || empty) onChange(empty ? undefined : from);
             };
             document.documentElement.style.cursor = "ew-resize";
             window.addEventListener("pointermove", move);
@@ -155,6 +166,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         onChange={(e) => {
                             const text = e.target.value;
                             const n = Number(text);
+                            if (allowEmpty && text === "") {
+                                // "-" or "1e" on the way to a number reads as "" too: leave it on screen
+                                if (e.target.validity.badInput) return setDraft("");
+                                setDraft(undefined);
+                                return onChange(undefined);
+                            }
                             if (text !== "" && min != null && min > 0 && n >= 0 && n < min) return setDraft(text);
                             setDraft(undefined);
                             onChange(text === "" ? base : clamp(n));
@@ -162,14 +179,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         onBlur={(e) => {
                             if (draft !== undefined) {
                                 setDraft(undefined);
-                                onChange(clamp(Number(draft)));
+                                onChange(draft === "" ? undefined : clamp(Number(draft)));
                             }
                             onBlur?.(e);
                         }}
                         onKeyDown={(e) => {
                             onKeyDown?.(e);
-                            // the arrows alone are the browser's own step
-                            if (e.defaultPrevented || off || !e.shiftKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                            // the arrows alone are the browser's own step, except out of an empty field
+                            if (e.defaultPrevented || off || (!e.shiftKey && !empty) || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
                             e.preventDefault();
                             setDraft(undefined);
                             bump(e.key === "ArrowUp" ? 10 : -10);
@@ -209,4 +226,13 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         );
     }
 );
-NumberInput.displayName = "NumberInput";
+NumberField.displayName = "NumberInput";
+
+/**
+ * Numeric field with −/+ steppers, min/max clamping, and the Input error API. With `scrub` it is dragged sideways like
+ * a field of a design tool (after Beautiful UI's `FineTuneCard`, commit d89776f, MIT).
+ */
+export const NumberInput = NumberField as unknown as {
+    <E extends boolean = false>(props: NumberInputProps<E> & React.RefAttributes<HTMLInputElement>): React.ReactNode;
+    displayName?: string;
+};

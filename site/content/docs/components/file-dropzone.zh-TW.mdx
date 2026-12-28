@@ -49,6 +49,14 @@ import { FileDropzone } from "@yuhuanowo/yunui";
   <UploadQueueDemo lang="zh-TW" />
 </ComponentPreview>
 
+## 按鈕樣式
+
+`variant="button"` 是一顆打開檔案選擇器的按鈕，`accept`、數量與大小限制、拒收原因、拖放與貼上都和虛線區相同，外觀由 `buttonProps` 調整。文字先看 `labels`，沒給就取 `useT("common.fileDropzone")`，拒收原因整個應用翻譯一次即可。
+
+<ComponentPreview title="File button">
+  <FileButtonDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="FileDropzone" />

@@ -32,7 +32,7 @@ export function EmptyState({ icon, title, description, action, size = "default",
             title={title}
             description={description}
             action={action}
-            className={cn(compact && "mx-0 max-w-none items-start justify-start gap-2 p-0 text-left", size === "inline" && "max-w-[260px]", className)}
+            className={cn(compact && "mx-0 max-w-none items-start justify-start gap-2 p-0 text-left", size === "inline" && "[--state-width:28rem]", className)}
         />
     );
 }

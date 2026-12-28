@@ -94,9 +94,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 // the pressable area is at least 24px tall, and reaches further for a finger
                 className={`
                     relative after:absolute after:inset-x-0 after:content-[''] [@media(pointer:coarse)]:after:-inset-3
-                    yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
+                    yunui-switch ${sizeClass.track} shrink-0 rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
-                    focus-ring aria-[invalid=true]:border-(--error)
+                    focus-ring aria-[invalid=true]:border-(--error) enabled:hover:not-focus-visible:not-aria-invalid:shadow-[0_0_0_4px_var(--color-hover)]
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${className}

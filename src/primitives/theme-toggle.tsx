@@ -53,7 +53,8 @@ export function ThemeToggle({ align = "right", className = "" }: ThemeToggleProp
                 size="lg"
                 label={t("toggle")}
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative"
+                // a block: inline, the line it stands on would add 8px under it
+                className="relative flex"
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
             >

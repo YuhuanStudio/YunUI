@@ -43,7 +43,7 @@ const groups: SettingsNavGroup[] = [
 
 The `header` slot takes the host's own heading primitive (e.g. a `DialogTitle` for accessibility inside a modal). It fills its parent's height (`h-full`), so give it a bounded container — a sized dialog body or a flex page region.
 
-`onClose` draws a close button beside the heading (name it with `closeLabel`); in a `Dialog`, hide the dialog's own so there is one. `footer` stands under the navigation, and at the foot of the screen on a phone.
+`onClose` draws a close button beside the heading (name it with `closeLabel`); in a `Dialog`, hide the dialog's own so there is one. `closePosition="corner"` puts it in the top right corner of the whole. In an app with a sidebar of its own, `sidebarFrom="xl"` keeps the phone's picker until the window is that wide. `footer` stands under the navigation, and at the foot of the screen on a phone.
 
 ## Props
 

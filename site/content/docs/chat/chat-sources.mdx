@@ -23,6 +23,10 @@ The sources are host data; no request is sent.
 />
 ```
 
+## Knowing which source was opened
+
+`onSelect(source)` is called for a plain press on a source, and the link is still followed, so a chat in a dialog can close itself. A press that opens the source elsewhere (Ctrl, Cmd, Shift, middle button) is not reported. A source without `href` becomes a button. On a reply or a chat message the same callback is `onSourceSelect`.
+
 ## Props
 
 <PropsTable name="ChatSources" />

@@ -1,0 +1,23 @@
+import { SkipLink } from "yunui";
+
+按 Tab 第一個碰到的連結：沒有焦點時看不見，有焦點時浮在固定標頭之上。按下後焦點移到目標（目標本身不能聚焦也可以），網址保持不變，不會干擾 hash 路由。請放在標頭之前。文字取自 `children`，沒給就用 `useT("common.skipLink")`。Safari 在系統未開啟相關設定時，要用 Option+Tab 才能走到連結。
+
+## 匯入
+
+```tsx
+import { SkipLink } from "@yuhuanowo/yunui";
+
+<SkipLink href="#main-content" />
+<header>…</header>
+<main id="main-content">…</main>
+```
+
+## 範例
+
+<ComponentPreview title="Skip link">
+  <SkipLinkDemo lang="zh-TW" />
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="SkipLink" />

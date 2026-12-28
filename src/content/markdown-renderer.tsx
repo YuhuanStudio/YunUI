@@ -19,7 +19,7 @@ import { MermaidDiagram } from "./mermaid-diagram";
 import { CalloutBlock, parseCalloutType } from "./callout-block";
 import { ContentImage } from "./content-image";
 import { rehypeSanitizeMarkdown } from "./sanitize-markdown";
-import { rehypeChunkFade, type ChunkFadeState } from "./rehype-chunk-fade";
+import { CHUNK_TAG, rehypeChunkFade, type ChunkFadeState } from "./rehype-chunk-fade";
 import { decodeCodeFilenameClass, remarkCodeMeta } from "./remark-code-meta";
 import { Formula } from "./formula";
 import { loadMath } from "./math-engine";
@@ -177,7 +177,13 @@ const MarkdownLink: Components["a"] = ({ href, children, node: _node, ...props }
   );
 };
 
+/** The newest words of a streaming answer. Keyed inside, as the tree around it keys its children by their place. */
+const Chunk = ({ className, children, "data-at": at }: { className?: string; children?: React.ReactNode; "data-at"?: number }) => (
+  <span key={at} className={className}>{children}</span>
+);
+
 const ELEMENTS: Components = {
+  ...({ [CHUNK_TAG]: Chunk } as Components),
   p: ({ children }) => (
     <div className="mb-4 last:mb-0 leading-relaxed">{children}</div>
   ),

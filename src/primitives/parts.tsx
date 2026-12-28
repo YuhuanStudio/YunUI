@@ -29,14 +29,15 @@ export function fieldClass({ size = "md", invalid = false }: { size?: keyof type
         "w-full placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 field-focus",
         fieldSurface,
         FIELD[size],
-        "hover:not-disabled:not-focus:border-edge",
-        invalid && "border-(--error) hover:not-disabled:not-focus:border-(--error) focus:border-(--error)",
+        // `hover:` answers only to a pointer that can hover
+        !invalid && "hover:not-disabled:not-focus:not-aria-invalid:border-edge",
+        invalid && "border-(--error) focus:border-(--error)",
     );
 }
 
 /** The same field drawn by a box, for an input with buttons or marks beside it. The input inside takes no surface. */
 export function fieldBoxClass({ size = "md", invalid = false, disabled = false }: { size?: keyof typeof FIELD; invalid?: boolean; disabled?: boolean } = {}) {
-    return cn("flex w-full items-center field-focus-within", fieldSurface, FIELD[size], "px-0", invalid && "border-(--error) focus-within:border-(--error)", disabled && "opacity-50");
+    return cn("flex w-full items-center field-focus-within", fieldSurface, FIELD[size], "px-0", !invalid && !disabled && "hover:not-focus-within:border-edge", invalid && "border-(--error) focus-within:border-(--error)", disabled && "opacity-50");
 }
 
 export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
@@ -53,7 +54,7 @@ export const panelClass = "z-50 overflow-hidden rounded-2xl border border-border
 /** A dialog, sheet or palette. */
 export const dialogClass = "rounded-2xl border border-border bg-popover text-foreground shadow-overlay";
 /** Heading over a group of rows, level with their text. */
-export const rowHeadingClass = "pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground";
+export const rowHeadingClass = "row-heading pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-semibold text-muted-foreground";
 
 const ICON_ACTION = {
     sm: "size-6 rounded-full [&_svg]:size-3.5",

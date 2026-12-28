@@ -23,6 +23,14 @@ import { Toolbar, ToolbarItem } from "@yuhuanowo/yunui";
 
 `variant="floating"`（預設）自帶底色；`inline` 沒有底色，適合放在卡片內。最多只用一個 `emphasis` 項目。浮動工具列高 36px，項目高 28px；觸控螢幕上分別為 44px 和 36px。
 
+## 分離膠囊
+
+`surface="capsules"` 不再共用一條底：每個子元素各有自己的底面，高度一致，適合浮在捲動內容上的頂列。膠囊之間的空隙不擋點擊。想讓幾個控制項留在同一顆膠囊，用 fragment 包起來即可。
+
+<ComponentPreview title="Capsules">
+  <ToolbarCapsulesDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 ### Toolbar

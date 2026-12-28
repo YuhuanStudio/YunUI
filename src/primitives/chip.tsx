@@ -48,12 +48,32 @@ interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
     status?: "online" | "offline" | "busy" | "away" | "neutral";
     /** Add a pulsing halo to signal "live". */
     pulse?: boolean;
+    /**
+     * A form that says the state without its colour: a full `dot`, an empty `ring`, two bars for `paused` (it can
+     * wait) or a `dash` (cancelled, nothing). All take the same 8px box. Without it, the small 6px dot.
+     */
+    shape?: "dot" | "ring" | "paused" | "dash";
+    /** What the mark means: its tooltip and accessible name. A mark without one is decoration. */
+    label?: string;
 }
 
-/** A small colored status dot with an optional label (e.g. provider online/offline). */
+// the same colours as the dot, for what is drawn in ink
+const INK = { online: "text-(--success)", offline: "text-faint", busy: "text-(--error)", away: "text-(--warning)", neutral: "text-muted-foreground" } as const;
+
+// drawn on an 8px grid, so that their edges fall on pixels
+const SHAPES = {
+    dot: <circle cx="4" cy="4" r="3.5" fill="currentColor" />,
+    ring: <circle cx="4" cy="4" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />,
+    paused: <path fill="currentColor" d="M1 0h2v8H1zM5 0h2v8H5z" />,
+    dash: <rect y="3" width="8" height="2" rx="1" fill="currentColor" />,
+};
+
+/** A small colored status mark with optional words beside it (e.g. provider online/offline). */
 export function StatusIndicator({
     status = "neutral",
     pulse = false,
+    shape,
+    label,
     className,
     children,
     ...props
@@ -67,16 +87,18 @@ export function StatusIndicator({
         away: "bg-(--warning)",
         neutral: "bg-muted-foreground",
     }[status];
+    const size = shape ? "size-2" : "size-1.5";
+    const drawn = (extra: string) =>
+        shape ? (
+            <svg aria-hidden="true" viewBox="0 0 8 8" className={cn(size, INK[status], extra)}>{SHAPES[shape]}</svg>
+        ) : (
+            <span aria-hidden="true" className={cn("inline-flex rounded-full", size, color, extra)} />
+        );
     return (
         <span className={cn("inline-flex items-center gap-1.5 text-ui text-soft", className)} {...props}>
-            <span className="relative flex size-1.5 shrink-0">
-                {pulse && (
-                    <span
-                        aria-hidden="true"
-                        className={cn("absolute inline-flex h-full w-full animate-ping rounded-full opacity-75", color)}
-                    />
-                )}
-                <span className={cn("relative inline-flex size-1.5 rounded-full", color)} />
+            <span data-shape={shape} role={label ? "img" : undefined} aria-label={label} title={label} className={cn("relative flex shrink-0", size)}>
+                {pulse && drawn("absolute animate-ping opacity-75 motion-reduce:hidden")}
+                {drawn("relative")}
             </span>
             {children}
         </span>

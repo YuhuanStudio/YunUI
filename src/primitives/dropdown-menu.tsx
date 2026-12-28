@@ -565,14 +565,14 @@ export const DropdownMenuLabel = React.forwardRef<
 ));
 DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 
-/** Space between groups of menu items. */
+/** A line between groups of menu items; before a `DropdownMenuLabel`, which brings its own, only the space. */
 export const DropdownMenuSeparator = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Separator>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
     <DropdownMenuPrimitive.Separator
         ref={ref}
-        className={cn("h-2", className)}
+        className={cn("row-rule", className)}
         {...props}
     />
 ));

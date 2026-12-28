@@ -93,6 +93,9 @@ const DefaultImage: React.FC<YunUIImageProps> = ({
     height={height}
     className={className}
     style={style}
+    // mostly icons, and there may be hundreds in a list
+    loading="lazy"
+    decoding="async"
     onError={onError}
   />
 );

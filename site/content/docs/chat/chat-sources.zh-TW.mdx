@@ -23,6 +23,10 @@ import { ChatSources, SourceFavicon } from "@yuhuanowo/yunui/chat";
 />
 ```
 
+## 知道使用者開了哪個來源
+
+一般點按來源時會呼叫 `onSelect(source)`，連結照常跳轉，放在對話框裡的聊天可以藉此把自己關掉。用 Ctrl、Cmd、Shift 或中鍵另開分頁則不會通知。沒有 `href` 的來源會變成按鈕。在回覆或聊天訊息上，同一個回呼叫做 `onSourceSelect`。
+
 ## 屬性
 
 <PropsTable name="ChatSources" />

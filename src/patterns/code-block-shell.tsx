@@ -153,7 +153,13 @@ export function CodeHeader({ headerRef, children, language, lineCount, scrollCue
                 {children}
                 {language && <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">{language}</span>}
                 {lineCount && <span className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground max-sm:hidden">{lineCount}</span>}
-                {scrollCue && <span className="min-w-0 truncate text-2xs text-muted-foreground max-sm:hidden">{scrollCue} <span aria-hidden="true">→</span></span>}
+                {/* shown only where it fits whole: too wide for the line, it drops to a second one that is clipped */}
+                {scrollCue && (
+                    <span className="flex h-4 w-0 flex-1 flex-wrap overflow-hidden text-2xs text-muted-foreground max-sm:hidden">
+                        <span aria-hidden="true" className="h-4" />
+                        <span className="whitespace-nowrap leading-4">{scrollCue} <span aria-hidden="true">→</span></span>
+                    </span>
+                )}
             </div>
             <div className="flex shrink-0 items-center gap-1">{actions}</div>
         </div>

@@ -38,6 +38,14 @@ const [open, setOpen] = useState(false);
   <StatusIslandDemo />
 </ComponentPreview>
 
+## 變形展開
+
+設 `motion="morph"` 後，卡片從按下的那顆膠囊的圓角外形長出來，哪邊有空間就往上或往下。開著時把 `anchorRef` 指向另一顆膠囊，卡片會直接移過去而不關閉；`anchorGroupRef` 指向包住這些膠囊的元素，按旁邊的膠囊就不算按在外面。內容是逐步露出，不會被壓扁或縮放。要求減少動態效果時只淡入淡出。不論哪種方式，卡片都等離場播完（含延遲）才移除。
+
+<ComponentPreview title="Morph">
+  <StatusIslandMorphDemo />
+</ComponentPreview>
+
 ## 屬性
 
 ### StatusIsland

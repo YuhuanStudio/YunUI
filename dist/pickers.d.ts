@@ -102,6 +102,8 @@ interface ModelMultiSelectLabels {
     clear?: string;
     /** Footer note shown when `max` is reached. */
     maxReached?: string;
+    /** `allowRepeat`: the button on a chosen row that adds that model once more. @defaultValue "Add another" */
+    addAnother?: string;
     /** Accessible name of a chip's remove button. */
     removeChip?: (label: string) => string;
     /** Text of the collapsed-chips counter, e.g. `(n) => \`+${n}\``. */
@@ -123,6 +125,11 @@ interface ModelMultiSelectProps {
     filters?: ModelSelectFilter[];
     /** Maximum number of selected models; further rows are disabled once reached. */
     max?: number;
+    /**
+     * A model may be chosen more than once, to compare it with itself at other settings: a chosen row gets an "add
+     * another" button, each chip removes one, and pressing the row removes them all. @defaultValue false
+     */
+    allowRepeat?: boolean;
     /** Chips shown in the trigger before the rest collapse into "+N". Defaults to 3. */
     maxChips?: number;
     /** Optional footer content above the count bar; receives the current (filtered) result count. */

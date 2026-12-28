@@ -38,6 +38,8 @@ import { TraceTimeline } from "@yuhuanowo/yunui/patterns";
 - 颜色不是唯一信号：每个区段都附标签与时间。组件没有动画，因此无需特别处理减少动态。
 - 所有字符串可通过 `labels` 替换；时间格式通过 `formatTime`。
 
+图面会贴合可用宽度，窄到详情侧栏也放得下。若要保持最小宽度、改为左右滚动，传 `minWidth={480}`。
+
 ## 属性
 
 <PropsTable name="TraceTimeline" />
