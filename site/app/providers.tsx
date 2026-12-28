@@ -70,9 +70,8 @@ export function Providers({
       attribute="class"
       defaultTheme="light"
       enableSystem
-      // Without this every element with a colour transition animates at once on a theme change: on the
-      // showcase that was thousands of running transitions and most of a second of blocked main thread.
-      disableTransitionOnChange
+      // No `disableTransitionOnChange`: yunui holds the transitions of a theme change itself, and next-themes' own way
+      // restyles the whole page once more on every load, not only on a change.
       themes={["light", "dark", "true-black"]}
       value={{ light: "light", dark: "dark", "true-black": "true-black" }}
     >

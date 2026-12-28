@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 // Helpers ------------------------------------------------------------------
 // The page's own theme picker writes its default once React is up: set before that, a brand or a theme is lost.
-const awake = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.dataset.accentSource)).toBe("mono");
+const awake = (page: Page) => expect.poll(() => page.locator("main button").last().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
 
 const setBrand = (page: Page, brand = "violet") =>
   page.evaluate((b) => {

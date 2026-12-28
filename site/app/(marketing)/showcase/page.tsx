@@ -813,7 +813,7 @@ function AccountLockedDemo() {
 // token-driven effects, all flipping data-brand/accent/neutral on <html> so the
 // whole page re-themes with no rebuild.
 function ThemeControls() {
-  const [theme, setTheme] = useYunUITheme({ accentSource: "mono", brand: "blue" });
+  const [theme, setTheme] = useYunUITheme({ accentSource: "mono" });
   const brandOn = theme.accentSource === "brand";
   const active = theme.brand ?? "blue";
   const presets = Object.entries(YUNUI_THEME_PRESETS);

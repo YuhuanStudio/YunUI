@@ -1,22 +1,22 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import axe from "axe-core";
 
-/** The showcase's scripted agent: every scenario played through, then the other two views. */
+/** The showcase's scripted agent, on a page of its own: every scenario played through, then the other two views. */
 const workspace = (page: Page) => page.getByTestId("agent-workspace");
 
 async function open(page: Page, width: number, theme: string) {
   await page.setViewportSize({ width, height: 1000 });
   await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
-  await page.goto("/showcase");
+  await page.goto("/showcase/agent-workspace");
   await workspace(page).scrollIntoViewIfNeeded();
   // A press before the page is live is lost, and WebKit under load is slow to get there.
-  await expect.poll(() => workspace(page).locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
-  // Pictures and diagrams further up still arrive, and WebKit does not hold the scroll position while they do.
+  await expect.poll(() => workspace(page).locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps"))), { timeout: 20_000 }).toBe(true);
+  // The page still settles, and WebKit does not hold the scroll position while it does.
   await page.waitForFunction(() => {
     const seen = window as unknown as { height?: number; since?: number };
     const height = document.documentElement.scrollHeight;
     if (seen.height !== height) Object.assign(seen, { height, since: performance.now() });
-    return document.querySelector(".mermaid-container svg") && performance.now() - seen.since! > 600;
+    return performance.now() - seen.since! > 600;
   });
   await workspace(page).scrollIntoViewIfNeeded();
 }
@@ -198,7 +198,7 @@ async function openLow(page: Page, width: number, theme: string) {
   await page.setViewportSize({ width, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
-  await page.goto("/showcase");
+  await page.goto("/showcase/agent-workspace");
   const ws = page.getByTestId("agent-workspace");
   await ws.scrollIntoViewIfNeeded();
   await expect.poll(() => ws.locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps"))), { timeout: 30_000 }).toBe(true);
@@ -206,7 +206,7 @@ async function openLow(page: Page, width: number, theme: string) {
     const seen = window as unknown as { height?: number; since?: number };
     const height = document.documentElement.scrollHeight;
     if (seen.height !== height) Object.assign(seen, { height, since: performance.now() });
-    return document.querySelector(".mermaid-container svg") && performance.now() - seen.since! > 600;
+    return performance.now() - seen.since! > 600;
   });
   // The composer low in the window, as on a chat page: every panel has room above.
   await ws.locator("[data-yunui=chat-composer]").evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 24));

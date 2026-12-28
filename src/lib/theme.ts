@@ -121,15 +121,18 @@ function resolveTarget(el?: HTMLElement | null): HTMLElement | null {
 export function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void {
   const target = resolveTarget(el);
   if (!target) return;
-  const changes = (Object.keys(theme) as (keyof YunUITheme)[]).some((key) => ATTR[key] && (target.getAttribute(ATTR[key]) ?? null) !== (theme[key] ?? null));
-  if (!changes) return;
+  // Only what differs is written: an attribute of <html> costs a look at every element, and a page that starts with
+  // its defaults has nothing to change. No `accentSource` at all is "mono".
+  const changed = (Object.keys(theme) as (keyof YunUITheme)[]).filter((key) => {
+    const now = ATTR[key] && target.getAttribute(ATTR[key]);
+    return ATTR[key] && now !== (theme[key] ?? null) && !(key === "accentSource" && now === null && theme[key] === "mono");
+  });
+  if (!changed.length) return;
   holdTransitions();
-  for (const key of Object.keys(theme) as (keyof YunUITheme)[]) {
+  for (const key of changed) {
     const value = theme[key];
-    const attr = ATTR[key];
-    if (!attr) continue;
-    if (value == null) target.removeAttribute(attr);
-    else target.setAttribute(attr, value);
+    if (value == null) target.removeAttribute(ATTR[key]);
+    else target.setAttribute(ATTR[key], value);
   }
 }
 

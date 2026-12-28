@@ -59,15 +59,16 @@ function resolveTarget(el) {
 function applyTheme(theme, el) {
   const target = resolveTarget(el);
   if (!target) return;
-  const changes = Object.keys(theme).some((key) => ATTR[key] && (target.getAttribute(ATTR[key]) ?? null) !== (theme[key] ?? null));
-  if (!changes) return;
+  const changed = Object.keys(theme).filter((key) => {
+    const now = ATTR[key] && target.getAttribute(ATTR[key]);
+    return ATTR[key] && now !== (theme[key] ?? null) && !(key === "accentSource" && now === null && theme[key] === "mono");
+  });
+  if (!changed.length) return;
   holdTransitions();
-  for (const key of Object.keys(theme)) {
+  for (const key of changed) {
     const value = theme[key];
-    const attr = ATTR[key];
-    if (!attr) continue;
-    if (value == null) target.removeAttribute(attr);
-    else target.setAttribute(attr, value);
+    if (value == null) target.removeAttribute(ATTR[key]);
+    else target.setAttribute(ATTR[key], value);
   }
 }
 function readTheme(el) {
@@ -108,5 +109,5 @@ function useYunUITheme(defaults = {}) {
 }
 
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, useYunUITheme };
-//# sourceMappingURL=chunk-3C2E54IU.js.map
-//# sourceMappingURL=chunk-3C2E54IU.js.map
+//# sourceMappingURL=chunk-LXDQPOLR.js.map
+//# sourceMappingURL=chunk-LXDQPOLR.js.map

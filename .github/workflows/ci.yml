@@ -1,9 +1,9 @@
 name: CI/CD
 
 # Single pipeline for the library + the showcase/docs site (Yunxin-style):
-#   detect-changes → verify (lib) → site-build (Docker→GHCR) → notify (Dokploy)
+#   detect-changes → verify (lib) + verify-site, side by side → site-build (Docker→GHCR) → notify (Dokploy)
 # Release to npm is separate and tag-triggered (release.yml), and runs the full browser regressions
-# (browser.yml, both engines, ~23 min) first; this pipeline keeps the fast gate (~7 min).
+# (browser.yml, both engines) first; this pipeline keeps the fast gate.
 #
 # All jobs run on GitHub-hosted ubuntu-latest (YunUI isn't authorized for the
 # org self-hosted runner).
@@ -89,6 +89,24 @@ jobs:
       # Sizes of the main imports, selectors tried on every element of a host page, endless animations.
       - name: Performance guards
         run: node scripts/check-perf.mjs
+      - name: Lint package (publint)
+        run: pnpm exec publint
+
+  # The site and what is read off it, beside the package checks. It uses the committed `dist/`, which `verify`
+  # proves to come from `src/`.
+  verify-site:
+    name: Verify site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Build site
         run: pnpm --filter yunui-site build
       # Catches the class of bug that reading source cannot: a className that
@@ -113,9 +131,7 @@ jobs:
       # the server boundary, a missing import): three pages answered 500 in production.
       - name: Every doc page renders in every locale
         run: PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test docs-pages.spec.ts --project chromium
-      # the ~23-minute regression matrix in both engines runs before a release and by hand (browser.yml)
-      - name: Lint package (publint)
-        run: pnpm exec publint
+      # the regression matrix in both engines runs before a release and by hand (browser.yml)
 
   # ----------------------------------------------------------------
   # Site image: build + push to GHCR. Pushes an artifact (the image)
@@ -124,9 +140,9 @@ jobs:
   # ----------------------------------------------------------------
   site-build:
     name: Site (Build & Push)
-    needs: [detect-changes, verify]
+    needs: [detect-changes, verify, verify-site]
     # Site changed (push/PR) OR a manual run (workflow_dispatch = redeploy button).
-    if: (needs.detect-changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch') && needs.verify.result == 'success'
+    if: (needs.detect-changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch') && needs.verify.result == 'success' && needs.verify-site.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read

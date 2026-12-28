@@ -1,8 +1,11 @@
 name: Browser regressions
 
 # The content, docs API and Agent Chat regressions in both engines (Chromium and WebKit) at 390 / 768 / 1440 px
-# in light, dark and true-black: ~23 minutes. A release runs it before publishing (release.yml); run it by hand
-# from the Actions tab whenever a change touches those surfaces. Pushes to main get the fast gate in ci.yml.
+# in light, dark and true-black. A release runs it before publishing (release.yml); run it by hand from the Actions
+# tab whenever a change touches those surfaces. Pushes to main get the fast gate in ci.yml.
+#
+# The site is built once and the tests are spread over several runners. WebKit draws in software here, so its
+# runners take fewer tests at a time: with three beside each other a page needed over five seconds to come alive.
 on:
   workflow_call:
   workflow_dispatch:
@@ -11,10 +14,10 @@ permissions:
   contents: read
 
 jobs:
-  regressions:
-    name: Browser regressions (both engines)
+  site:
+    name: Build the site once
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -23,19 +26,71 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      # `dist/` is committed and proven to come from `src/` by the package checks: it is not built again here
       - run: pnpm --filter yunui-site build
-      - name: Install Playwright (chromium and webkit)
-        run: pnpm --filter yunui-site exec playwright install --with-deps chromium webkit
-      - name: Content, docs API and Agent Chat browser regressions (both engines)
+      - name: Pack the built site
+        run: tar --exclude=.next/cache --exclude=.next/standalone -czf site-build.tgz -C site .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: site-build.tgz
+          compression-level: 0
+          retention-days: 1
+
+  regressions:
+    name: ${{ matrix.engine }} ${{ matrix.part }}
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Both engines are in the image: downloading them on nine runners hung or failed on one of them nearly every time.
+    # The tag is the version of @playwright/test in site/package.json, and has to move with it.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
+    env:
+      HOME: /root
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: chromium, part: 1/3, workers: 3 }
+          - { engine: chromium, part: 2/3, workers: 3 }
+          - { engine: chromium, part: 3/3, workers: 3 }
+          - { engine: webkit, part: 1/6, workers: 2 }
+          - { engine: webkit, part: 2/6, workers: 2 }
+          - { engine: webkit, part: 3/6, workers: 2 }
+          - { engine: webkit, part: 4/6, workers: 2 }
+          - { engine: webkit, part: 5/6, workers: 2 }
+          - { engine: webkit, part: 6/6, workers: 2 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+      - run: tar -xzf site-build.tgz -C site
+      - name: Browser regressions
         run: |
+          want=$(node -p "require('./site/node_modules/@playwright/test/package.json').version")
+          [ "$want" = 1.62.1 ] || { echo "::error::The image has the browsers of Playwright 1.62.1, the site uses $want"; exit 1; }
           pnpm --filter yunui-site start -p 3000 &
           npx --yes wait-on http://localhost:3000/docs --timeout 90000
-          PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test content.spec.ts search.spec.ts chat.spec.ts agent-chat.spec.ts model-select.spec.ts conversation-units.spec.ts agent-workspace.spec.ts performance.spec.ts layout-shift.spec.ts lightbox-video.spec.ts gray-brand.spec.ts brand.spec.ts
+          PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test content.spec.ts search.spec.ts chat.spec.ts agent-chat.spec.ts model-select.spec.ts conversation-units.spec.ts agent-workspace.spec.ts performance.spec.ts layout-shift.spec.ts lightbox-video.spec.ts gray-brand.spec.ts brand.spec.ts --project=${{ matrix.engine }} --shard=${{ matrix.part }} --workers=${{ matrix.workers }}
+      - name: Name the evidence
+        if: failure()
+        run: echo "EVIDENCE=browser-evidence-${{ matrix.engine }}-${{ strategy.job-index }}" >> "$GITHUB_ENV"
       - name: Upload browser evidence
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-evidence
+          name: ${{ env.EVIDENCE }}
           path: site/test-results/
           retention-days: 14

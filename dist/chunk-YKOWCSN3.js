@@ -1,5 +1,5 @@
 "use client";
-import { YUNUI_PALETTES } from './chunk-3C2E54IU.js';
+import { YUNUI_PALETTES } from './chunk-LXDQPOLR.js';
 import { rovingIndex } from './chunk-7NZQUPSB.js';
 import { cn } from './chunk-QPQLRDFA.js';
 import * as React from 'react';
@@ -44,5 +44,5 @@ function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, na
 }
 
 export { PaletteSwatches };
-//# sourceMappingURL=chunk-Z5LTXGQT.js.map
-//# sourceMappingURL=chunk-Z5LTXGQT.js.map
+//# sourceMappingURL=chunk-YKOWCSN3.js.map
+//# sourceMappingURL=chunk-YKOWCSN3.js.map

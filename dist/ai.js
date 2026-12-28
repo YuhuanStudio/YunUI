@@ -159,7 +159,7 @@ import './chunk-466I2JDO.js';
 import './chunk-4VHU44YT.js';
 import './chunk-GQ2BVKUT.js';
 import './chunk-SCMYOVII.js';
-import './chunk-3C2E54IU.js';
+import './chunk-LXDQPOLR.js';
 export { LanguageSwitcher } from './chunk-KCE7O3KA.js';
 import './chunk-WJJ2ZMV6.js';
 import './chunk-7NZQUPSB.js';

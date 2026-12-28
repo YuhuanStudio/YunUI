@@ -25,4 +25,20 @@ describe("changing the theme", () => {
     expect(host.sheets).toHaveLength(1);
     Reflect.deleteProperty(document, "adoptedStyleSheets");
   });
+
+  it("writes nothing to <html> for what is so already: every write there restyles the page", async () => {
+    applyTheme({ brand: "blue" });
+    const written: string[] = [];
+    const observer = new MutationObserver((records) => records.forEach((one) => written.push(one.attributeName!)));
+    observer.observe(document.documentElement, { attributes: true });
+    // no attribute is the default, "mono"
+    applyTheme({ accentSource: "mono", brand: "blue", accent: null });
+    await Promise.resolve();
+    expect(written).toEqual([]);
+    applyTheme({ accentSource: "brand" });
+    applyTheme({ accentSource: "mono" });
+    expect(document.documentElement.getAttribute("data-accent-source")).toBe("mono");
+    observer.disconnect();
+    applyTheme({ accentSource: null });
+  });
 });
