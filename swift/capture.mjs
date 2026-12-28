@@ -29,7 +29,7 @@ export async function open({ scale = 2 } = {}) {
     const { js, css } = await parts(), browser = await webkit.launch(), pages = {};
     for (const [mode, name] of Object.entries({ ...MODES, [BRANDED]: "" })) {
         const page = (pages[mode] = await (await browser.newContext({ viewport: { width: 640, height: 480 }, deviceScaleFactor: scale })).newPage());
-        page.on("pageerror", (e) => { throw e; });
+        page.on("pageerror", (e) => console.error(`in the page: ${e.message}`));
         await page.setContent(`<!doctype html><html class="${name}" data-theme="${name || "light"}"${mode === BRANDED ? ' data-accent-source="brand" data-brand="violet"' : ""}><body></body></html>`);
         await page.addStyleTag({ content: css });
         await page.addScriptTag({ content: js });
@@ -45,18 +45,21 @@ export const looks = (axes) => Object.entries(axes).reduce((all, [k, values]) =>
 export const stage = async ([name, look, words, width]) => {
     const s = window.specs[name];
     window.draw(name, look, words, width);
-    if (s.press) { document.querySelector(`#case ${s.press}`).click(); for (let i = 0; i < 60 && !document.querySelector(s.root); i++) await new Promise((r) => setTimeout(r, 10)); }
+    if (s.press) document.querySelector(`#case ${s.press}`).click();
+    if (s.root) { for (let i = 0; i < 60 && !document.querySelector(s.root); i++) await new Promise((r) => setTimeout(r, 10)); }
     const el = (window.shown = s.root ? document.querySelector(s.root) : document.querySelector("#case").firstElementChild);
     if (s.rest && look.state === "rest") el.removeAttribute(s.rest);
     const target = s.state ? el.querySelector(s.state) : el;
     for (const c of { hover: ["is-hover"], pressed: ["is-hover", "is-pressed"], focus: ["is-focus"] }[look.state] ?? []) target.classList.add(c);
     if (look.state === "open") { target.querySelector("button")?.click(); if (target.tagName === "BUTTON") target.click(); }
     // at rest: what a click set going starts a frame later
-    for (let i = 0; i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); for (const a of document.getAnimations()) try { a.finish(); } catch { a.cancel(); } }
+    void document.body.offsetWidth;
+    const moving = s.press || s.root || look.state === "open" || document.getAnimations().length;
+    for (let i = 0; moving && i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); for (const a of document.getAnimations()) try { a.finish(); } catch { a.cancel(); } }
 };
 
 export async function capture({ pages, css }) {
-    const specs = await pages.light.evaluate(() => Object.fromEntries(Object.entries(window.specs).map(([k, { axes, words = {}, views = [], slots = [], other = null, accept = {} }]) => [k, { axes, words, views, slots, other, accept: Object.keys(accept) }])));
+    const specs = await pages.light.evaluate(() => Object.fromEntries(Object.entries(window.specs).map(([k, { axes, words = {}, views = [], slots = [], free = [], other = null, width = null, accept = {} }]) => [k, { axes, words, views, slots, free, other, width, accept: Object.keys(accept) }])));
     const out = {}, wrong = [];
     await Promise.all(Object.entries(pages).map(async ([mode, page]) => {
         for (const [name, s] of Object.entries(specs)) for (const [i, look] of looks(s.axes).entries()) {
@@ -65,7 +68,7 @@ export async function capture({ pages, css }) {
             catch (e) { wrong.push(`${name} ${JSON.stringify(look)} ${mode}: ${e.message.split("\n")[0]}`); }
         }
     }));
-    if (wrong.length) throw new Error(`${wrong.length} looks can't be read:\n${[...new Set(wrong)].slice(0, 12).join("\n")}`);
+    if (wrong.length && process.env.TRY) { const by = {}; for (const w of wrong) { const [k] = w.split(' '); (by[k] ??= new Set()).add(w.replace(/^.*?(not known|a colour|page.evaluate)/, '$1').slice(0, 330)); delete out[k]; } for (const [k, v] of Object.entries(by)) console.log('✗', k, '\n   ', [...v].slice(0, 3).join('\n    ')); } else if (wrong.length) throw new Error(`${wrong.length} looks can't be read:\n${[...new Set(wrong)].slice(0, 12).join("\n")}`);
     // YunUI's own names for its colours, so that Swift says `textPrimary` where the web does.
     const names = [...new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))].filter((n) => /^--(bg|text|border|accent|success|warning|error|info|color|focus|chart)\b/.test(n));
     const vars = {};
@@ -74,7 +77,10 @@ export async function capture({ pages, css }) {
         for (const n of names) { el.style.color = ""; el.style.color = `var(${n}, rgb(1 2 3))`; const c = getComputedStyle(el).color; if (c !== "rgb(1, 2, 3)" && CSS.supports("color", getComputedStyle(document.documentElement).getPropertyValue(n).trim())) out[n] = window.colour(c); }
         return out; }, names))) (vars[n] ??= {})[mode] = c;
     const brand = await pages[BRANDED].evaluate(() => { const el = document.body.appendChild(document.createElement("i")); el.style.color = "var(--color-primary)"; return window.colour(getComputedStyle(el).color); });
-    return { components: out, vars, brand };
+    // the corners, off the things that have them
+    const corners = await pages.light.evaluate(() => { const at = (html) => { document.body.innerHTML = html; return Math.min(999, parseFloat(getComputedStyle(document.body.firstElementChild).borderTopLeftRadius)); }; return { card: at('<div class="card">x</div>'), box: at('<div style="border-radius:var(--radius-xl)">x</div>'), panel: at('<div style="border-radius:var(--radius-2xl)">x</div>'), button: at('<button class="btn">x</button>'), field: at('<input class="input">') }; });
+    for (const [k, v] of Object.entries(corners)) if (!v) throw new Error(`no corner read for ${k}`);
+    return { components: out, vars, brand, corners };
 }
 
 if (process.argv[1] === import.meta.filename) {

@@ -14,5 +14,5 @@ window.draw = (name, look, words, width) => {
     host.id = "case";
     host.style.cssText = `margin:24px;width:${wide ? `${wide}px` : "max-content"}`;
     root = createRoot(host);
-    flushSync(() => root!.render(s.render(look, words ?? s.words ?? {}, (slot) => <span data-slot={slot} style={{ width: 12, height: 12, display: "block" }} />)));
+    flushSync(() => root!.render(s.render(look, words ?? s.words ?? {}, (slot) => s.free?.includes(slot) ? <span data-slot={slot} data-free="" style={{ width: 40, height: 20, display: "block" }} /> : <span data-slot={slot} style={{ width: 12, height: 12, display: "block" }} />)));
 };
