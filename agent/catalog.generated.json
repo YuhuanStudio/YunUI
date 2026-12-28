@@ -3231,6 +3231,13 @@
           "source": "src/primitives/context-menu.tsx"
         },
         {
+          "name": "contentProps",
+          "required": false,
+          "type": "(Omit<Omit<Omit<DropdownMenuContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { portal?: boolean; } & React.RefAttributes<HTMLDivElement>, \"ref\">, \"children\" | \"forceMount\"> & { [data: `data-${string}`]: string | number | boolean | undefined; }) | undefined",
+          "description": "What else goes on the panel: `data-*`, `style`, handlers, and what `DropdownMenuContent` takes. Prevent\n`onCloseAutoFocus` to say yourself where the focus goes when the menu has gone.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
           "name": "disabled",
           "required": false,
           "type": "boolean | undefined",
@@ -3304,6 +3311,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Classes of the panel, for its width.",
+          "source": "src/primitives/context-menu.tsx"
+        },
+        {
+          "name": "contentProps",
+          "required": false,
+          "type": "(Omit<Omit<Omit<DropdownMenuContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { portal?: boolean; } & React.RefAttributes<HTMLDivElement>, \"ref\">, \"children\" | \"forceMount\"> & { [data: `data-${string}`]: string | number | boolean | undefined; }) | undefined",
+          "description": "What else goes on the panel: `data-*`, `style`, handlers, and what `DropdownMenuContent` takes. Prevent\n`onCloseAutoFocus` to say yourself where the focus goes when the menu has gone.",
           "source": "src/primitives/context-menu.tsx"
         },
         {
@@ -20510,7 +20524,7 @@
       "source": "src/lib/skip-offscreen.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import { useSkipOffscreen } from \"@yuhuanowo/yunui\";",
-      "description": "On a long page the browser works only on what is near the screen: parts further away keep their place but cost no\nstyle, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick\nas on a short one. Give it the element around the parts; `parts` says which of its descendants they are.\n\n    const page = useRef<HTMLDivElement>(null);\n    useSkipOffscreen(page);                       // its children\n    useSkipOffscreen(page, \"section > article\");  // or these\n\nA part is measured before it is first skipped, so the page keeps its height and anchors land where they should.\nFind in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what\nhangs over its edge is not cut.\n\nFor a list that is scrolled fast or changes all the time (a chat, a log) pass `{ once: true }`: every part is marked\nafter it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as\nthey pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of\nsight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.",
+      "description": "On a long page the browser works only on what is near the screen: parts further away keep their place but cost no\nstyle, layout or endless animation. A change of theme or brand on a page of thousands of elements is then as quick\nas on a short one. Give it the element around the parts; `parts` says which of its descendants they are.\n\n    const page = useRef<HTMLDivElement>(null);\n    useSkipOffscreen(page);                       // its children\n    useSkipOffscreen(page, \"section > article\");  // or these\n\nA part is measured before it is first skipped, so the page keeps its height and anchors land where they should.\nFind in page, selection and screen readers still reach what is skipped. In sight nothing is set on a part, so what\nhangs over its edge is not cut.\n\nFor a list that is scrolled fast or changes all the time (a chat, a log) pass `{ once: true }`: every part is marked\nafter it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as\nthey pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of\nsight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.\nA list that already draws only the rows near the screen has nothing to skip, and scrolls slower with it.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",

@@ -123,7 +123,7 @@ return <div ref={page}>{sections}</div>;
 
 Parts are measured before they are first skipped, so anchors land where they should; find in page, selection and screen readers still reach them. Choose parts of about half a screen or more.
 
-For a list that is scrolled fast or changes all the time pass `{ once: true }` as the third argument: parts are marked once and never touched again. What hangs over a part's edge is then cut. `AgentChat` and `ChatMessageList` do this themselves.
+For a list that is scrolled fast or changes all the time pass `{ once: true }` as the third argument: parts are marked once and never touched again. What hangs over a part's edge is then cut. `AgentChat` and `ChatMessageList` do this themselves. It helps where everything is in the DOM; a list that already draws only the rows near the screen has nothing to skip and scrolls slower with it.
 
 ### `useScrollableTabStop(ref, axis?)`
 

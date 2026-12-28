@@ -19,6 +19,7 @@ import { useEffect, type RefObject } from "react";
  * after it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as
  * they pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of
  * sight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.
+ * A list that already draws only the rows near the screen has nothing to skip, and scrolls slower with it.
  */
 export function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts = ":scope > *", { once = false }: { once?: boolean } = {}): void {
   useEffect(() => {

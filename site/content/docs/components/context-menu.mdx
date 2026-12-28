@@ -42,6 +42,12 @@ const [at, setAt] = useState<{ x: number; y: number }>();
 <ContextMenu open={!!at} at={at} onOpenChange={(open) => !open && setAt(undefined)} menu={items} />
 ```
 
+What is selected in the page stays selected while the menu is open and after it, in Safari too, so "Copy" and "Quote" can read it. `contentProps` puts `data-*` and handlers on the panel; prevent `onCloseAutoFocus` to send the focus somewhere yourself.
+
+```tsx
+<ContextMenu … contentProps={{ "data-menu": "message", onCloseAutoFocus: (event) => { event.preventDefault(); composer.current?.focus(); } }} />
+```
+
 ## Props
 
 <PropsTable name="ContextMenu" />

@@ -1,7 +1,7 @@
 "use client";
 import { rowsOf, shiftOf, settle, leave } from './chunk-KYDBWVBD.js';
 import { isFolder, rails, DEEPEST, ROW } from './chunk-X2LE7TPM.js';
-import { ContextMenu } from './chunk-3RXB5ATX.js';
+import { ContextMenu } from './chunk-JXT5MLTJ.js';
 import { onDemand } from './chunk-ZKCJNDIN.js';
 import { StateMessage } from './chunk-4QR2IAKF.js';
 import { mirrorKey } from './chunk-7NZQUPSB.js';
@@ -605,5 +605,5 @@ var ignore = () => {
 var page = { current: null };
 
 export { Tree, moveTreeNodes };
-//# sourceMappingURL=chunk-7ZKNHJZQ.js.map
-//# sourceMappingURL=chunk-7ZKNHJZQ.js.map
+//# sourceMappingURL=chunk-D33RIBVY.js.map
+//# sourceMappingURL=chunk-D33RIBVY.js.map

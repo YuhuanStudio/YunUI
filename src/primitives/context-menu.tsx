@@ -6,6 +6,7 @@ import { fetched } from "../chat/fetched";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { onDemand } from "../lib/on-demand";
 import type { ContextMenuAt } from "./context-menu-panel";
+import type { DropdownMenuContent } from "./dropdown-menu";
 
 /** The menu itself comes when one is first asked for: a table of rows that nobody presses never pays for it. */
 const fetchPanel = onDemand(() => import("./context-menu-panel"));
@@ -38,6 +39,11 @@ export interface ContextMenuProps {
     onOpenChange?: (open: boolean) => void;
     /** Classes of the panel, for its width. */
     className?: string;
+    /**
+     * What else goes on the panel: `data-*`, `style`, handlers, and what `DropdownMenuContent` takes. Prevent
+     * `onCloseAutoFocus` to say yourself where the focus goes when the menu has gone.
+     */
+    contentProps?: Omit<React.ComponentPropsWithoutRef<typeof DropdownMenuContent>, "children" | "forceMount"> & { [data: `data-${string}`]: string | number | boolean | undefined };
     /** @defaultValue "Context menu" */
     labels?: { menu?: string };
 }
@@ -51,7 +57,7 @@ export interface ContextMenuProps {
  * `<ContextMenu open={!!point} at={point} onOpenChange={() => setPoint(undefined)} menu={…} />`.
  */
 export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit<React.HTMLAttributes<HTMLElement>, "children">>(
-    ({ menu, children, disabled = false, open: asked, at: point, onOpenChange, className, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
+    ({ menu, children, disabled = false, open: asked, at: point, onOpenChange, className, contentProps, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
         const [at, setAt] = React.useState<ContextMenuAt | null>(null);
         const [open, setOpen] = React.useState(false);
         const marked = React.useRef<Element | null>(null);
@@ -178,7 +184,7 @@ export const ContextMenu = React.forwardRef<HTMLElement, ContextMenuProps & Omit
                     </Slot>
                 )}
                 {at && (
-                    <Panel open={open} change={change} at={at} released={released} className={className} label={labels?.menu ?? "Context menu"}>
+                    <Panel open={open} change={change} at={at} released={released} className={className} contentProps={contentProps} label={labels?.menu ?? "Context menu"}>
                         {content}
                     </Panel>
                 )}

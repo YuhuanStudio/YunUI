@@ -12,7 +12,7 @@ var NATIVE = "input, textarea, select, a[href], [contenteditable]:not([contented
 var HOLDS_FOCUS = "button, [tabindex], a[href]";
 var SPOKEN_FOR = "[data-context-row], [role=treeitem], [role=row], tr, li";
 var ContextMenu = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
-  ({ menu, children, disabled = false, open: asked, at: point, onOpenChange, className, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
+  ({ menu, children, disabled = false, open: asked, at: point, onOpenChange, className, contentProps, labels, onContextMenu, onKeyDown, onPointerDown, ...props }, ref) => {
     const [at, setAt] = React.useState(null);
     const [open, setOpen] = React.useState(false);
     const marked = React.useRef(null);
@@ -125,12 +125,12 @@ var ContextMenu = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ Rea
           children
         }
       ),
-      at && /* @__PURE__ */ jsx(Panel, { open, change, at, released, className, label: labels?.menu ?? "Context menu", children: content })
+      at && /* @__PURE__ */ jsx(Panel, { open, change, at, released, className, contentProps, label: labels?.menu ?? "Context menu", children: content })
     ] });
   }
 ); yunuiPart.displayName = "ContextMenu"; return yunuiPart; })();
 
 
 export { ContextMenu };
-//# sourceMappingURL=chunk-3RXB5ATX.js.map
-//# sourceMappingURL=chunk-3RXB5ATX.js.map
+//# sourceMappingURL=chunk-JXT5MLTJ.js.map
+//# sourceMappingURL=chunk-JXT5MLTJ.js.map

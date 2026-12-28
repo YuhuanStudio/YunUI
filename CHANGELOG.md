@@ -98,7 +98,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
-- `ContextMenu` at a place the host says: `open`, `at` and `onOpenChange`, without children. `SplitHandle` alone. `CommandOutput`: `follow` and `onFollowChange`.
+- `ContextMenu` at a place the host says: `open`, `at` and `onOpenChange`, without children. It keeps what is selected in the page (Safari let go of it), and `contentProps` reaches its panel: `data-*`, `onCloseAutoFocus`. `SplitHandle` alone. `CommandOutput`: `follow` and `onFollowChange`.
 - `ChatMarker`: `kind="note"` and `tone="error"`. `NavItem`: rows of `items` take `title` and `data-*`, and `itemsFooter` folds with them.
 - `useSkipOffscreen(…, { once: true })` for lists that scroll fast or change all the time. `holdTransitions()`, for a theme set elsewhere than on `<html>`.
 - `Tree` and `moveTreeNodes`: files and folders with branches, chosen, renamed, dragged with motion, moved by keys, loaded late.

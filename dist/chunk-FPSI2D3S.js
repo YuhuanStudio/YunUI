@@ -55,5 +55,5 @@ function useSkipOffscreen(root, parts = ":scope > *", { once = false } = {}) {
 }
 
 export { useSkipOffscreen };
-//# sourceMappingURL=chunk-ZNDNU7SE.js.map
-//# sourceMappingURL=chunk-ZNDNU7SE.js.map
+//# sourceMappingURL=chunk-FPSI2D3S.js.map
+//# sourceMappingURL=chunk-FPSI2D3S.js.map

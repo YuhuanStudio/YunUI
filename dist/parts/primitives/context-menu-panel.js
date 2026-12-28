@@ -1,7 +1,7 @@
 "use client";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '../../chunk-VW23OUU7.js';
 import '../../chunk-LGXVZSVS.js';
-import '../../chunk-KIVJMQSJ.js';
+import { chain } from '../../chunk-KIVJMQSJ.js';
 import '../../chunk-SCMYOVII.js';
 import '../../chunk-YDO5NCZ7.js';
 import '../../chunk-NKHVPDMY.js';
@@ -14,6 +14,7 @@ import { jsxs, jsx } from 'react/jsx-runtime';
 
 var HOLD_MS = 500;
 var HOLD_SLOP = 8;
+var TYPED = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
 function watchHold(down, stop, fire) {
   const { clientX: x, clientY: y, pointerId } = down;
   const moved = (e) => {
@@ -50,10 +51,19 @@ function watchHold(down, stop, fire) {
   }, HOLD_MS);
   return off;
 }
-function ContextMenuPanel({ at, open, change, released, className, label, children }) {
+function ContextMenuPanel({ at, open, change, released, className, contentProps, label, children }) {
   const trigger = React.useRef(null);
   const content = React.useRef(null);
+  const words = React.useRef(null);
+  const select = () => {
+    const selection = document.getSelection();
+    if (!words.current?.startContainer.isConnected || !selection?.isCollapsed) return;
+    selection.removeAllRanges();
+    selection.addRange(words.current);
+  };
   useIsomorphicLayoutEffect(() => {
+    const selection = document.getSelection();
+    words.current = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null;
     const panel = content.current;
     if (open && panel) {
       const wrapper = panel.parentElement;
@@ -75,30 +85,40 @@ function ContextMenuPanel({ at, open, change, released, className, label, childr
       /* @__PURE__ */ jsx(
         DropdownMenuContent,
         {
-          ref: content,
-          updatePositionStrategy: "always",
-          onInteractOutside: (event) => {
-            const { originalEvent } = event.detail;
-            if (at.area.contains(event.target) && (originalEvent.type === "focusin" || originalEvent.button === 2)) event.preventDefault();
-          },
           portal: !shadow,
           align: "start",
           sideOffset: 2,
-          className: cn("min-w-44", className),
-          onPointerUpCapture: (event) => {
+          ...contentProps,
+          ref: content,
+          updatePositionStrategy: "always",
+          onInteractOutside: chain(contentProps?.onInteractOutside, (event) => {
+            const { originalEvent } = event.detail;
+            if (at.area.contains(event.target) && (originalEvent.type === "focusin" || originalEvent.button === 2)) event.preventDefault();
+          }),
+          className: cn("min-w-44", className, contentProps?.className),
+          onFocus: chain(contentProps?.onFocus, (event) => {
+            if (!event.target.closest(TYPED)) select();
+          }),
+          onMouseDown: chain(contentProps?.onMouseDown, (event) => {
+            if (!event.target.closest(TYPED)) event.preventDefault();
+          }),
+          onPointerUpCapture: chain(contentProps?.onPointerUpCapture, (event) => {
             if (released.current) return;
             released.current = true;
             event.stopPropagation();
-          },
-          onPointerDownCapture: () => {
+          }),
+          onPointerDownCapture: chain(contentProps?.onPointerDownCapture, () => {
             released.current = true;
-          },
-          onContextMenu: (event) => event.preventDefault(),
-          onCloseAutoFocus: (event) => {
+          }),
+          onContextMenu: chain(contentProps?.onContextMenu, (event) => event.preventDefault()),
+          onCloseAutoFocus: chain(contentProps?.onCloseAutoFocus, (event) => {
             event.preventDefault();
             const now = at.target.getRootNode().activeElement;
-            if (at.from?.isConnected && (!now || now === document.body || event.target.contains(now))) at.from.focus({ preventScroll: true });
-          },
+            if (at.from?.isConnected && (!now || now === document.body || event.target.contains(now))) {
+              at.from.focus({ preventScroll: true });
+              select();
+            }
+          }),
           children
         }
       )

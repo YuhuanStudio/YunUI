@@ -42,6 +42,12 @@ const [at, setAt] = useState<{ x: number; y: number }>();
 <ContextMenu open={!!at} at={at} onOpenChange={(open) => !open && setAt(undefined)} menu={items} />
 ```
 
+選單開著時和關閉後，頁面上選取的文字都會保留（Safari 也一樣），「複製」「引用」可以直接讀取。`contentProps` 把 `data-*` 和事件加到選單面板上；想自己決定焦點去哪裡，就在 `onCloseAutoFocus` 裡 `preventDefault()`。
+
+```tsx
+<ContextMenu … contentProps={{ "data-menu": "message", onCloseAutoFocus: (event) => { event.preventDefault(); composer.current?.focus(); } }} />
+```
+
 ## 屬性
 
 <PropsTable name="ContextMenu" />

@@ -14755,6 +14755,13 @@
       "description": ""
     },
     {
+      "name": "contentProps",
+      "type": "(Omit<Omit<Omit<DropdownMenuContentProps & RefAttributes<HTMLDivElement>, \"ref\"> & { portal?: boolean; } & RefAttributes<...>, \"ref\">, \"children\" | \"forceMount\"> & { ...; })",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "label",
       "type": "string",
       "required": true,
@@ -14797,6 +14804,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Classes of the panel, for its width."
+    },
+    {
+      "name": "contentProps",
+      "type": "(Omit<Omit<Omit<DropdownMenuContentProps & RefAttributes<HTMLDivElement>, \"ref\"> & { portal?: boolean; } & RefAttributes<...>, \"ref\">, \"children\" | \"forceMount\"> & { ...; })",
+      "required": false,
+      "defaultValue": null,
+      "description": "What else goes on the panel: `data-*`, `style`, handlers, and what `DropdownMenuContent` takes. Prevent\n`onCloseAutoFocus` to say yourself where the focus goes when the menu has gone."
     },
     {
       "name": "disabled",

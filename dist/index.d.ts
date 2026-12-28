@@ -903,6 +903,13 @@ interface ContextMenuProps {
     onOpenChange?: (open: boolean) => void;
     /** Classes of the panel, for its width. */
     className?: string;
+    /**
+     * What else goes on the panel: `data-*`, `style`, handlers, and what `DropdownMenuContent` takes. Prevent
+     * `onCloseAutoFocus` to say yourself where the focus goes when the menu has gone.
+     */
+    contentProps?: Omit<React$1.ComponentPropsWithoutRef<typeof DropdownMenuContent>, "children" | "forceMount"> & {
+        [data: `data-${string}`]: string | number | boolean | undefined;
+    };
     /** @defaultValue "Context menu" */
     labels?: {
         menu?: string;
@@ -3263,6 +3270,7 @@ declare function usePresence(open: boolean, exitMs?: number): {
  * after it has been drawn once and never touched again, and the browser alone decides what to skip. Marking parts as
  * they pass costs more there than it saves. What hangs over a part's edge is then cut, and a part that grows out of
  * sight takes its new height when it is seen. `AgentChat` and `ChatMessageList` do this themselves.
+ * A list that already draws only the rows near the screen has nothing to skip, and scrolls slower with it.
  */
 declare function useSkipOffscreen(root: RefObject<HTMLElement | null>, parts?: string, { once }?: {
     once?: boolean;

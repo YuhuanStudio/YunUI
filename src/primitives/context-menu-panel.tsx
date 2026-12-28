@@ -5,8 +5,10 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn";
+import { chain } from "../lib/lazy-overlay";
 import { prefersReducedMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu";
+import type { ContextMenuProps } from "./context-menu";
 
 /** Where a menu was asked for, and how. */
 export type ContextMenuAt = { x: number; y: number; target: HTMLElement; area: HTMLElement; from: HTMLElement | null; keyed: boolean; held: boolean };
@@ -14,6 +16,9 @@ export type ContextMenuAt = { x: number; y: number; target: HTMLElement; area: H
 /** How long a finger rests before the menu comes, and how far it may wander. */
 const HOLD_MS = 500;
 const HOLD_SLOP = 8;
+
+/** What needs its own press: a field in the menu. */
+const TYPED = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
 
 /** A finger down: `fire` after it has rested. Returns how to give up; `stop` is told when it gives up by itself. */
 export function watchHold(down: PointerEvent, stop: () => void, fire: () => boolean): () => void {
@@ -47,19 +52,31 @@ export function watchHold(down: PointerEvent, stop: () => void, fire: () => bool
     return off;
 }
 
-export function ContextMenuPanel({ at, open, change, released, className, label, children }: {
+export function ContextMenuPanel({ at, open, change, released, className, contentProps, label, children }: {
     at: ContextMenuAt;
     open: boolean;
     change: (open: boolean) => void;
     /** False while the finger that asked for it has not been lifted. */
     released: React.RefObject<boolean>;
     className?: string;
+    contentProps?: ContextMenuProps["contentProps"];
     label: string;
     children: React.ReactNode;
 }) {
     const trigger = React.useRef<HTMLButtonElement>(null);
     const content = React.useRef<HTMLDivElement>(null);
+    // Safari lets go of what is selected in the page whenever anything takes the focus, and "Copy" or "Quote" is about
+    // just that: it is remembered before the menu takes the focus, and selected again after.
+    const words = React.useRef<Range | null>(null);
+    const select = () => {
+        const selection = document.getSelection();
+        if (!words.current?.startContainer.isConnected || !selection?.isCollapsed) return;
+        selection.removeAllRanges();
+        selection.addRange(words.current);
+    };
     useIsomorphicLayoutEffect(() => {
+        const selection = document.getSelection();
+        words.current = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null;
         // asked for again while it is up: it goes there, and does not leave and come back
         const panel = content.current;
         if (open && panel) {
@@ -84,32 +101,43 @@ export function ContextMenuPanel({ at, open, change, released, className, label,
                 <button ref={trigger} type="button" tabIndex={-1} aria-label={label} data-yunui="context-point" style={{ position: "fixed", left: at.x, top: at.y, width: 0, height: 0, padding: 0, border: 0, opacity: 0, pointerEvents: "none" }} />
             </DropdownMenuTrigger>
             <DropdownMenuContent
+                portal={!shadow}
+                align="start"
+                sideOffset={2}
+                {...contentProps}
                 ref={content}
                 // the point it hangs on moves when it is asked for elsewhere
                 updatePositionStrategy="always"
                 // another press of the same button on the same thing is not a press outside
-                onInteractOutside={(event: Event & { detail: { originalEvent: Event & { button?: number } } }) => {
+                onInteractOutside={chain(contentProps?.onInteractOutside, (event: Event & { detail: { originalEvent: Event & { button?: number } } }) => {
                     const { originalEvent } = event.detail;
                     if (at.area.contains(event.target as Node) && (originalEvent.type === "focusin" || originalEvent.button === 2)) event.preventDefault();
-                }}
-                portal={!shadow}
-                align="start"
-                sideOffset={2}
-                className={cn("min-w-44", className)}
+                })}
+                className={cn("min-w-44", className, contentProps?.className)}
+                onFocus={chain(contentProps?.onFocus, (event: React.FocusEvent) => {
+                    if (!(event.target as HTMLElement).closest(TYPED)) select();
+                })}
+                // so does a press on a row
+                onMouseDown={chain(contentProps?.onMouseDown, (event: React.MouseEvent) => {
+                    if (!(event.target as HTMLElement).closest(TYPED)) event.preventDefault();
+                })}
                 // the finger that held is lifted over the menu: that is not a choice
-                onPointerUpCapture={(event: React.PointerEvent) => {
+                onPointerUpCapture={chain(contentProps?.onPointerUpCapture, (event: React.PointerEvent) => {
                     if (released.current) return;
                     released.current = true;
                     event.stopPropagation();
-                }}
-                onPointerDownCapture={() => { released.current = true; }}
-                onContextMenu={(event: React.MouseEvent) => event.preventDefault()}
-                onCloseAutoFocus={(event: Event) => {
+                })}
+                onPointerDownCapture={chain(contentProps?.onPointerDownCapture, () => { released.current = true; })}
+                onContextMenu={chain(contentProps?.onContextMenu, (event: React.MouseEvent) => event.preventDefault())}
+                onCloseAutoFocus={chain(contentProps?.onCloseAutoFocus, (event: Event) => {
                     event.preventDefault();
                     const now = (at.target.getRootNode() as Document | ShadowRoot).activeElement;
                     // an item may have put the focus somewhere itself (a name being changed)
-                    if (at.from?.isConnected && (!now || now === document.body || (event.target as Node).contains(now))) at.from.focus({ preventScroll: true });
-                }}
+                    if (at.from?.isConnected && (!now || now === document.body || (event.target as Node).contains(now))) {
+                        at.from.focus({ preventScroll: true });
+                        select();
+                    }
+                })}
             >
                 {children}
             </DropdownMenuContent>

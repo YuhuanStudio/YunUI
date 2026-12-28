@@ -111,6 +111,44 @@ it("opens a ContextMenu where the host says, and asks the host to shut it", asyn
   expect(told.mock.calls).toEqual([[false]]);
 });
 
+it("keeps what is selected in the page through a ContextMenu, and lets the host say where the focus goes", async () => {
+  await import("../primitives/context-menu-panel");
+  const seen: string[] = [];
+  const Host = () => {
+    const [at, setAt] = useState<{ x: number; y: number }>();
+    return (
+      <>
+        <p>alpha beta</p>
+        <button type="button" onClick={() => setAt({ x: 40, y: 60 })}>ask</button>
+        <button type="button">next</button>
+        <ContextMenu
+          open={!!at}
+          at={at}
+          onOpenChange={(open) => { if (!open) setAt(undefined); }}
+          contentProps={{ "data-host-menu": "message", onCloseAutoFocus: (event) => { event.preventDefault(); screen.getByText("next").focus(); } }}
+          menu={<><DropdownMenuItem onSelect={() => seen.push(String(document.getSelection()))}>Copy</DropdownMenuItem><input aria-label="find" /></>}
+        />
+      </>
+    );
+  };
+  render(<Host />);
+  const text = screen.getByText("alpha beta").firstChild!;
+  document.getSelection()!.setBaseAndExtent(text, 6, text, 10);
+  await act(async () => { fireEvent.click(screen.getByText("ask")); });
+  const copy = await screen.findByRole("menuitem", { name: "Copy" });
+  expect(screen.getByRole("menu")).toHaveAttribute("data-host-menu", "message");
+  // Safari lets go before the event of the focus, jsdom after it: so the event once more
+  expect(String(document.getSelection())).toBe("");
+  fireEvent.focusIn(copy);
+  expect(String(document.getSelection())).toBe("beta");
+  // a press on a row does not begin a selection, a press in a field does
+  expect(fireEvent.mouseDown(copy)).toBe(false);
+  expect(fireEvent.mouseDown(screen.getByLabelText("find"))).toBe(true);
+  await act(async () => { fireEvent.click(copy); });
+  expect(seen).toEqual(["beta"]);
+  await waitFor(() => expect(screen.getByText("next")).toHaveFocus());
+});
+
 it("marks a failure in a thread with a red dot and the host's words", () => {
   const { container } = render(<ChatMarker kind="note" tone="error" label="Writer failed" />);
   expect(screen.getByText("Writer failed")).toBeInTheDocument();

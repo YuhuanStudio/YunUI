@@ -101,7 +101,7 @@ return <div ref={page}>{sections}</div>;
 
 每个部分在首次跳过之前都已测量，因此锚点位置准确；页内查找、选取和屏幕阅读器仍可触及。每个部分宜有半屏或更高。
 
-对于快速滚动或不断更新的列表，第三个参数传 `{ once: true }`：每个部分只标记一次，之后不再改动；超出其边缘的内容会被裁切。`AgentChat` 与 `ChatMessageList` 已自行处理。
+对于快速滚动或不断更新的列表，第三个参数传 `{ once: true }`：每个部分只标记一次，之后不再改动；超出其边缘的内容会被裁切。`AgentChat` 与 `ChatMessageList` 已自行处理。它适合把全部内容都放进 DOM 的列表；如果列表本来就只绘制屏幕附近的行，就没有东西可跳过，滚动反而更慢。
 
 ### `useScrollableTabStop(ref, axis?)`
 

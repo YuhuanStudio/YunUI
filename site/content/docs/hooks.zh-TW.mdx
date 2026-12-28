@@ -101,7 +101,7 @@ return <div ref={page}>{sections}</div>;
 
 每個部分在第一次略過之前都已量過，所以錨點位置準確；頁內搜尋、選取與螢幕閱讀器仍然找得到。每個部分以半個畫面以上為宜。
 
-對於快速捲動或不斷更新的清單，第三個參數傳 `{ once: true }`：每個部分只標記一次，之後不再改動；超出其邊緣的內容會被裁切。`AgentChat` 與 `ChatMessageList` 已自行處理。
+對於快速捲動或不斷更新的清單，第三個參數傳 `{ once: true }`：每個部分只標記一次，之後不再改動；超出其邊緣的內容會被裁切。`AgentChat` 與 `ChatMessageList` 已自行處理。它適合把全部內容都放進 DOM 的清單；如果清單本來就只畫畫面附近的列，就沒有東西可略過，捲動反而較慢。
 
 ### `useScrollableTabStop(ref, axis?)`
 
