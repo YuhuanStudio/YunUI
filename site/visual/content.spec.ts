@@ -22,7 +22,7 @@ for (const theme of ["light", "dark", "true-black"]) {
       // Code is coloured when it comes near the screen, not before.
       // The plain block is replaced by the coloured one meanwhile, so the scroll is tried until one holds.
       await expect(async () => page.locator("pre.yunui-code-scroll").first().scrollIntoViewIfNeeded({ timeout: 1_000 })).toPass();
-      await expect(preview.locator(`pre.github-${theme === "light" ? "light" : "dark"}-default .line span`).first()).toBeVisible();
+      await expect(preview.locator(`pre.github-${theme === "light" ? "light" : "dark"}-default .line span`).first()).toBeVisible({ timeout: 15_000 });
       const diagram = page.locator(".mermaid-container").first();
       await expect(diagram.locator("svg").first()).toBeVisible();
       await preview.scrollIntoViewIfNeeded();

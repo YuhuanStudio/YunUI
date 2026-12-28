@@ -13,7 +13,7 @@ import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
 import { useContentDarkMode } from "./use-content-dark-mode";
 import { afterPaint } from "./after-paint";
-import { grammarPatterns, warmPatterns } from "./warm-grammar";
+import { yieldingEngine } from "./warm-grammar";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
   codeLineCount,
@@ -192,17 +192,18 @@ type ContentHighlighter = HighlighterGeneric<ShikiLanguage, ShikiTheme>;
 let contentHighlighterPromise: Promise<ContentHighlighter> | undefined;
 const languageLoadPromises = new Map<ShikiLanguage, Promise<void>>();
 const themeLoadPromises = new Map<ShikiTheme, Promise<void>>();
-/** The engine's compiled regexes, filled ahead of the first colouring (see warm-grammar.ts). */
-const regexCache = new Map<string, RegExp | Error>();
-let constructRegex: ((pattern: string) => RegExp) | undefined;
+/** Colours in turns the page can answer between (see warm-grammar.ts). There as soon as the highlighter is. */
+let inTurns: (<Result>(work: () => Result) => Promise<Result>) | undefined;
 
 function getContentHighlighter(): Promise<ContentHighlighter> {
   // Shiki itself is fetched with the first block that is coloured, not with the component. The JavaScript regex
   // engine avoids a WASM payload and is sufficient for the curated grammar set above.
   contentHighlighterPromise ??= Promise.all([import("shiki/core"), import("shiki/engine/javascript")])
     .then(([{ createHighlighterCore }, { createJavaScriptRegexEngine, defaultJavaScriptRegexConstructor }]) => {
-            constructRegex = (pattern) => defaultJavaScriptRegexConstructor(pattern, { target: "auto" });
-            return createHighlighterCore({ engine: createJavaScriptRegexEngine({ cache: regexCache }) });
+            const cache = new Map<string, RegExp | Error>();
+            const { engine, run } = yieldingEngine(createJavaScriptRegexEngine({ cache }), cache, (pattern) => defaultJavaScriptRegexConstructor(pattern, { target: "auto" }));
+            inTurns = run;
+            return createHighlighterCore({ engine });
         }) as Promise<ContentHighlighter>;
   // a chunk that failed to arrive is asked for again by the next block
   contentHighlighterPromise.catch(() => { contentHighlighterPromise = undefined; });
@@ -213,8 +214,7 @@ async function ensureLanguage(
   highlighter: ContentHighlighter,
   language: ShikiLanguage | "plaintext",
 ) {
-  // a language the highlighter lists may still be warming: the promise below is what says it is ready
-  if (language === "plaintext" || (!languageLoadPromises.has(language) && highlighter.getLoadedLanguages().includes(language))) {
+  if (language === "plaintext" || highlighter.getLoadedLanguages().includes(language)) {
     return;
   }
   let pending = languageLoadPromises.get(language);
@@ -222,8 +222,6 @@ async function ensureLanguage(
     pending = (async () => {
       const registration = (await shikiLanguages[language]()).default;
       await highlighter.loadLanguage(registration);
-      // the last registration is the language itself, those before it the ones it embeds
-      await warmPatterns(grammarPatterns(registration.at(-1)), regexCache, constructRegex!);
     })();
     languageLoadPromises.set(language, pending);
     pending.catch(() => languageLoadPromises.delete(language));
@@ -269,7 +267,7 @@ async function highlightToHtml(
     ensureTheme(highlighter, "github-dark-default"),
   ]);
   // Both colours are written as variables and the class of the page picks one: a theme switch highlights nothing again.
-  return highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false });
+  return inTurns!(() => highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false }));
 }
 
 /** A wrapped line goes on under its own text, not under its number (1.5rem of number and the 0.875rem after it). */

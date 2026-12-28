@@ -1,5 +1,5 @@
 "use client";
-import { warmPatterns, grammarPatterns } from './chunk-Q7MVMEWH.js';
+import { yieldingEngine } from './chunk-CPH6OPWE.js';
 import { useContentDarkMode } from './chunk-YYRWZR4N.js';
 import { afterPaint } from './chunk-7XJA2CCG.js';
 import { useContentT } from './chunk-VQJ77RLL.js';
@@ -124,12 +124,13 @@ var shikiThemes = {
 var contentHighlighterPromise;
 var languageLoadPromises = /* @__PURE__ */ new Map();
 var themeLoadPromises = /* @__PURE__ */ new Map();
-var regexCache = /* @__PURE__ */ new Map();
-var constructRegex;
+var inTurns;
 function getContentHighlighter() {
   contentHighlighterPromise ??= Promise.all([import('shiki/core'), import('shiki/engine/javascript')]).then(([{ createHighlighterCore }, { createJavaScriptRegexEngine, defaultJavaScriptRegexConstructor }]) => {
-    constructRegex = (pattern) => defaultJavaScriptRegexConstructor(pattern, { target: "auto" });
-    return createHighlighterCore({ engine: createJavaScriptRegexEngine({ cache: regexCache }) });
+    const cache = /* @__PURE__ */ new Map();
+    const { engine, run } = yieldingEngine(createJavaScriptRegexEngine({ cache }), cache, (pattern) => defaultJavaScriptRegexConstructor(pattern, { target: "auto" }));
+    inTurns = run;
+    return createHighlighterCore({ engine });
   });
   contentHighlighterPromise.catch(() => {
     contentHighlighterPromise = void 0;
@@ -137,7 +138,7 @@ function getContentHighlighter() {
   return contentHighlighterPromise;
 }
 async function ensureLanguage(highlighter, language) {
-  if (language === "plaintext" || !languageLoadPromises.has(language) && highlighter.getLoadedLanguages().includes(language)) {
+  if (language === "plaintext" || highlighter.getLoadedLanguages().includes(language)) {
     return;
   }
   let pending = languageLoadPromises.get(language);
@@ -145,7 +146,6 @@ async function ensureLanguage(highlighter, language) {
     pending = (async () => {
       const registration = (await shikiLanguages[language]()).default;
       await highlighter.loadLanguage(registration);
-      await warmPatterns(grammarPatterns(registration.at(-1)), regexCache, constructRegex);
     })();
     languageLoadPromises.set(language, pending);
     pending.catch(() => languageLoadPromises.delete(language));
@@ -178,7 +178,7 @@ async function highlightToHtml(code, options) {
     ensureTheme(highlighter, "github-light-default"),
     ensureTheme(highlighter, "github-dark-default")
   ]);
-  return highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false });
+  return inTurns(() => highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false }));
 }
 var WRAPPED_NUMBERS = "[&_.line]:pl-[2.375rem] [&_.line]:-indent-[2.375rem] [&_.line]:before:indent-0";
 var HIGHLIGHT_EVERY_MS = 200;
@@ -391,5 +391,5 @@ function InlineCode({
 }
 
 export { CodeBlock, InlineCode };
-//# sourceMappingURL=chunk-FGUI5IIL.js.map
-//# sourceMappingURL=chunk-FGUI5IIL.js.map
+//# sourceMappingURL=chunk-GON2BIQ4.js.map
+//# sourceMappingURL=chunk-GON2BIQ4.js.map
