@@ -123,7 +123,7 @@ its functional checks and manually inspected captures remain required.
 
 `pnpm check:release` runs everything on this Mac: types, design rules, unit tests, `dist/` from `src/`, sizes, publint,
 the site, accessibility and both browser engines. It has to pass before a push to main and before a tag. GitHub only
-builds and deploys the site (push to main) and publishes (tag). Never push a branch to try something on a runner, and
+type-checks, builds and deploys the site (push to main) and publishes (tag). Never push a branch to try something on a runner, and
 never use macOS runners; ask the owner first if something can only be learned there.
 
 ## Releasing (only when asked)
