@@ -8,7 +8,7 @@ import { Reason, refuse } from "./disabled-reason";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`, `destructive-solid`.
      * @defaultValue "default"
      */
     variant?:
@@ -22,7 +22,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         | "outline"
         | "amber"
         | /** @deprecated alias of `destructive` */ "red"
-        | "destructive";
+        | "destructive"
+        | /** Solid red with a white label: for the one act that ends something (hang up, delete for good). */ "destructive-solid";
     /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, `icon` (square 36×36) or `icon-lg` (44×44, for a finger). */
     size?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-lg";
     /** Show a spinner before the children and disable the button while busy. */
@@ -50,6 +51,7 @@ const variantMap: Record<string, string> = {
     amber: "btn-amber",
     red: "btn-red",
     destructive: "btn-red",
+    "destructive-solid": "btn-destructive-solid",
 };
 
 const sizes = {

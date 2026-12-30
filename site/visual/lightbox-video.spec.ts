@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // jsdom paints nothing: only a real engine can say whether the scrim lies over the video.
 test("the lightbox shows a video as bright as the file, not under the scrim", async ({ page }) => {

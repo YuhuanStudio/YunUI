@@ -22,8 +22,12 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md" | "lg";
-    /** `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. @defaultValue "default" */
-    tone?: "default" | "onDark";
+    /**
+     * `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. `destructive-solid` is a
+     * red ground with a white sign, for the one act that ends something, as `Button`'s variant of that name.
+     * @defaultValue "default"
+     */
+    tone?: "default" | "onDark" | "destructive-solid";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
     tooltip?: boolean;
     /** A dot at the top corner for `true`, or a count ("9+" past nine). `false` and `0` show nothing. */
@@ -63,6 +67,8 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                     pressed && "bg-selected text-foreground",
                     off && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground",
                     tone === "onDark" && onDarkClass,
+                    // the ring stands outside: on the red it could not be seen
+                    tone === "destructive-solid" && "bg-(--error-solid) text-(--on-error-solid) hover:bg-(--error-solid) hover:text-(--on-error-solid) hover:brightness-90 focus-visible:outline-offset-2",
                     className
                 )}
                 {...props}

@@ -49,6 +49,7 @@ const failures = [];
 // `DataTable` 29 to 30.5 with headings between rows, shared widths and cells edited in place (field and sharing come
 // late); `Sidebar`, `Navbar` and `index:*` with folders that are links, and windows that can stand over a Dialog;
 // `patterns:*` 147.75 to 152 with ImagePreview and the header's list of actions too; `adapters:*` with `missingMessages`.
+// `patterns:*` on to 175.5 with `VideoPlayer`; `chat:ChatMessage` 13.75 with the mentions of a sent message.
 // `patterns:*` on to 171 with twelve new parts (AppShell, LogViewer, TraceInspector, GenerationWorkspace and the like),
 // `index:*` to 190.5 with toolbars that fold: each paid only by a host that imports it. `voice` is new, and nothing loads it.
 // `code:*` 21.25 to 21.5: a block compiles only the rules it uses (a second less to colour in WebKit).
@@ -56,8 +57,8 @@ const BUDGET = {
   // [entry file, export or "*"]: limit
   "index:Button": 12, "index:Card": 10.75, "index:Input": 13.25, "index:Badge": 12.25, "index:Picker": 47.75, "index:Dialog": 4,
   "index:DropdownMenu": 8, "index:Select": 9.5, "patterns:StatCard": 12.75, "patterns:DataTable": 30.5, "patterns:Sidebar": 17.75, "ai:Navbar": 20.5,
-  "ai:AgentChat": 95, "chat:ChatComposer": 64.5, "chat:ChatMessage": 13.25, "model:ModelEntity": 15.5, "code:CodeBlock": 21.5, "content:MarkdownRenderer": 113,
-  "index:*": 190.5, "patterns:*": 171, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21.5, "charts:*": 29.5,
+  "ai:AgentChat": 95, "chat:ChatComposer": 64.5, "chat:ChatMessage": 13.75, "model:ModelEntity": 15.5, "code:CodeBlock": 21.5, "content:MarkdownRenderer": 113,
+  "index:*": 190.5, "patterns:*": 175.5, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21.5, "charts:*": 29.5,
   "pickers:*": 48.5, "model:*": 27.25, "model-card:*": 18, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "voice:*": 47, "voice:AgentOrb": 20, "adapters:*": 3.9, "theme:*": 2.5,
 };
 

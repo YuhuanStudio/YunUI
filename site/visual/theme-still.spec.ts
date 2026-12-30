@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 
 // A theme change is made without a colour fade whoever makes it: applyTheme, next-themes, or the host's own line of
 // code flipping a class or an attribute on <html>. Hover fades stay. Anything else on <html> is no theme change.

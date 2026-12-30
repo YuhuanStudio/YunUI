@@ -262,6 +262,10 @@
   --success: #065f46;
   --warning: #92400e;
   --error: #b91c1c;
+  /* A red ground under white (6.5:1), the same in every theme: `--error` turns too light for it in the dark ones. */
+  --error-solid: #b91c1c;
+  /* its sign: not `text-white`, which true black dims */
+  --on-error-solid: #fff;
   --info: #1d4ed8;
 
   /* Code Block */
@@ -1021,6 +1025,18 @@ button.card:hover,
 @media (hover: hover) {
 .btn-red:hover {
   background: color-mix(in srgb, var(--error) 17%, transparent);
+}
+}
+
+.btn-destructive-solid {
+  color: var(--on-error-solid);
+  border-color: transparent;
+  background: var(--error-solid);
+}
+
+@media (hover: hover) {
+.btn-destructive-solid:hover {
+  background: color-mix(in srgb, var(--error-solid) 86%, #000);
 }
 }
 
@@ -5106,4 +5122,9 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     flex: 1 1 0;
     height: 100%;
   }
+}
+
+/* VideoPlayer: the browser draws captions at the foot of the picture, where the bar lies while it is shown. */
+.yunui-video-raised::-webkit-media-text-track-container {
+  transform: translateY(calc(-1 * var(--yunui-video-bar, 4.5rem)));
 }

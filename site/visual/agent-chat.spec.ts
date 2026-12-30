@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "./test";
 import axe from "axe-core";
 
 const themes = ["light", "dark", "true-black"] as const;

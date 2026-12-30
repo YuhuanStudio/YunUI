@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The public Tooltip builds its Radix parts only once somebody comes to it: in a real engine it opens after the delay,
 // opens at once for the keyboard, shuts with Escape, and the trigger is the same element throughout.

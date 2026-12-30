@@ -9,7 +9,7 @@ import { fitHeight, sizesItself } from "../lib/fit-textarea";
 import { mergeLabels } from "../lib/merge-labels";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { onDemand } from "../lib/on-demand";
-import { IconAction, panelClass, TextAction } from "../primitives/parts";
+import { IconAction, panelClass, rowHeadingClass, TextAction } from "../primitives/parts";
 import { Picker } from "../primitives/picker";
 import { StateMessage } from "../primitives/state-message";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../primitives/popover";
@@ -17,6 +17,8 @@ import type { StepSliderProps } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
 import type { ChatComposerConnector, ChatComposerConnectorLabels, ChatComposerConnectors } from "./composer-connectors";
 import type { ChatComposerQueue, ChatComposerQueueLabels } from "./composer-extras";
+import type { ComposerMentionsLink, ComposerMentionsProps } from "./composer-mentions";
+import { mentionInner, type ChatMention } from "./mention-inner";
 import { fetched as fetchedPart } from "./fetched";
 
 // Fetched when a host has something for them to show. Read with `use`, so that once it is here it is drawn at once
@@ -31,6 +33,8 @@ const ConnectorList = fetchedPart<{ connectors: ChatComposerConnectors; labels?:
   () => import("./composer-connectors").then((m) => m.ComposerConnectorList),
   <div aria-hidden className="h-24" />,
 );
+// mentions inside the text: only for a host that passes `mentions`
+const Mentions = fetchedPart<ComposerMentionsProps>(() => import("./composer-mentions").then((m) => m.ComposerMentions));
 // the tooltip of the send button arrives after the composer: it is not part of what a chat loads first
 const SendTip = React.lazy(() => import("../primitives/picker-tip"));
 
@@ -56,6 +60,15 @@ export interface ChatComposerMenuItem {
   description?: React.ReactNode;
   icon?: React.ReactNode;
   disabled?: boolean;
+  /** A source only: rows of one group sit under one heading. Rows without a group come first. */
+  group?: string;
+  /** Other words to find it by, ranked under its name and never shown. */
+  keywords?: readonly string[];
+  /**
+   * Why it cannot be chosen, shown in place of the description. The row is greyed, the arrow keys still reach it and
+   * it is read out; choosing it does nothing and leaves the menu open.
+   */
+  disabledReason?: React.ReactNode;
 }
 
 /** A host command. If present, `insertText` is inserted verbatim at the active slash token or caret. */
@@ -65,7 +78,7 @@ export interface ChatComposerCommand extends ChatComposerMenuItem {
 }
 
 /** A host-owned model row, optionally grouped with other models. */
-export interface ChatComposerModel extends ChatComposerMenuItem {
+export interface ChatComposerModel extends Omit<ChatComposerMenuItem, "keywords" | "disabledReason"> {
   group?: string;
   groupLabel?: string;
   /** Short trailing text on the first line: context size, price. */
@@ -162,6 +175,8 @@ export interface ChatComposerMenuLabels {
 }
 
 export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposerConnectorLabels, ChatComposerQueueLabels {
+  /** The `@` button and its row in the "+" menu; `sources` names the list. @defaultValue `sources` */
+  sourcesButton?: string;
   /** On the chip of a long paste. @defaultValue "Put back as text" */
   putBack?: string;
   /** Read before the quoted passage. @defaultValue "Replying to" */
@@ -249,6 +264,15 @@ export interface ChatComposerProps {
   selectedSourceIds?: readonly string[];
   /** Host callback for selecting or removing a source. The second argument is the desired selected state. */
   onSourceToggle?: (id: string, selected: boolean) => void;
+  /** The order and the words of the source groups. A group not named here comes after, under its own id. */
+  sourceGroups?: readonly { id: string; label: string }[];
+  /**
+   * Mentions inside the text, at positions of `value`, which never contains them. When given, choosing from the `@`
+   * menu makes a mention in place of the typed `@query`; `onSourceToggle` is still told to select it.
+   */
+  mentions?: readonly ChatMention[];
+  /** A mention was made, moved by an edit before it, or taken away. */
+  onMentionsChange?: (mentions: ChatMention[]) => void;
   /** Optional host-owned command list. Commands never infer insertion text from an id or label. */
   commandItems?: readonly ChatComposerCommand[];
   /** Host callback for semantic command selection. */
@@ -317,13 +341,20 @@ function safeId(value: string) {
 // PromptBar interaction adapted from Beautiful UI (MIT), pinned at
 // slev12397/beautiful-ui@44a274e598395ab61e7c96c26fda2758780253b7.
 // This port is controlled: all data and side effects stay with the host.
+/** `@` also opens after Chinese, Japanese or Korean text and its punctuation; not after Latin letters or digits. */
+const SOURCE_TOKEN = /(^|[\s(\u0001\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Bopomofo}\p{sc=Hangul}])@([^\s,;!?()[\]{}\u0001]*(?: [^\s,;!?()[\]{}@\u0001]*)*)$/u;
+const COMMAND_TOKEN = /(^|[\s(])\/([^\s,;!?()[\]{}\u0001]*)$/;
+
+/** `value` has `\u0001` where a mention stands. */
 function parseToken(value: string, caret: number): Token | null {
-  const match = /(^|[\s(])([@/])([^\s,;!?()[\]{}]*)$/.exec(value.slice(0, caret));
-  if (!match) return null;
+  const before = value.slice(0, caret);
+  const command = COMMAND_TOKEN.exec(before);
+  const match = command ?? SOURCE_TOKEN.exec(before);
+  if (!match || match[2].startsWith(" ")) return null;
   return {
-    kind: match[2] === "@" ? "sources" : "commands",
+    kind: command ? "commands" : "sources",
     start: match.index + match[1].length,
-    query: match[3].toLowerCase(),
+    query: match[2].toLowerCase(),
   };
 }
 
@@ -340,7 +371,8 @@ function matchRank(item: TextMenuItem, q: string, kind: "sources" | "commands") 
   if (names.some((n) => n.startsWith(q))) return 1;
   if (names.some((n) => n.split(/[\s:_./-]+/).some((w) => w.startsWith(q)))) return 2;
   if (names.some((n) => n.includes(q))) return 3;
-  return kind === "commands" && typeof item.description === "string" && item.description.toLowerCase().includes(q) ? 4 : -1;
+  if (item.keywords?.some((word) => word.toLowerCase().includes(q))) return 4;
+  return kind === "commands" && typeof item.description === "string" && item.description.toLowerCase().includes(q) ? 5 : -1;
 }
 
 function matchingItems(items: readonly TextMenuItem[], query: string, kind: "sources" | "commands") {
@@ -351,6 +383,11 @@ function matchingItems(items: readonly TextMenuItem[], query: string, kind: "sou
     .filter((x) => x.rank >= 0)
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
     .map((x) => x.item);
+}
+
+/** A query of several words is kept only while it finds something, and is not a name already written out. */
+function stillNames(items: readonly TextMenuItem[], query: string) {
+  return !(query.endsWith(" ") && items.some((item) => item.label.toLowerCase() === query.trim())) && matchingItems(items, query, "sources").length > 0;
 }
 
 const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
@@ -379,7 +416,9 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
   markBox: boolean;
   chosen: boolean;
 }>(function MenuRow({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
-  const detail = item.description != null;
+  const why = item.disabledReason;
+  const about = why ?? item.description;
+  const detail = about != null;
   return (
     <button
       ref={ref}
@@ -389,13 +428,13 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
       data-no-tap-target=""
       aria-label={item.label}
       aria-describedby={detail ? descriptionId : undefined}
-      className={cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", "min-h-8 py-1", chosen && "active", className)}
+      className={cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", "min-h-8 py-1", chosen && "active", why != null && "cursor-not-allowed text-muted-foreground", className)}
       {...props}
     >
       {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground yunui-fit">{item.icon}</span>}
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
         <span title={item.label} className="max-w-full truncate">{item.label}</span>
-        {detail && <span id={descriptionId} className="line-clamp-2 min-w-0 whitespace-normal text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
+        {detail && <span id={descriptionId} className="line-clamp-2 min-w-0 whitespace-normal text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{about}</span>}
       </span>
     </button>
   );
@@ -435,6 +474,9 @@ export function ChatComposer({
   sourceItems,
   selectedSourceIds = [],
   onSourceToggle,
+  sourceGroups,
+  mentions,
+  onMentionsChange,
   commandItems,
   onCommandSelect,
   modelItems,
@@ -470,19 +512,32 @@ export function ChatComposer({
   const [explicitMenu, setExplicitMenu] = useState<MenuKind | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [selection, setSelection] = useState<Selection>(() => ({ start: value.length, end: value.length }));
+  // With mentions the textarea holds an inner text, `@Label` put in at each; without them it is the value itself.
+  const inner = mentions?.length ? mentionInner(value, mentions) : null;
+  const text = inner?.text ?? value;
+  const link = useRef<ComposerMentionsLink | null>(null);
+  const [linked, setLinked] = useState(false);
+  const onLink = useCallback((next: ComposerMentionsLink | null) => { link.current = next; setLinked(!!next); }, []);
+  // what an input method is writing, while the value cannot say it
+  const [held, setHeld] = useState<string | null>(null);
+  // the textarea's own words are not drawn then: the part draws them over it
+  const painted = !!inner && linked && link.current?.paint;
+  const [selection, setSelection] = useState<Selection>(() => ({ start: text.length, end: text.length }));
   useLayoutEffect(() => {
     const pending = pendingSelectionRef.current;
     if (!pending) return;
-    if (value === pending.value) {
+    if (text === pending.value) {
       textareaRef.current?.setSelectionRange(pending.start, pending.end);
       pendingSelectionRef.current = null;
-    } else if (value !== pending.previousValue) {
+    } else if (text !== pending.previousValue) {
       // A newer controlled value superseded the completion before it committed.
       pendingSelectionRef.current = null;
     }
-  }, [value]);
-  const token = parseToken(value, selection.start);
+  }, [text]);
+  // a mention's own `@` calls nothing
+  const masked = inner?.spans.reduce((all, { start, end }) => all.slice(0, start) + "\u0001".repeat(end - start) + all.slice(end), text) ?? text;
+  const typed = parseToken(masked, selection.start);
+  const token = typed?.kind === "sources" && typed.query.includes(" ") && !stillNames(sourceItems ?? [], typed.query) ? null : typed;
   const tokenMenu = dismissed ? null : token?.kind ?? null;
   const requestedMenu = explicitMenu ?? tokenMenu;
   const hasMenuData = requestedMenu === "sources" ? sourceItems !== undefined
@@ -498,33 +553,39 @@ export function ChatComposer({
   const choosable = Boolean(onModelChange);
   // the same list until the models change: not a new one per keystroke or token
   const modelOptions = useMemo(() => (modelItems ?? []).map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !choosable })), [modelItems, choosable]);
-  const menuItems = useMemo<TextMenuItem[]>(() => {
+  const found = useMemo<TextMenuItem[]>(() => {
     if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
     if (menu === "commands") return matchingItems(commandItemsResolved, query, "commands");
     return [];
   }, [menu, query, sourceItemsResolved, commandItemsResolved]);
-  const selectableItems = useMemo(() => menuItems.filter((item) => {
-    if (item.disabled) return false;
-    if (menu === "sources") return !!onSourceToggle;
-    if (menu === "commands") {
-      const command = item as ChatComposerCommand;
-      return !!onCommandSelect || command.insertText !== undefined;
-    }
-    return false;
-  }), [menuItems, menu, onSourceToggle, onCommandSelect]);
-  // In a menu opened by typing, the first row (the best match once a name is typed) is the one Enter and Tab take, as in
-  // a terminal. A menu opened by its button waits for the arrows.
+  // as they are listed: without a group first, then group by group, the best match of each first
+  const menuItems = useMemo(() => {
+    if (menu !== "sources") return found;
+    const order: (string | undefined)[] = [undefined, ...new Set([...(sourceGroups ?? []).map((group) => group.id), ...sourceItemsResolved.map((item) => item.group)])];
+    return [...found].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  }, [menu, found, sourceGroups, sourceItemsResolved]);
+  const canChoose = useCallback((item: TextMenuItem) => {
+    if (item.disabled || item.disabledReason != null) return false;
+    if (menu === "sources") return !!onSourceToggle || mentions !== undefined;
+    return menu === "commands" && (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined);
+  }, [menu, onSourceToggle, mentions !== undefined, onCommandSelect]);
+  // the arrows also reach a row that says why it cannot be chosen
+  const reachable = useMemo(() => menuItems.filter((item) => item.disabledReason != null || canChoose(item)), [menuItems, canChoose]);
+  // In a menu opened by typing, the best match is the one Enter and Tab take, as in a terminal. A menu opened by its
+  // button waits for the arrows.
   const typedMenu = menu !== null && !explicitMenu;
   const anyIcon = menuItems.some((entry) => entry.icon != null);
-  const activeItem = selectableItems[activeIndex < 0 && typedMenu ? 0 : activeIndex];
+  const best = typedMenu ? Math.max(0, reachable.indexOf(found.find(canChoose) ?? found.find((item) => item.disabledReason != null)!)) : -1;
+  const at = activeIndex < 0 ? best : activeIndex;
+  const activeItem = reachable[at];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem
     ? `${textListId}-option-${safeId(activeItem.id)}`
     : undefined;
   // The character that only calls a menu is not yet a message.
-  const onlyTrigger = (value.trim() === "@" && sourceItems !== undefined) || (value.trim() === "/" && commandItems !== undefined);
+  const onlyTrigger = !inner && ((value.trim() === "@" && sourceItems !== undefined) || (value.trim() === "/" && commandItems !== undefined));
   const pastes = longPaste?.items ?? [];
-  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0 || pastes.length > 0);
+  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0 || !!inner || pastes.length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
   // nothing written yet: the button that would send begins a live conversation
@@ -543,21 +604,21 @@ export function ChatComposer({
     fitHeight(el, max);
   }, [maxRows]);
 
-  useEffect(() => { resize(); }, [value, resize]);
+  useEffect(() => { resize(); }, [text, resize]);
   const hasEffort = !!effort && effort.options.length > 1;
   useEffect(() => { if (hasEffort) StepSlider.preload(); }, [hasEffort]);
   useEffect(() => { if (connectors) ConnectorList.preload(); }, [!!connectors]);
   // The old object when nothing moved, or every keystroke renders the composer twice.
   const moveSelection = useCallback((next: Selection) => setSelection((current) => (current.start === next.start && current.end === next.end ? current : next)), []);
   useEffect(() => {
-    setSelection((current) => (current.start <= value.length && current.end <= value.length ? current : { start: Math.min(current.start, value.length), end: Math.min(current.end, value.length) }));
-  }, [value]);
+    setSelection((current) => (current.start <= text.length && current.end <= text.length ? current : { start: Math.min(current.start, text.length), end: Math.min(current.end, text.length) }));
+  }, [text]);
   useEffect(() => { setActiveIndex(-1); }, [menu, query]);
   // the arrows move a highlight, not focus, so the list has to be scrolled to it
   useEffect(() => {
     if (activeIndex < 0 || !activeTextOptionId) return;
     const row = document.getElementById(activeTextOptionId);
-    const list = row?.parentElement;
+    const list = row?.closest<HTMLElement>("[role=listbox]");
     if (!row || !list) return;
     if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
     else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
@@ -580,31 +641,49 @@ export function ChatComposer({
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [menu]);
 
-  const insertAtToken = (kind: "sources" | "commands", insertion: string, addSourceSpacing = kind === "sources") => {
-    const activeToken = token && token.kind === kind ? token : null;
-    const before = activeToken ? value.slice(0, activeToken.start) : value.slice(0, selection.start);
-    const after = activeToken ? value.slice(tokenEnd(value, activeToken.start, selection.start)) : value.slice(selection.end);
-    const separator = addSourceSpacing && !activeToken && before && !/\s$/.test(before) ? " " : "";
-    const inserted = addSourceSpacing && insertion && !insertion.endsWith(" ") ? `${insertion} ` : insertion;
-    const suffix = addSourceSpacing && inserted.endsWith(" ") && after.startsWith(" ") ? after.slice(1) : after;
-    const nextValue = `${before}${separator}${inserted}${suffix}`;
-    const caret = before.length + separator.length + inserted.length;
-    setSelection({ start: caret, end: caret });
-    pendingSelectionRef.current = { value: nextValue, previousValue: value, start: caret, end: caret };
-    onChange(nextValue);
-    if (nextValue === value) {
-      textareaRef.current?.setSelectionRange(caret, caret);
+  /** The textarea's text became `next`. Says what it holds now; null while it is to be left alone. */
+  const commit = (next: string, caret: number, inputType?: string, composing?: boolean) => {
+    if (mentions !== undefined && link.current) return link.current.change(next, caret, inputType, composing);
+    if (inner) return null;
+    onChange(next);
+    return { text: next, caret };
+  };
+  /** The caret goes to its place once the new text is in the field. */
+  const place = (next: { text: string; caret: number }) => {
+    setSelection({ start: next.caret, end: next.caret });
+    pendingSelectionRef.current = { value: next.text, previousValue: text, start: next.caret, end: next.caret };
+    if (next.text === text) {
+      textareaRef.current?.setSelectionRange(next.caret, next.caret);
       pendingSelectionRef.current = null;
     }
   };
 
+  const insertAtToken = (kind: "sources" | "commands", insertion: string, addSourceSpacing = kind === "sources") => {
+    const activeToken = token && token.kind === kind ? token : null;
+    const before = activeToken ? text.slice(0, activeToken.start) : text.slice(0, selection.start);
+    const after = activeToken ? text.slice(tokenEnd(text, activeToken.start, selection.start)) : text.slice(selection.end);
+    const separator = addSourceSpacing && !activeToken && before && !/\s$/.test(before) ? " " : "";
+    const inserted = addSourceSpacing && insertion && !insertion.endsWith(" ") ? `${insertion} ` : insertion;
+    const suffix = addSourceSpacing && inserted.endsWith(" ") && after.startsWith(" ") ? after.slice(1) : after;
+    const next = commit(`${before}${separator}${inserted}${suffix}`, before.length + separator.length + inserted.length);
+    if (next) place(next);
+  };
+
   const chooseTextItem = (item: TextMenuItem) => {
-    if (item.disabled) return;
+    if (item.disabled || item.disabledReason != null) return;
     if (menu === "sources") {
-      if (!onSourceToggle) return;
       const selected = selectedSourceIds.includes(item.id);
-      onSourceToggle(item.id, !selected);
-      insertAtToken("sources", `@${item.label}`);
+      if (mentions !== undefined) {
+        if (!link.current) return;
+        // a mention only ever adds: what is selected stays so
+        if (!selected) onSourceToggle?.(item.id, true);
+        const active = token?.kind === "sources" ? token : null;
+        place(link.current.insert(active?.start ?? selection.start, active ? tokenEnd(text, active.start, selection.start) : selection.end, { id: item.id, label: item.label, icon: item.icon }, !active));
+      } else {
+        if (!onSourceToggle) return;
+        onSourceToggle(item.id, !selected);
+        insertAtToken("sources", `@${item.label}`);
+      }
     } else if (menu === "commands") {
       const command = item as ChatComposerCommand;
       if (onCommandSelect) onCommandSelect(command);
@@ -621,31 +700,31 @@ export function ChatComposer({
     // Some IMEs emit their committed Enter with isComposing=false and keyCode 229.
     if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (menu === "sources" || menu === "commands") {
-      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && selectableItems.length) {
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && reachable.length) {
         e.preventDefault();
         setActiveIndex((current) => {
-          const from = current < 0 && typedMenu ? 0 : current;
+          const from = current < 0 ? best : current;
           return e.key === "ArrowDown"
-            ? (from + 1) % selectableItems.length
-            : (from < 0 ? selectableItems.length - 1 : (from + selectableItems.length - 1) % selectableItems.length);
+            ? (from + 1) % reachable.length
+            : (from < 0 ? reachable.length - 1 : (from + reachable.length - 1) % reachable.length);
         });
         return;
       }
       // typed out in full: choosing it would change nothing, so Enter sends
-      const typed = menu === "commands" && !!query && activeIndex < 0 && (activeItem as ChatComposerCommand | undefined)?.insertText?.trim().toLowerCase() === `/${query}`;
-      if (e.key === "Tab" && !e.shiftKey && activeItem) {
+      const written = menu === "commands" && !!query && activeIndex < 0 && (activeItem as ChatComposerCommand | undefined)?.insertText?.trim().toLowerCase() === `/${query}`;
+      if (e.key === "Tab" && !e.shiftKey && activeItem && canChoose(activeItem)) {
         e.preventDefault();
         chooseTextItem(activeItem);
         return;
       }
-      if (e.key === "Enter" && !e.shiftKey && !typed) {
+      if (e.key === "Enter" && !e.shiftKey && !written) {
         e.preventDefault();
         if (activeItem) {
           chooseTextItem(activeItem);
           return;
         }
-        if (selectableItems.length === 1) {
-          chooseTextItem(selectableItems[0]);
+        if (reachable.length === 1) {
+          chooseTextItem(reachable[0]);
         }
         // An open empty/all-disabled menu must never fall through to send.
         return;
@@ -663,10 +742,16 @@ export function ChatComposer({
       e.preventDefault();
       if ((!loading || sendWhileLoading) && canSend) onSend();
     } else if (
-      e.key === "ArrowUp" && onEditLast && !disabled && value === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey
+      e.key === "ArrowUp" && onEditLast && !disabled && text === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey
     ) {
       e.preventDefault();
       onEditLast();
+    } else if (
+      // at the very start there is no character to delete: the last chip goes, one a press
+      e.key === "Backspace" && mentions === undefined && onSourceToggle && !disabled && selectedSourceIds.length > 0 && !e.repeat && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0
+    ) {
+      e.preventDefault();
+      onSourceToggle(selectedSourceIds[selectedSourceIds.length - 1]!, false);
     }
   };
 
@@ -699,12 +784,10 @@ export function ChatComposer({
   /** A pasted text goes back where the caret is. */
   const putBack = (paste: ChatComposerPaste) => {
     const input = textareaRef.current;
-    const start = input?.selectionStart ?? value.length;
-    const caret = start + paste.text.length;
-    const next = `${value.slice(0, start)}${paste.text}${value.slice(input?.selectionEnd ?? value.length)}`;
-    setSelection({ start: caret, end: caret });
-    pendingSelectionRef.current = { value: next, previousValue: value, start: caret, end: caret };
-    onChange(next);
+    const start = input?.selectionStart ?? text.length;
+    const next = commit(`${text.slice(0, start)}${paste.text}${text.slice(input?.selectionEnd ?? text.length)}`, start + paste.text.length);
+    if (!next) return;
+    place(next);
     longPaste?.onRemove(paste.id);
     input?.focus();
   };
@@ -763,6 +846,7 @@ export function ChatComposer({
   const pickFiles = () => fileRef.current?.click();
   const attachLabel = labels?.attach ?? "Add files";
   const plusLabel = attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools");
+  const sourcesButtonLabel = labels?.sourcesButton ?? menuLabels.sources;
   const connectorsLabel = labels?.connectors ?? "Connectors";
   const modesLabel = modes?.label ?? "Permissions";
   // What a button opens stands on that button. `@` and `/` are lists for the text: they stand on the box, at their
@@ -832,7 +916,7 @@ export function ChatComposer({
       <M.DropdownMenuTrigger asChild>{React.cloneElement(addTrigger, loaded)}</M.DropdownMenuTrigger>
       <M.DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
         {attach && <M.DropdownMenuItem disabled={disabled || !onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</M.DropdownMenuItem>}
-        {menusFolded && sourceItems !== undefined && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</M.DropdownMenuItem>}
+        {menusFolded && sourceItems !== undefined && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{sourcesButtonLabel}</M.DropdownMenuItem>}
         {menusFolded && commandItems !== undefined && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("commands"); }; }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</M.DropdownMenuItem>}
         {toolsFolded && connectors && <M.DropdownMenuItem disabled={disabled} onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</M.DropdownMenuItem>}
         {hasTools && attach && <M.DropdownMenuSeparator />}
@@ -872,6 +956,32 @@ export function ChatComposer({
       <span>{mode?.label}</span>
     </TextAction>
   );
+
+  const menuRow = (item: TextMenuItem) => {
+    const selected = menu === "sources" && selectedSourceIds.includes(item.id);
+    const selectable = canChoose(item);
+    const active = activeItem?.id === item.id;
+    const explained = item.disabledReason != null;
+    return (
+      <MenuRow
+        id={`${textListId}-option-${safeId(item.id)}`}
+        key={item.id}
+        item={item}
+        descriptionId={`${textListId}-description-${safeId(item.id)}`}
+        markBox={anyIcon}
+        chosen={selected}
+        tabIndex={-1}
+        aria-selected={selected}
+        aria-disabled={!selectable || undefined}
+        data-highlighted={active ? "" : undefined}
+        data-active={active || undefined}
+        // one that says why is not switched off: it can be pointed at and read
+        disabled={(!selectable && !explained) || disabled}
+        onClick={() => chooseTextItem(item)}
+        onMouseEnter={() => { const index = reachable.findIndex((entry) => entry.id === item.id); if (index >= 0) setActiveIndex(index); }}
+      />
+    );
+  };
 
   return (
     <div
@@ -931,16 +1041,28 @@ export function ChatComposer({
         </div>
       )}
 
-      <div className="min-w-0 px-0.5 pt-1">
+      <div className={cn("min-w-0 px-0.5 pt-1", mentions !== undefined && "relative isolate")}>
         <textarea
           ref={textareaRef}
-          value={value}
+          value={held ?? text}
+          // until the part that keeps the positions right is here
+          readOnly={!!inner && !linked}
+          onCompositionEnd={held === null ? undefined : (event) => {
+            setHeld(null);
+            const next = commit(event.currentTarget.value, event.currentTarget.selectionStart);
+            if (next) place(next);
+          }}
           onChange={(event) => {
             if (pendingSelectionRef.current && event.currentTarget.value !== pendingSelectionRef.current.value) {
               pendingSelectionRef.current = null;
             }
             moveSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
-            onChange(event.target.value);
+            const typedText = event.currentTarget.value;
+            const { inputType, isComposing } = event.nativeEvent as InputEvent;
+            const next = commit(typedText, event.currentTarget.selectionStart, inputType, isComposing);
+            setHeld(!next && isComposing ? typedText : null);
+            // a mention went with what was typed over: the field is written again, and the caret put back
+            if (next && next.text !== typedText) place(next);
             setDismissed(false);
             setExplicitMenu(null);
           }}
@@ -963,15 +1085,20 @@ export function ChatComposer({
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
           style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)` } as React.CSSProperties}
-          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && keepPickers && "opacity-50", minRows === 1 && "placeholder:truncate placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap", disabled && "cursor-not-allowed")}
+          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && keepPickers && "opacity-50", minRows === 1 && "placeholder:truncate placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap", disabled && "cursor-not-allowed",
+            painted)}
         />
+        {/* after the field: its ref is there when this part arrives, and what it draws lies over the selection */}
+        {mentions !== undefined && (
+          <Mentions field={textareaRef} value={value} mentions={mentions} onChange={onChange} onMentionsChange={onMentionsChange} onLink={onLink} held={held} className={disabled && keepPickers ? "opacity-50" : undefined} />
+        )}
       </div>
 
       <div ref={rowRef} onPointerDownCapture={measureOwn} onKeyDownCapture={(event) => { if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") measureOwn(event); }} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
         <div ref={leftRef} className={cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0")}>
           {addButton}
           {hasMenuButtons && !menusFolded && sourceItems !== undefined && (
-            <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} title={menuLabels.sources} onClick={() => openMenu("sources")} className={cn(roundClass, menu === "sources" && "bg-selected text-foreground")}>
+            <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={sourcesButtonLabel} title={sourcesButtonLabel} onClick={() => openMenu("sources")} className={cn(roundClass, menu === "sources" && "bg-selected text-foreground")}>
               <AtSign aria-hidden />
             </TextAction>
           )}
@@ -1138,27 +1265,16 @@ export function ChatComposer({
 
       {(menu === "sources" || menu === "commands") && (
         <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute bottom-full left-0 mb-1.5 max-h-72 w-full max-w-md")} style={explicitMenu && menuLeft ? { left: menuLeft, maxWidth: `min(28rem, calc(100% - ${menuLeft}px))` } : undefined}>
-          {menuItems.length === 0 ? <StateMessage size="line" title={menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)} /> : menuItems.map((item) => {
-            const selected = menu === "sources" && selectedSourceIds.includes(item.id);
-            const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined));
-            const active = activeItem?.id === item.id;
+          {menuItems.length === 0 ? <StateMessage size="line" title={menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)} /> : menuItems.map((item, index) => {
+            const group = menu === "sources" ? item.group : undefined;
+            if (group === undefined) return menuRow(item);
+            if (menuItems[index - 1]?.group === group) return null;
+            const headingId = `${textListId}-group-${safeId(group)}`;
             return (
-              <MenuRow
-                id={`${textListId}-option-${safeId(item.id)}`}
-                key={item.id}
-                item={item}
-                descriptionId={`${textListId}-description-${safeId(item.id)}`}
-                markBox={anyIcon}
-                chosen={selected}
-                tabIndex={-1}
-                aria-selected={selected}
-                aria-disabled={!selectable || undefined}
-                data-highlighted={active ? "" : undefined}
-                data-active={active || undefined}
-                disabled={!selectable || disabled}
-                onClick={() => chooseTextItem(item)}
-                onMouseEnter={() => { const index = selectableItems.findIndex((entry) => entry.id === item.id); if (index >= 0) setActiveIndex(index); }}
-              />
+              <div key={`group-${group}`} role="group" aria-labelledby={headingId}>
+                <div role="presentation" id={headingId} className={rowHeadingClass}>{sourceGroups?.find((entry) => entry.id === group)?.label ?? group}</div>
+                {menuItems.filter((entry) => entry.group === group).map(menuRow)}
+              </div>
             );
           })}
         </div>

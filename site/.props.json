@@ -1041,6 +1041,13 @@
       "description": ""
     },
     {
+      "name": "keep",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "open",
       "type": "boolean",
       "required": true,
@@ -4573,7 +4580,7 @@
       "type": "number",
       "required": false,
       "defaultValue": "8",
-      "description": "Lines shown before \"Show more\"."
+      "description": "Lines shown before \"Show more\". While the call waits for approval nothing is cut: the box scrolls."
     },
     {
       "name": "onApprove",
@@ -4927,6 +4934,13 @@
       "description": "Max rows before the textarea scrolls."
     },
     {
+      "name": "mentions",
+      "type": "readonly ChatMention[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Mentions inside the text, at positions of `value`, which never contains them. When given, choosing from the `@`\nmenu makes a mention in place of the typed `@query`; `onSourceToggle` is still told to select it."
+    },
+    {
       "name": "menuButtons",
       "type": "boolean",
       "required": false,
@@ -5016,6 +5030,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone."
+    },
+    {
+      "name": "onMentionsChange",
+      "type": "((mentions: ChatMention[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A mention was made, moved by an edit before it, or taken away."
     },
     {
       "name": "onModelChange",
@@ -5128,6 +5149,13 @@
       "required": false,
       "defaultValue": "true",
       "description": "Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere."
+    },
+    {
+      "name": "sourceGroups",
+      "type": "readonly { id: string; label: string; }[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The order and the words of the source groups. A group not named here comes after, under its own id."
     },
     {
       "name": "sourceItems",
@@ -5520,6 +5548,22 @@
       "description": "While scrolled away, two arrows beside \"Jump to latest\" step between the reader's own messages. Alt + Up / Down do\nthe same from inside the list."
     }
   ],
+  "MentionedText": [
+    {
+      "name": "mentions",
+      "type": "readonly ChatMention[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ChatMessage": [
     {
       "name": "actions",
@@ -5590,6 +5634,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Extra content below the body — reasoning steps, tool details, JSON, …"
+    },
+    {
+      "name": "mentions",
+      "type": "readonly ChatMention[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "A user message whose `children` is its text, a string: the mentions, drawn in it as capsules at their `at`.\nCopying gives `@Label` in their place."
     },
     {
       "name": "name",
@@ -6074,6 +6125,64 @@
       "description": ""
     }
   ],
+  "ComposerMentions": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "field",
+      "type": "RefObject<HTMLTextAreaElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "held",
+      "type": "string | null",
+      "required": true,
+      "defaultValue": null,
+      "description": "The textarea's text while it differs from what the value says."
+    },
+    {
+      "name": "mentions",
+      "type": "readonly ChatMention[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onLink",
+      "type": "(link: ComposerMentionsLink | null) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onMentionsChange",
+      "type": "((mentions: ChatMention[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ConversationMenu": [
     {
       "name": "at",
@@ -6530,6 +6639,29 @@
       "required": false,
       "defaultValue": null,
       "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\")."
+    }
+  ],
+  "MentionMarks": [
+    {
+      "name": "marked",
+      "type": "readonly [number, number] | null",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "spans",
+      "type": "readonly MentionSpan[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "RetryRows": [
@@ -7671,6 +7803,13 @@
       "description": ""
     },
     {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "size",
       "type": "\"md\" | \"lg\"",
       "required": true,
@@ -7681,6 +7820,36 @@
       "name": "tone",
       "type": "\"onDark\"",
       "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MediaDownload": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
       "defaultValue": null,
       "description": ""
     }
@@ -14733,6 +14902,120 @@
       "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback."
     }
   ],
+  "VideoPlayer": [
+    {
+      "name": "actions",
+      "type": "readonly MediaAction[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons, before the download."
+    },
+    {
+      "name": "aspectRatio",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Width over height, held before the video is known, as `16 / 9` or `\"4 / 3\"`."
+    },
+    {
+      "name": "autoPlay",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Begin playing as soon as it can. Browsers allow this only with `muted`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "crossOrigin",
+      "type": "\"anonymous\" | \"use-credentials\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "For tracks or a file on another origin."
+    },
+    {
+      "name": "downloadName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a download button linking to `src`; the value is the download filename."
+    },
+    {
+      "name": "labels",
+      "type": "VideoPlayerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Localized names of the controls (defaults are English)."
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "muted",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Start without sound."
+    },
+    {
+      "name": "onTimeUpdate",
+      "type": "((seconds: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The position in seconds, as the video reports it."
+    },
+    {
+      "name": "poster",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The picture shown before it plays."
+    },
+    {
+      "name": "rates",
+      "type": "readonly number[]",
+      "required": false,
+      "defaultValue": "[0.5, 0.75, 1, 1.25, 1.5, 2]",
+      "description": "The speeds offered; an empty list takes the button away."
+    },
+    {
+      "name": "ref",
+      "type": "Ref<AudioPlayerHandle>",
+      "required": false,
+      "defaultValue": null,
+      "description": "`ref.current.seek(seconds)`."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Video source URL or object URL."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown in the bar, above the controls, and the player's name to a screen reader."
+    },
+    {
+      "name": "tracks",
+      "type": "readonly VideoTrack[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Caption and subtitle files."
+    }
+  ],
   "Waveform": [
     {
       "name": "className",
@@ -14740,6 +15023,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "How tall the drawing is, in pixels; the bars stay 2 px wide."
     },
     {
       "name": "label",
@@ -15301,10 +15591,10 @@
     },
     {
       "name": "variant",
-      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"link\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\"",
+      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"link\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\" | \"destructive-solid\"",
       "required": false,
       "defaultValue": "default",
-      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`."
+      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`, `destructive-solid`."
     }
   ],
   "Calendar": [
@@ -15818,11 +16108,25 @@
   ],
   "ChoiceCard": [
     {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A link or button of its own (\"Download it\") at the foot of the card. It stands outside the choosing button, so it\ndoes not choose the card, and comes right after it in the Tab order. With this prop given (also as `null` or\n`false`) the card is a wrapper round the button: `className` styles the wrapper, every other prop and the ref the\nbutton. Keep the prop given while the action comes and goes, so the button is not made again."
+    },
+    {
       "name": "description",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
       "description": "Optional secondary line (credit, note, size…)."
+    },
+    {
+      "name": "disabledReason",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why it cannot be chosen. The card is greyed and shows this under the description, stays in the Tab order\n(`aria-disabled`), reads it out, and a press does nothing. The `action` still works."
     },
     {
       "name": "media",
@@ -17996,10 +18300,10 @@
     },
     {
       "name": "tone",
-      "type": "\"default\" | \"onDark\"",
+      "type": "\"default\" | \"destructive-solid\" | \"onDark\"",
       "required": false,
       "defaultValue": "default",
-      "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action."
+      "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. `destructive-solid` is a\nred ground with a white sign, for the one act that ends something, as `Button`'s variant of that name."
     },
     {
       "name": "tooltip",
@@ -22641,6 +22945,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`sm` is 28 px, `md` 36 px and `lg` 44 px. Under a finger all but `sm` are 44 px."
     }
   ],
   "CameraPreview": [

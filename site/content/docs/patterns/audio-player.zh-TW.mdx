@@ -33,6 +33,14 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <WaveformDemo lang="zh-TW" />
 </ComponentPreview>
 
+## 高度
+
+`height`（像素，預設 32）讓波形更高，峰值圖與即時電平都適用；豎條仍是 2 px 寬。
+
+<ComponentPreview title="高度">
+  <WaveformHeightDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 跟讀
 
 `onTimeUpdate(seconds)` 回報播放位置，`ref.current.seek(seconds)` 跳到指定秒數，逐字稿要標出正在說的段落、點一下跳過去就用這兩個。位置請存在 ref 或用到它的清單裡，不要放在播放器上層。

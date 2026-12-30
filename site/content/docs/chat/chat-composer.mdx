@@ -127,6 +127,37 @@ A tool takes a `description`, and `addItems` puts your own rows at the end of th
   <ComposerAddMenuDemo />
 </ComponentPreview>
 
+## Mentions and the @ menu
+
+<ComponentPreview title="Mentions and the @ menu">
+  <ChatMentionsDemo />
+</ComponentPreview>
+
+```tsx
+const [value, setValue] = useState("");
+const [mentions, setMentions] = useState<ChatMention[]>([]);
+
+<ChatComposer
+  value={value}
+  onChange={setValue}
+  mentions={mentions}
+  onMentionsChange={setMentions}
+  sourceItems={[
+    { id: "web", label: "Web search", icon: <Globe />, keywords: ["internet"] },
+    { id: "video", label: "Video", group: "tools", disabledReason: "Needs the Pro plan" },
+  ]}
+  sourceGroups={[{ id: "tools", label: "Tools" }]}
+  onSend={send}
+/>
+```
+
+- `group` puts a source under a heading. `sourceGroups` gives the order and the words; rows without a group come first. `keywords` are searched and ranked under the name and never shown, for commands too. A row with `disabledReason` is greyed and says why: the arrow keys reach it, choosing it does nothing.
+- `mentions` puts sources inside the text. `at` is a position in `value`, which never contains them; several at one position keep the order of the list. With the prop, choosing from the `@` menu replaces the typed `@query` with a mention (and `onSourceToggle`, if given, is told to select it). The caret steps over a mention, and Backspace or Delete take it whole. Clear `mentions` along with `value` after sending.
+- A sent message draws the same capsules: `mentions` on `ChatMessage` (with a string as its children) or on a user message of `AgentChat`. Copying gives `@Label`.
+- The browser's undo gives a removed mention back in Chromium. WebKit's undo and redo can be unreliable once a field has been written by script, which choosing a mention does.
+- `@` also opens after Chinese, Japanese and Korean text and punctuation, and a query may have several words while something matches.
+- Without `mentions`, Backspace at the very start removes the last selected source. `labels.sourcesButton` names the `@` button apart from the list (`labels.sources`).
+
 ## Loaded when used, and pickers before the chat starts
 
 The "+" and permission menus, the effort slider and the connector panel are fetched only when a composer has something for them; their buttons are drawn from the start, so nothing moves. A test that opens one right after rendering should await it (`findByRole`).

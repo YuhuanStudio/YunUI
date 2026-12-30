@@ -210,10 +210,10 @@ declare function cn(...inputs: ClassValue[]): string;
 
 interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`, `destructive-solid`.
      * @defaultValue "default"
      */
-    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
+    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive" | /** Solid red with a white label: for the one act that ends something (hang up, delete for good). */ "destructive-solid";
     /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, `icon` (square 36×36) or `icon-lg` (44×44, for a finger). */
     size?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-lg";
     /** Show a spinner before the children and disable the button while busy. */
@@ -827,8 +827,12 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md" | "lg";
-    /** `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. @defaultValue "default" */
-    tone?: "default" | "onDark";
+    /**
+     * `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. `destructive-solid` is a
+     * red ground with a white sign, for the one act that ends something, as `Button`'s variant of that name.
+     * @defaultValue "default"
+     */
+    tone?: "default" | "onDark" | "destructive-solid";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
     tooltip?: boolean;
     /** A dot at the top corner for `true`, or a count ("9+" past nine). `false` and `0` show nothing. */
@@ -1927,6 +1931,18 @@ interface ChoiceCardProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonEl
     title: React$1.ReactNode;
     /** Optional secondary line (credit, note, size…). */
     description?: React$1.ReactNode;
+    /**
+     * A link or button of its own ("Download it") at the foot of the card. It stands outside the choosing button, so it
+     * does not choose the card, and comes right after it in the Tab order. With this prop given (also as `null` or
+     * `false`) the card is a wrapper round the button: `className` styles the wrapper, every other prop and the ref the
+     * button. Keep the prop given while the action comes and goes, so the button is not made again.
+     */
+    action?: React$1.ReactNode;
+    /**
+     * Why it cannot be chosen. The card is greyed and shows this under the description, stays in the Tab order
+     * (`aria-disabled`), reads it out, and a press does nothing. The `action` still works.
+     */
+    disabledReason?: React$1.ReactNode;
 }
 /**
  * A selectable card for visual choices — a background, a theme, a font — where

@@ -46,7 +46,7 @@ export const Slider = React.forwardRef<
     }
 >(function Slider(
     {
-        className, label, size = "default", name, form, min = 0, max = 100, step = 1, orientation = "horizontal", disabled = false,
+        className, "aria-label": ariaLabel, label = ariaLabel, size = "default", name, form, min = 0, max = 100, step = 1, orientation = "horizontal", disabled = false,
         minStepsBetweenThumbs = 0, defaultValue = [min], value, onValueChange, onValueCommit, inverted = false, dir: dirProp,
         asChild: _asChild, children: _children, style, onPointerDown, onPointerMove, onPointerUp, onKeyDown, ...props
     },

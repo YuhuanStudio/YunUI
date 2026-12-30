@@ -4,8 +4,22 @@ import * as React from "react";
 import { User, Sparkles } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Chevron, TextAction } from "../primitives/parts";
+import { fetched } from "./fetched";
+import { mentionInner, type ChatMention } from "./mention-inner";
 
 export type ChatRole = "user" | "assistant" | "system";
+
+// until it is here the words stand alone, `@Label` in its place
+const Marks = fetched<{ text: string; spans: ReturnType<typeof mentionInner>["spans"] }>(
+  () => import("./mention-marks").then((m) => m.MentionMarks),
+  ({ text }) => text,
+);
+
+/** What a user wrote, with its mentions as capsules where they stood. */
+export function MentionedText({ text, mentions }: { text: string; mentions: readonly ChatMention[] }) {
+  const inner = mentionInner(text, mentions);
+  return <div className="whitespace-pre-wrap break-words"><Marks text={inner.text} spans={inner.spans} /></div>;
+}
 
 export interface ChatMessageProps {
   /** Who sent the message. Drives the default avatar and name. */
@@ -44,6 +58,11 @@ export interface ChatMessageProps {
    * folding would hide no more than two lines.
    */
   foldLines?: number;
+  /**
+   * A user message whose `children` is its text, a string: the mentions, drawn in it as capsules at their `at`.
+   * Copying gives `@Label` in their place.
+   */
+  mentions?: readonly ChatMention[];
   /** The words of the fold. @defaultValue { showMore: "Show more", showLess: "Show less" } */
   foldLabels?: { showMore?: string; showLess?: string };
 }
@@ -122,11 +141,13 @@ export function ChatMessage({
   variant = "default",
   foldLines,
   foldLabels,
+  mentions,
   continued = false,
 }: ChatMessageProps) {
   const cfg = roleDefaults[role] ?? roleDefaults.assistant;
   const Icon = cfg.icon;
   const isUser = role === "user";
+  const body = isUser && mentions?.length && typeof children === "string" ? <MentionedText text={children} mentions={mentions} /> : children;
 
   if (!isUser && variant === "inline") {
     return (
@@ -180,9 +201,9 @@ export function ChatMessage({
             )}
             {/* a border as well as the fill: on a card or a tinted page the fill alone disappears */}
             <div className="min-w-0 max-w-full rounded-2xl border border-border bg-muted px-3 py-2 text-sm leading-relaxed text-foreground has-[[data-yunui=message-editor]_textarea:focus]:border-ring">
-              {children != null && (
+              {body != null && (
                 <div className="min-w-0 [overflow-wrap:anywhere]">
-                  {foldLines ? <Folded lines={foldLines} labels={foldLabels}>{children}</Folded> : children}
+                  {foldLines ? <Folded lines={foldLines} labels={foldLabels}>{body}</Folded> : body}
                 </div>
               )}
               {footer}

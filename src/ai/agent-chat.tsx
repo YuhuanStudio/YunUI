@@ -18,7 +18,8 @@ import { MessageActionsContext } from "../chat/message-actions-context";
 import type { ReplyNoticeProps } from "../chat/reply-notice";
 import { SuggestionList } from "../chat/suggestion-list";
 import { useCalendarLocale } from "../primitives/calendar-locale";
-import { ChatMessage } from "../chat/chat-message";
+import { ChatMessage, MentionedText } from "../chat/chat-message";
+import type { ChatMention } from "../chat/mention-inner";
 import type { MessageEditorLabels, MessageEditorProps } from "../chat/message-edit";
 import { MessageVersions, type MessageVersionsProps } from "../chat/message-versions";
 import { MessageEditButton } from "../chat/message-edit-button";
@@ -367,10 +368,11 @@ function ReplyBody({
   renderReasoning,
   messageId,
   className,
-}: Omit<AgentReplyProps, "actionBar"> & { bar?: React.ReactNode }) {
+  attachments,
+}: Omit<AgentReplyProps, "actionBar"> & { bar?: React.ReactNode; attachments?: React.ReactNode }) {
   // a notice says why there is no answer: the empty words would say it twice
   const empty = notice ? undefined : emptyText;
-  const showText = Boolean(content) || (!streaming && !reasoning && empty != null);
+  const showText = Boolean(content) || (!streaming && !reasoning && !attachments && empty != null);
   const selectSource = useStableHandler(onSourceSelect);
   // held while it would draw the same: a streamed word changes the text above it, not this row
   const answerRow = useSteady(sources && sources.length > 0 ? (
@@ -383,7 +385,7 @@ function ReplyBody({
       {parts ? (
         parts.some(hasSomething) ? (
           <Parts messageId={messageId} parts={parts} renderContent={renderContent} renderReasoning={renderReasoning} sources={sources} structured={structured} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
-        ) : !streaming && empty != null ? (
+        ) : !streaming && !attachments && empty != null ? (
           <p className="text-sm text-muted-foreground">{empty}</p>
         ) : null
       ) : (
@@ -409,6 +411,7 @@ function ReplyBody({
           ) : null}
         </>
       )}
+      {attachments}
       {confidence && confidence.tokens.length > 0 ? <TokenConfidence {...confidence} /> : null}
       {footer}
       {notice ? <ReplyNotice {...notice} /> : null}
@@ -437,8 +440,10 @@ export interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
   status?: AgentChatStatus;
   /** A user row only: the passage this message answers. */
   quote?: { text: string; messageId?: string };
-  /** A user message's attachments (images, documents), above its text. */
+  /** Its attachments (images, documents): above the text of a user message, under that of a reply. */
   attachments?: React.ReactNode;
+  /** A user row only: mentions in its `content`, a string, drawn as capsules at their `at`. */
+  mentions?: readonly ChatMention[];
   /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
   edit?: AgentChatEdit;
   /** More than one version of this row (a regenerated reply, an edited prompt): shows the "2 / 3" switcher. */
@@ -557,7 +562,7 @@ type RowProps = Omit<AgentChatMessage, "className" | "timestamp"> & {
  * leaves the finished rows alone, whatever the host writes inline. Compared field by field, so a host that changes a
  * message in place is still seen.
  */
-const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, status, attachments, edit, content, messageClass, editing, setEditing, assistantAvatar, actions, actionBar: hasBar, timestamp, at, lastReply: _lastReply, newest, followUps, onFollowUp, foldAfter, foldLabels, quote, continued, ...reply }: Omit<RowProps, "versions" | "chatContent" | "chatReasoning" | "renderContent" | "renderReasoning" | "actionBar"> & { actionBar?: boolean }) {
+const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, status, attachments, mentions, edit, content, messageClass, editing, setEditing, assistantAvatar, actions, actionBar: hasBar, timestamp, at, lastReply: _lastReply, newest, followUps, onFollowUp, foldAfter, foldLabels, quote, continued, ...reply }: Omit<RowProps, "versions" | "chatContent" | "chatReasoning" | "renderContent" | "renderReasoning" | "actionBar"> & { actionBar?: boolean }) {
   const time = at !== undefined ? <ChatTime at={at} /> : timestamp;
   const editable = Boolean(edit);
   React.useEffect(() => { if (editable) MessageEditor.preload(); }, [editable]);
@@ -586,7 +591,7 @@ const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, st
             {quote ? <ChatQuote {...quote} /> : null}
             {attachments}
             {/* as it was typed: a prompt of several lines stays one */}
-            {typeof content === "string" ? <div className="whitespace-pre-wrap break-words">{content}</div> : content}
+            {typeof content !== "string" ? content : mentions?.length ? <MentionedText text={content} mentions={mentions} /> : <div className="whitespace-pre-wrap break-words">{content}</div>}
           </>
         )}
       </ChatMessage>
@@ -616,7 +621,7 @@ const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, st
         ) : undefined
       }
     >
-      <ReplyBody {...reply} messageId={id} actions={actions} bar={hasBar ? <RowBar /> : undefined} content={content} />
+      <ReplyBody {...reply} messageId={id} actions={actions} bar={hasBar ? <RowBar /> : undefined} content={content} attachments={attachments} />
       {newest && !reply.streaming && followUps?.length ? (
         <div data-yunui="agent-chat-follow-ups">
           <SuggestionList className="mt-2" items={followUps} onPick={onFollowUp} idBase={`${id}-follow-up`} />

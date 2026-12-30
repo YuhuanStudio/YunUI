@@ -5,6 +5,8 @@
 // describe host-owned UI data; no SDK/runtime binding or i18n library. Feed content as children (pair with
 // `@yuhuanowo/yunui/content` for markdown) and inject app specifics via slots.
 
+export type { ChatMention } from "./mention-inner";
+
 export {
   ChatMessage,
   type ChatMessageProps,

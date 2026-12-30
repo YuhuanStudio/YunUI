@@ -36,6 +36,15 @@ for (const { name, url, vp } of targets) {
     await gotoChecked(p, url, { waitUntil: 'networkidle', timeout: 25000 }, name);
     assertExpectedPath(p, new URL(url).pathname, name);
     await p.waitForTimeout(1200);
+    // the showcase draws what is near the screen: ask for all of it, as printing does. A part that comes brings more
+    for (let quiet = 0; quiet < 3;) {
+      await p.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+      await p.waitForTimeout(400);
+      quiet = await p.locator('[data-showcase-demo="waiting"]').count() ? 0 : quiet + 1;
+    }
+    // what is off the screen is skipped by the browser, its fades stopped halfway: measure it as a reader sees it
+    await p.addStyleTag({ content: '[data-showcase-demo]{content-visibility:visible!important}' });
+    await p.waitForTimeout(800);
     // On a slow machine parts of the showcase are still waking up now, and a region gets its stop for Tab only then.
     // What is still out of reach after this is reported by axe below, as before.
     await p.waitForFunction(() => ![...document.querySelectorAll('main *')].some((el) => {

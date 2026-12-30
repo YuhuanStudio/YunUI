@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import axe from "axe-core";
 
 for (const theme of ["light", "dark"] as const) for (const width of [390, 768, 1440]) {
@@ -79,6 +79,8 @@ test("SelectionActions result/error axe is clean and expanded actions stay insid
   const response = await page.goto("/docs/ai/selection-actions");
   expect(response?.status()).toBe(200);
 
+  // the demo comes as a file of its own
+  await expect(page.locator("[data-late]")).toHaveCount(0);
   const demo = page.getByTestId("selection-actions-demo");
   await demo.evaluate(element => {
     (element as HTMLElement).style.width = "270px";

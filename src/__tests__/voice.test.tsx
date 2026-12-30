@@ -157,6 +157,19 @@ describe("the parts of a call", () => {
         await userEvent.click(screen.getByRole("button", { name: "Share the screen" }));
         expect(onChange).toHaveBeenCalledOnce();
     });
+    it("the buttons are as large as the place they stand in asks for", () => {
+        const shell = (variant: "screen" | "panel" | "pill", size?: "lg") => <LiveCallShell variant={variant} orb={null} controls={<CallControls size={size} onHangUp={() => {}} />} />;
+        const { rerender } = render(shell("pill"));
+        const button = () => screen.getByRole("button", { name: "End the call" });
+        expect(button()).toHaveClass("h-7", "w-7");
+        rerender(shell("panel"));
+        const panel = button().className;
+        rerender(shell("screen"));
+        const whole = button().className;
+        expect(new Set([panel, whole]).size).toBe(2);
+        rerender(shell("panel", "lg"));
+        expect(button().className).toBe(whole);
+    });
     it("tells the orb when the room is small", () => {
         const orb = vi.fn(() => null);
         const { rerender } = render(<LiveCallShell orb={orb} />);

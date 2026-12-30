@@ -89,7 +89,6 @@
     "product": "Product",
     "resources": "Resources",
     "overview": "Overview",
-    "whyYunUI": "Why YunUI",
     "showcase": "Showcase",
     "docs": "Docs",
     "patterns": "Patterns",
@@ -99,112 +98,101 @@
     "yunshu": "Yunshu"
   },
   "landing": {
-    "heroBadge": "What’s new in v{version}",
-    "heroTitleLead": "Quietly beautiful.",
-    "heroTitleAccent": "Quietly engineered.",
-    "heroSubtitle": "A React 19 + Tailwind v4 design system that doesn't shout. Token-driven, three themes, a framework-agnostic adapter — every detail considered, none of them loud.",
-    "browseComponents": "Browse components",
-    "readDocs": "Read the docs",
-    "bullets": {
-      "react": "React 19",
-      "tailwind": "Tailwind v4",
-      "license": "Apache-2.0",
-      "agnostic": "Framework-agnostic"
+    "whatsNew": "What’s new in {version}",
+    "titleLead": "Quietly beautiful.",
+    "titleRest": "Quietly engineered.",
+    "intro": "A React 19 and Tailwind v4 design system for products with an AI in them: from one button to a whole conversation with an agent.",
+    "browse": "See every component",
+    "docs": "Read the docs",
+    "install": "Install command",
+    "copy": "Copy",
+    "copied": "Copied",
+    "facts": {
+      "documented": "{documented} documented pages",
+      "icons": "{icons}+ AI marks",
+      "palettes": "24 colour palettes",
+      "themes": "Light, dark and true black"
     },
-    "stats": {
-      "components": "Components + patterns",
-      "tests": "Tests, all green",
-      "themes": "Built-in themes",
-      "entryPoints": "Subpath entry points"
+    "wall": {
+      "agent": "Agents",
+      "agentNote": "It is waiting for you",
+      "voice": "Live voice",
+      "next": "In the next release",
+      "charts": "Charts",
+      "forms": "Forms",
+      "data": "Data",
+      "cost": "Cost by the hour",
+      "tools": "Most used tools",
+      "calls": "{count} calls",
+      "tool": {
+        "search": "Search",
+        "read": "Read a page",
+        "edit": "Edit a file",
+        "run": "Run a command"
+      }
     },
-    "quickStart": {
-      "badge": "Quick start",
-      "title": "See it in code",
-      "subtitle": "Install the package, import a component, theme it with tokens. The same CodeBlock you see here is a YunUI pattern.",
-      "installLabel": "Install",
-      "usageLabel": "Usage",
-      "themingLabel": "Theming"
+    "chat": {
+      "title": "A whole conversation, in one component",
+      "text": "AgentChat draws thinking, tools, questions, approvals, sources and files. You keep the data and the model. This one is scripted: try it, nothing is sent."
     },
-    "why": {
-      "badge": "Why YunUI",
-      "title": "Care, in the details.",
-      "subtitle": "Not the most components — the most considered ones.",
-      "componentsTitle": "41+ components + patterns",
-      "componentsDesc": "Primitives, page-level patterns, and AI product components — composed, typed, and quietly ready.",
-      "themesTitle": "3 themes (light / dark / OLED)",
-      "themesDesc": "Token-driven theming. Light, zinc-dark, and a true-black OLED theme — swap with one class.",
-      "adaptersTitle": "Framework-agnostic adapters",
-      "adaptersDesc": "Bring your own Link, Image, and i18n. Inject them once; the library stays portable across apps.",
-      "releasesTitle": "Tokenless OIDC releases",
-      "releasesDesc": "Published to npm via trusted publishing with provenance — no long-lived tokens in CI.",
-      "testsTitle": "141 tests, typed, JSDoc'd",
-      "testsDesc": "Strict TypeScript, JSDoc on the public surface, and a test suite that guards every primitive.",
-      "productionTitle": "In production at Yunxin",
-      "productionDesc": "Quietly running in a real, shipping app — Yunxin, end to end."
+    "theme": {
+      "title": "Your colours, everywhere at once",
+      "text": "Monochrome until you choose. A palette reaches every fill, ring and chart on this page through CSS variables, with no rebuild."
+    },
+    "start": {
+      "title": "Three lines to start",
+      "text": "Import the styles, let Tailwind scan the package, use a component. Take only the entries you need; the count is the components in each."
+    },
+    "entries": {
+      "core": "Buttons, fields, menus, dialogs, tables, charts",
+      "patterns": "Page parts: shells, sidebars, records, logs, media",
+      "ai": "Agents: chat, tools, approvals, models, usage",
+      "chat": "Messages, composer, sources, streaming",
+      "voice": "The orb, live calls, captions. In the next release",
+      "content": "Markdown, code, formulas, diagrams",
+      "workflow": "A canvas of steps with run states",
+      "adapters": "Your router, images and words"
+    },
+    "agents": {
+      "title": "Made to be built with by agents, too",
+      "text": "The package carries its own catalogue. A coding agent can look up what exists and its exact props, and check its work, instead of guessing."
     },
     "usedBy": {
-      "badge": "Used by",
-      "openSource": "Open source",
-      "live": "Live",
-      "title": "Powering real products.",
-      "subtitle": "YunUI was extracted from Yunxin and now ships across YuhuanStudio's products — every screen you see runs on these components.",
-      "yunxinDesc": "Unified LLM API gateway — 24+ providers behind one API key.",
-      "yunshuDesc": "Local multimodal inference engine for Apple Silicon — native speech-to-speech, all on-device.",
-      "visit": "Visit",
-      "code": "Code"
-    },
-    "livePreview": {
-      "badge": "Theming, live",
-      "title": "Theming, live",
-      "subtitle": "Real YunUI components — flip the theme switch (top-right) to see light, zinc-dark, and true-black update in place.",
-      "proPlan": "Pro plan",
-      "active": "Active",
-      "proPlanDesc": "Everything in Basic, plus higher limits and priority support.",
-      "email": "Email",
-      "subscribe": "Subscribe",
-      "continue": "Continue"
+      "title": "In real products",
+      "text": "YunUI was taken out of Yunxin, and every screen of it still runs on these components.",
+      "yunxin": "One API in front of more than twenty model providers.",
+      "yunshu": "A local multimodal inference engine for Apple silicon, open source."
     },
     "faq": {
-      "badge": "FAQ",
-      "title": "Questions, answered",
-      "subtitle": "The things people ask before adopting YunUI in a real project.",
-      "q1": "How do I theme it?",
-      "a1": "Everything is driven by CSS custom-property tokens. Import the stylesheet, then toggle a theme class (light / dark / true-black) on the root html element. Override any token in your own CSS and every component follows — no prop drilling, no theme objects to thread through the tree.",
-      "q2": "Does it need a specific framework?",
-      "a2": "No. The core primitives are framework-agnostic. Routing, image, and i18n concerns are injected through a thin adapter layer (YunUIProvider) — wire in Next's Link/Image or your own, and the library stays portable across apps.",
-      "q3": "How are updates shipped?",
-      "a3": "Changes live in one library, versioned and pulled in through npm. Releases are published with provenance via tokenless OIDC trusted publishing — no long-lived secrets in CI.",
-      "q4": "Is it accessible?",
-      "a4": "Interactive primitives build on Radix-style behaviors with keyboard navigation, focus management, and ARIA wired in. Components ship typed and JSDoc'd, and a 141-case test suite guards the public surface."
+      "title": "Before you adopt it",
+      "text": "What people ask first.",
+      "q1": "Does it need Next.js?",
+      "a1": "No. It needs React 19 and Tailwind CSS v4. Links, images, the router and translations come in through YunUIProvider; without one it uses plain elements.",
+      "q2": "How do I translate it?",
+      "a2": "Every string can be replaced through props or your own translation function, with English as the fallback. The yunui messages command lists every key and shows what your files lack.",
+      "q3": "Does it talk to a model?",
+      "a3": "No. The components draw what you give them and call you back. Transport, storage and keys stay in your app.",
+      "q4": "What does it cost a page?",
+      "a4": "What you import. Menus, viewers and other rarely used parts load when they are needed, and every release is weighed against a limit for each component.",
+      "q5": "Is it stable?",
+      "a5": "It is 0.3 and in daily use. New things arrive as patch releases, and the changelog says what changed and why."
     },
-    "cta": {
-      "badge": "Get started",
-      "title": "Built quietly. Ready when you are.",
-      "subtitle": "Browse the gallery, read the docs, or jump straight into the source on GitHub.",
-      "browseComponents": "Browse components",
-      "readDocs": "Read the docs",
-      "github": "GitHub"
+    "down": "See what is below",
+    "run": {
+      "read": "Read",
+      "edit": "Edit",
+      "test": "Test",
+      "passed": "18 passed",
+      "pushed": "Pushed",
+      "kept": "Kept here",
+      "ask": "Push the branch and open a pull request?",
+      "allow": "Allow",
+      "deny": "Deny"
     }
   },
   "showcase": {
-    "badge": "Component showcase",
-    "title": "Every YunUI component, on one page.",
-    "intro": "The full gallery — every exported primitive, form control, overlay, data-display piece, layout chrome, pattern and AI component, each in a live Preview / Code frame. Jump to a category below or scroll the whole thing.",
-    "nav": {
-      "foundations": "Foundations",
-      "design": "Utility classes",
-      "dashboard": "Dashboard demo",
-      "layout": "Layout & chrome",
-      "buttons": "Buttons & actions",
-      "forms": "Form controls",
-      "overlays": "Overlays",
-      "dataDisplay": "Data display",
-      "feedback": "Feedback",
-      "navigation": "Navigation",
-      "patterns": "Patterns",
-      "content": "Content",
-      "chat": "Chat"
-    },
+    "title": "Every component, live.",
+    "intro": "Nothing here is a picture: press, type and drag. Scroll through all of it, or pick one in the sidebar.",
     "foundations": {
       "title": "Foundations",
       "description": "The tokens, type scale, surfaces and motion that define the YunUI look."
@@ -708,7 +696,84 @@
     "chat": {
       "title": "Chat",
       "description": "Presentational, slot-based building blocks for AI chat UIs — a message row, a smart-scroll list, an auto-growing composer and a header shell. Lives on @yuhuanowo/yunui/chat and pairs with the content subpath for markdown bodies."
-    }
+    },
+    "docs": "Docs",
+    "sections": {
+      "foundations": {
+        "title": "Foundations",
+        "about": "Colours, type, surfaces, shadows and the classes everything stands on."
+      },
+      "buttons": {
+        "title": "Buttons and actions",
+        "about": "From one button to a toolbar that gives way when it runs out of room."
+      },
+      "forms": {
+        "title": "Forms",
+        "about": "Fields, choices, dates, files and what a person types."
+      },
+      "overlays": {
+        "title": "Overlays",
+        "about": "Dialogs, sheets, menus and palettes above the page."
+      },
+      "navigation": {
+        "title": "Navigation",
+        "about": "Tabs, steps, trails and the way from one page to the next."
+      },
+      "layout": {
+        "title": "Layout",
+        "about": "The frame of an app: bars, sidebars, shells and a dashboard."
+      },
+      "data-display": {
+        "title": "Data",
+        "about": "Tables, records, logs, traces and figures."
+      },
+      "charts": {
+        "title": "Charts",
+        "about": "Lines, rings, heat maps and meters, read by pointer and keyboard."
+      },
+      "motion": {
+        "title": "Live and moving",
+        "about": "Values that change in place, and layouts that do not jump when they do."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "about": "Loading, empty, failed, done, and what to say about each."
+      },
+      "media": {
+        "title": "Media and making",
+        "about": "Players, galleries and a workspace for whatever a model makes."
+      },
+      "patterns": {
+        "title": "Patterns",
+        "about": "Cards, rows and page parts put together from the rest."
+      },
+      "content": {
+        "title": "Content",
+        "about": "Markdown, code, formulas and diagrams, as a model writes them."
+      },
+      "chat": {
+        "title": "Chat",
+        "about": "A whole conversation, and every piece it is made of."
+      },
+      "agents": {
+        "title": "Agents",
+        "about": "What an agent does, asks, remembers and hands over."
+      },
+      "voice": {
+        "title": "Live voice",
+        "about": "An agent made of light on small squares, and the call around it."
+      }
+    },
+    "suffix": "Showcase",
+    "theme": {
+      "title": "Live theming",
+      "about": "A preset or one palette: the whole page changes at once, with no rebuild. In code: useYunUITheme().",
+      "source": "Colour",
+      "mono": "Mono",
+      "brand": "Brand",
+      "palette": "Brand palette"
+    },
+    "top": "Back to the top"
   },
   "capabilities": {
     "chat": "Chat",

@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: resolve(import.meta.dirname, ".."),
   },
+  experimental: {
+    // On by default in a build: it follows every path through files that load others late. The showcase loads demos that
+    // load parts of the library that load more, and the build took all the memory it could get (38 GB after a minute).
+    turbopackClientSideNestedAsyncChunking: false,
+  },
   // Provider logos used in the icon-combobox demo.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "cdn.simpleicons.org" }],

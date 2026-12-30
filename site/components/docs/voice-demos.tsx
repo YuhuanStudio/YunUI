@@ -194,7 +194,7 @@ export function LiveCallDemo() {
 }
 
 export function LivePillDemo() {
-  return <LiveCallShell variant="pill" orb={<AgentOrb state="speaking" level={speech} size={28} />} header="Atlas" status="4:12" controls={<CallControls microphone={{ on: true, onChange: () => {} }} onHangUp={() => {}} className="gap-1!" />} />;
+  return <LiveCallShell variant="pill" orb={<AgentOrb state="speaking" level={speech} size={24} />} header="Atlas" status="4:12" controls={<CallControls microphone={{ on: true, onChange: () => {} }} onHangUp={() => {}} />} />;
 }
 
 export function AgentOrbMicrophoneDemo() {

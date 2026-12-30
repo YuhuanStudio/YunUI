@@ -1478,8 +1478,8 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"ghost\" | \"red\" | \"amber\" | \"link\" | \"accent\" | \"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"primary\" | \"brand\" | undefined",
-          "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
+          "type": "\"ghost\" | \"red\" | \"amber\" | \"link\" | \"accent\" | \"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"primary\" | \"brand\" | \"destructive-solid\" | undefined",
+          "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`, `destructive-solid`.",
           "source": "src/primitives/button.tsx",
           "default": "\"default\""
         }
@@ -2379,10 +2379,24 @@
       "props": "ChoiceCardProps & React.RefAttributes<HTMLButtonElement>",
       "propsFields": [
         {
+          "name": "action",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A link or button of its own (\"Download it\") at the foot of the card. It stands outside the choosing button, so it\ndoes not choose the card, and comes right after it in the Tab order. With this prop given (also as `null` or\n`false`) the card is a wrapper round the button: `className` styles the wrapper, every other prop and the ref the\nbutton. Keep the prop given while the action comes and goes, so the button is not made again.",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
           "name": "description",
           "required": false,
           "type": "React.ReactNode",
           "description": "Optional secondary line (credit, note, size…).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "disabledReason",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Why it cannot be chosen. The card is greyed and shows this under the description, stays in the Tab order\n(`aria-disabled`), reads it out, and a press does nothing. The `action` still works.",
           "source": "src/primitives/choice-card.tsx"
         },
         {
@@ -2426,10 +2440,24 @@
       },
       "propsFields": [
         {
+          "name": "action",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A link or button of its own (\"Download it\") at the foot of the card. It stands outside the choosing button, so it\ndoes not choose the card, and comes right after it in the Tab order. With this prop given (also as `null` or\n`false`) the card is a wrapper round the button: `className` styles the wrapper, every other prop and the ref the\nbutton. Keep the prop given while the action comes and goes, so the button is not made again.",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
           "name": "description",
           "required": false,
           "type": "React.ReactNode",
           "description": "Optional secondary line (credit, note, size…).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "disabledReason",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Why it cannot be chosen. The card is greyed and shows this under the description, stays in the Tab order\n(`aria-disabled`), reads it out, and a press does nothing. The `action` still works.",
           "source": "src/primitives/choice-card.tsx"
         },
         {
@@ -8381,8 +8409,8 @@
         {
           "name": "tone",
           "required": false,
-          "type": "\"default\" | \"onDark\" | undefined",
-          "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action.",
+          "type": "\"default\" | \"destructive-solid\" | \"onDark\" | undefined",
+          "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. `destructive-solid` is a\nred ground with a white sign, for the one act that ends something, as `Button`'s variant of that name.",
           "source": "src/primitives/icon-button.tsx",
           "default": "\"default\""
         },
@@ -22638,7 +22666,7 @@
           "name": "attachments",
           "required": false,
           "type": "React.ReactNode",
-          "description": "A user message's attachments (images, documents), above its text.",
+          "description": "Its attachments (images, documents): above the text of a user message, under that of a reply.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -22716,6 +22744,13 @@
           "required": true,
           "type": "string",
           "description": "Written as `data-message-id` on its words, so that a list can scroll to a marker that shares a line.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "A user row only: mentions in its `content`, a string, drawn as capsules at their `at`.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -23024,7 +23059,7 @@
           "name": "attachments",
           "required": false,
           "type": "React.ReactNode",
-          "description": "A user message's attachments (images, documents), above its text.",
+          "description": "Its attachments (images, documents): above the text of a user message, under that of a reply.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -23102,6 +23137,13 @@
           "required": true,
           "type": "string",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "A user row only: mentions in its `content`, a string, drawn as capsules at their `at`.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -35849,7 +35891,7 @@
           "name": "maxLines",
           "required": false,
           "type": "number | undefined",
-          "description": "Lines shown before \"Show more\".",
+          "description": "Lines shown before \"Show more\". While the call waits for approval nothing is cut: the box scrolls.",
           "source": "src/ai/tool-call.tsx",
           "default": "8"
         },
@@ -36378,7 +36420,7 @@
           "name": "maxLines",
           "required": false,
           "type": "number | undefined",
-          "description": "Lines shown before \"Show more\".",
+          "description": "Lines shown before \"Show more\". While the call waits for approval nothing is cut: the box scrolls.",
           "source": "src/ai/tool-call.tsx",
           "default": "8"
         },
@@ -37568,7 +37610,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, sendWhileLoading, disabled, keepPickers, placeholder, queue, longPaste, quote, attachments, toolbar, attach, tools, addItems, meter, onVoice, onCall, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, modelFooter, modelAnchorRef, dragging: draggingProp, onDraggingChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, sendWhileLoading, disabled, keepPickers, placeholder, queue, longPaste, quote, attachments, toolbar, attach, tools, addItems, meter, onVoice, onCall, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, sourceGroups, mentions, onMentionsChange, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, modelFooter, modelAnchorRef, dragging: draggingProp, onDraggingChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -37680,6 +37722,13 @@
           "default": "8"
         },
         {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "Mentions inside the text, at positions of `value`, which never contains them. When given, choosing from the `@`\nmenu makes a mention in place of the typed `@query`; `onSourceToggle` is still told to select it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "menuButtons",
           "required": false,
           "type": "boolean | undefined",
@@ -37769,6 +37818,13 @@
           "required": false,
           "type": "((files: File[]) => void) | undefined",
           "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onMentionsChange",
+          "required": false,
+          "type": "((mentions: ChatMention[]) => void) | undefined",
+          "description": "A mention was made, moved by an edit before it, or taken away.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -37886,6 +37942,13 @@
           "default": "true"
         },
         {
+          "name": "sourceGroups",
+          "required": false,
+          "type": "readonly { id: string; label: string; }[] | undefined",
+          "description": "The order and the words of the source groups. A group not named here comes after, under its own id.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "sourceItems",
           "required": false,
           "type": "readonly ChatComposerMenuItem[] | undefined",
@@ -37978,6 +38041,20 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "disabledReason",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Why it cannot be chosen, shown in place of the description. The row is greyed, the arrow keys still reach it and\nit is read out; choosing it does nothing and leaves the menu open.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "group",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A source only: rows of one group sit under one heading. Rows without a group come first.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
@@ -37996,6 +38073,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Exact insertion text; whitespace/newlines are not inferred or rewritten.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "keywords",
+          "required": false,
+          "type": "readonly string[] | undefined",
+          "description": "Other words to find it by, ranked under its name and never shown.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -38529,6 +38613,14 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "sourcesButton",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The `@` button and its row in the \"+\" menu; `sources` names the list.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "`sources`"
+        },
+        {
           "name": "stop",
           "required": false,
           "type": "string | undefined",
@@ -38638,6 +38730,20 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "disabledReason",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Why it cannot be chosen, shown in place of the description. The row is greyed, the arrow keys still reach it and\nit is read out; choosing it does nothing and leaves the menu open.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "group",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A source only: rows of one group sit under one heading. Rows without a group come first.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
@@ -38649,6 +38755,13 @@
           "required": true,
           "type": "string",
           "description": "Stable host identifier; callbacks return this id rather than the display label.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "keywords",
+          "required": false,
+          "type": "readonly string[] | undefined",
+          "description": "Other words to find it by, ranked under its name and never shown.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -38798,7 +38911,7 @@
           "name": "group",
           "required": false,
           "type": "string | undefined",
-          "description": "",
+          "description": "A source only: rows of one group sit under one heading. Rows without a group come first.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -39063,6 +39176,13 @@
           "default": "8"
         },
         {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "Mentions inside the text, at positions of `value`, which never contains them. When given, choosing from the `@`\nmenu makes a mention in place of the typed `@query`; `onSourceToggle` is still told to select it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "menuButtons",
           "required": false,
           "type": "boolean | undefined",
@@ -39152,6 +39272,13 @@
           "required": false,
           "type": "((files: File[]) => void) | undefined",
           "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onMentionsChange",
+          "required": false,
+          "type": "((mentions: ChatMention[]) => void) | undefined",
+          "description": "A mention was made, moved by an edit before it, or taken away.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -39267,6 +39394,13 @@
           "description": "Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere.",
           "source": "src/chat/chat-composer.tsx",
           "default": "true"
+        },
+        {
+          "name": "sourceGroups",
+          "required": false,
+          "type": "readonly { id: string; label: string; }[] | undefined",
+          "description": "The order and the words of the source groups. A group not named here comes after, under its own id.",
+          "source": "src/chat/chat-composer.tsx"
         },
         {
           "name": "sourceItems",
@@ -40139,6 +40273,52 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatMention",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/mention-inner.ts",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatMention } from \"@yuhuanowo/yunui/chat\";",
+      "description": "A mention inside a text: `at` is a position in the text, which never contains the mention itself. Several at one\nposition keep the order of the list.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "at",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/chat/mention-inner.ts"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/chat/mention-inner.ts"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/mention-inner.ts"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/mention-inner.ts"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "ChatMessage",
       "kind": "component",
       "typeOnly": false,
@@ -40156,7 +40336,7 @@
           "route": "/docs/chat/chat-message"
         }
       },
-      "signature": "({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, foldLines, foldLabels, continued, }: ChatMessageProps): React.JSX.Element",
+      "signature": "({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, foldLines, foldLabels, mentions, continued, }: ChatMessageProps): React.JSX.Element",
       "props": "ChatMessageProps",
       "propsFields": [
         {
@@ -40228,6 +40408,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Extra content below the body — reasoning steps, tool details, JSON, …",
+          "source": "src/chat/chat-message.tsx"
+        },
+        {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "A user message whose `children` is its text, a string: the mentions, drawn in it as capsules at their `at`.\nCopying gives `@Label` in their place.",
           "source": "src/chat/chat-message.tsx"
         },
         {
@@ -40698,6 +40885,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Extra content below the body — reasoning steps, tool details, JSON, …",
+          "source": "src/chat/chat-message.tsx"
+        },
+        {
+          "name": "mentions",
+          "required": false,
+          "type": "readonly ChatMention[] | undefined",
+          "description": "A user message whose `children` is its text, a string: the mentions, drawn in it as capsules at their `at`.\nCopying gives `@Label` in their place.",
           "source": "src/chat/chat-message.tsx"
         },
         {
@@ -66553,6 +66747,500 @@
     },
     {
       "entry": "./patterns",
+      "name": "VideoPlayer",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/video-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { VideoPlayer } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A `<video>` with the library's own controls: play, time, seeking with what has arrived, volume, speed, captions,\npicture in picture, full screen and download. The bar lies over the foot of the picture and goes after a short rest\nwhile it plays; it stays while paused, while the keyboard is in it and while a menu is open. Keys, only while the\nplayer has the focus: Space or K, arrows (5 s, volume), J and L (10 s), M, F, C, and 0 to 9. Presentation only.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/video-player.mdx",
+          "route": "/docs/patterns/video-player"
+        }
+      },
+      "signature": "({ ref, onTimeUpdate, src, poster, title, tracks, downloadName, actions, autoPlay, muted, loop, rates, aspectRatio, crossOrigin, labels, className }: VideoPlayerProps): JSX.Element",
+      "props": "VideoPlayerProps",
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "readonly MediaAction[] | undefined",
+          "description": "The host's own buttons, before the download.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "aspectRatio",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Width over height, held before the video is known, as `16 / 9` or `\"4 / 3\"`.",
+          "source": "src/patterns/video-player.tsx",
+          "default": "the video's own, 16 / 9 until it is known"
+        },
+        {
+          "name": "autoPlay",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Begin playing as soon as it can. Browsers allow this only with `muted`.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "crossOrigin",
+          "required": false,
+          "type": "\"anonymous\" | \"use-credentials\" | undefined",
+          "description": "For tracks or a file on another origin.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "downloadName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Show a download button linking to `src`; the value is the download filename.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "VideoPlayerLabels | undefined",
+          "description": "Localized names of the controls (defaults are English).",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "loop",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "muted",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Start without sound.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "onTimeUpdate",
+          "required": false,
+          "type": "((seconds: number) => void) | undefined",
+          "description": "The position in seconds, as the video reports it.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "poster",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The picture shown before it plays.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "rates",
+          "required": false,
+          "type": "readonly number[] | undefined",
+          "description": "The speeds offered; an empty list takes the button away.",
+          "source": "src/patterns/video-player.tsx",
+          "default": "[0.5, 0.75, 1, 1.25, 1.5, 2]"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "Ref<AudioPlayerHandle> | undefined",
+          "description": "`ref.current.seek(seconds)`.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "Video source URL or object URL.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Shown in the bar, above the controls, and the player's name to a screen reader.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "tracks",
+          "required": false,
+          "type": "readonly VideoTrack[] | undefined",
+          "description": "Caption and subtitle files.",
+          "source": "src/patterns/video-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "VideoPlayerHandle",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/video-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { VideoPlayerHandle } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "What a `ref` on the player gives: `seek(seconds)`, as `AudioPlayer`'s.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "seek",
+          "required": true,
+          "type": "(seconds: number) => void",
+          "description": "Moves to this many seconds from the start, held inside the sound once its length is known.",
+          "source": "src/patterns/audio-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "VideoPlayerLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/video-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { VideoPlayerLabels } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Localized names for the controls: `AudioPlayer`'s, and the ones only a picture has.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "captions",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "captionsOff",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "download",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "error",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Shown when the source cannot be loaded.",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "exitFullScreen",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "exitPictureInPicture",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "fullScreen",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "mute",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "pause",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "pictureInPicture",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "play",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "player",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The player as a whole, when it has no `title`.",
+          "source": "src/patterns/video-player.tsx",
+          "default": "\"Video player\""
+        },
+        {
+          "name": "retry",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "seek",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/audio-player.tsx"
+        },
+        {
+          "name": "speed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "unmute",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "volume",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "VideoPlayerProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/video-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { VideoPlayerProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "readonly MediaAction[] | undefined",
+          "description": "The host's own buttons, before the download.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "aspectRatio",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Width over height, held before the video is known, as `16 / 9` or `\"4 / 3\"`.",
+          "source": "src/patterns/video-player.tsx",
+          "default": "the video's own, 16 / 9 until it is known"
+        },
+        {
+          "name": "autoPlay",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Begin playing as soon as it can. Browsers allow this only with `muted`.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "crossOrigin",
+          "required": false,
+          "type": "\"anonymous\" | \"use-credentials\" | undefined",
+          "description": "For tracks or a file on another origin.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "downloadName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Show a download button linking to `src`; the value is the download filename.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "VideoPlayerLabels | undefined",
+          "description": "Localized names of the controls (defaults are English).",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "loop",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "muted",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Start without sound.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "onTimeUpdate",
+          "required": false,
+          "type": "((seconds: number) => void) | undefined",
+          "description": "The position in seconds, as the video reports it.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "poster",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The picture shown before it plays.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "rates",
+          "required": false,
+          "type": "readonly number[] | undefined",
+          "description": "The speeds offered; an empty list takes the button away.",
+          "source": "src/patterns/video-player.tsx",
+          "default": "[0.5, 0.75, 1, 1.25, 1.5, 2]"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "type": "Ref<AudioPlayerHandle> | undefined",
+          "description": "`ref.current.seek(seconds)`.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "Video source URL or object URL.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Shown in the bar, above the controls, and the player's name to a screen reader.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "tracks",
+          "required": false,
+          "type": "readonly VideoTrack[] | undefined",
+          "description": "Caption and subtitle files.",
+          "source": "src/patterns/video-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "VideoTrack",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/video-player.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { VideoTrack } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "One track of words over the picture, a WebVTT file.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "default",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Shown from the start.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "\"captions\" | \"subtitles\" | undefined",
+          "description": "",
+          "source": "src/patterns/video-player.tsx",
+          "default": "\"captions\""
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Its name in the menu.",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/video-player.tsx"
+        },
+        {
+          "name": "srcLang",
+          "required": true,
+          "type": "string",
+          "description": "Its language, such as `en` or `zh-TW`.",
+          "source": "src/patterns/video-player.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "ViewOptions",
       "kind": "component",
       "typeOnly": false,
@@ -66607,7 +67295,7 @@
           "route": "/docs/patterns"
         }
       },
-      "signature": "({ peaks, progress, onSeek, live, label, valueText, step, className }: WaveformProps): JSX.Element",
+      "signature": "({ peaks, progress, onSeek, live, label, valueText, step, height, className }: WaveformProps): JSX.Element",
       "props": "WaveformProps",
       "propsFields": [
         {
@@ -66616,6 +67304,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/patterns/waveform.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How tall the drawing is, in pixels; the bars stay 2 px wide.",
+          "source": "src/patterns/waveform.tsx",
+          "default": "32"
         },
         {
           "name": "label",
@@ -66693,6 +67389,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/patterns/waveform.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How tall the drawing is, in pixels; the bars stay 2 px wide.",
+          "source": "src/patterns/waveform.tsx",
+          "default": "32"
         },
         {
           "name": "label",
@@ -67697,14 +68401,14 @@
       "source": "src/voice/call-controls.tsx",
       "declarationFile": "dist/voice.d.ts",
       "import": "import { CallControls } from \"@yuhuanowo/yunui/voice\";",
-      "description": "The buttons of a live call, each 44 px: microphone, camera, screen, captions, and the one that ends it.",
+      "description": "The buttons of a live call: microphone, camera, screen, captions, and the one that ends it.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
         }
       },
-      "signature": "({ microphone, camera, screen, captions, onHangUp, extra, labels, className }: CallControlsProps): JSX.Element",
+      "signature": "({ microphone, camera, screen, captions, onHangUp, extra, labels, size: given, className }: CallControlsProps): JSX.Element",
       "props": "CallControlsProps",
       "propsFields": [
         {
@@ -67762,6 +68466,14 @@
           "type": "CallToggle | undefined",
           "description": "",
           "source": "src/voice/call-controls.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+          "description": "`sm` is 28 px, `md` 36 px and `lg` 44 px. Under a finger all but `sm` are 44 px.",
+          "source": "src/voice/call-controls.tsx",
+          "default": "what the `LiveCallShell` around them asks for: `lg` over the whole screen, `sm` in a pill, else `md`"
         }
       ]
     },
@@ -67836,6 +68548,14 @@
           "type": "CallToggle | undefined",
           "description": "",
           "source": "src/voice/call-controls.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+          "description": "`sm` is 28 px, `md` 36 px and `lg` 44 px. Under a finger all but `sm` are 44 px.",
+          "source": "src/voice/call-controls.tsx",
+          "default": "what the `LiveCallShell` around them asks for: `lg` over the whole screen, `sm` in a pill, else `md`"
         }
       ]
     },

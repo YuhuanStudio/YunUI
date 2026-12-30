@@ -1,0 +1,3015 @@
+[
+ {
+  "slug": "foundations",
+  "items": [
+   {
+    "id": "color-tokens",
+    "title": {
+     "en": "Color tokens",
+     "zh-CN": "颜色令牌",
+     "zh-TW": "顏色權杖"
+    },
+    "part": "foundations"
+   },
+   {
+    "id": "type-scale",
+    "title": {
+     "en": "Type scale",
+     "zh-CN": "字号体系",
+     "zh-TW": "字級體系"
+    },
+    "part": "foundations"
+   },
+   {
+    "id": "surfaces",
+    "title": {
+     "en": "Surfaces",
+     "zh-CN": "表面样式",
+     "zh-TW": "表面樣式"
+    },
+    "part": "foundations"
+   },
+   {
+    "id": "radii-shadows",
+    "title": {
+     "en": "Radii & shadows",
+     "zh-CN": "圆角与阴影",
+     "zh-TW": "圓角與陰影"
+    },
+    "part": "foundations"
+   },
+   {
+    "id": "badges-badge-variants",
+    "title": {
+     "en": "Badges (.badge-* + variants)",
+     "zh-CN": "徽章（.badge-* 及变体）",
+     "zh-TW": "徽章（.badge-* 及變體）"
+    },
+    "part": "design"
+   },
+   {
+    "id": "buttons-via-raw-btn-classes",
+    "title": {
+     "en": "Buttons via raw .btn classes",
+     "zh-CN": "基于原始 .btn 类的按钮",
+     "zh-TW": "基於原始 .btn 類別的按鈕"
+    },
+    "part": "design"
+   },
+   {
+    "id": "nav-items-nav-item-sidebar-building-bloc",
+    "title": {
+     "en": "Nav items (.nav-item — sidebar building block)",
+     "zh-CN": "导航项（.nav-item——侧边栏构建块）",
+     "zh-TW": "導覽項目（.nav-item——側邊欄構建區塊）"
+    },
+    "part": "design"
+   }
+  ]
+ },
+ {
+  "slug": "buttons",
+  "items": [
+   {
+    "id": "variants",
+    "title": {
+     "en": "Variants",
+     "zh-CN": "变体",
+     "zh-TW": "變體"
+    },
+    "part": "buttons"
+   },
+   {
+    "id": "sizes-states",
+    "title": {
+     "en": "Sizes & states",
+     "zh-CN": "尺寸与状态",
+     "zh-TW": "尺寸與狀態"
+    },
+    "part": "buttons"
+   },
+   {
+    "id": "icon-button-shiny",
+    "title": {
+     "en": "Icon button & shiny",
+     "zh-CN": "图标按钮与闪亮按钮",
+     "zh-TW": "圖示按鈕與閃亮按鈕"
+    },
+    "part": "buttons"
+   },
+   {
+    "id": "toolbar",
+    "title": {
+     "en": "Toolbar"
+    },
+    "part": "buttons"
+   },
+   {
+    "id": "choicecard",
+    "title": {
+     "en": "ChoiceCard"
+    },
+    "part": "buttons"
+   },
+   {
+    "id": "hold-button",
+    "title": {
+     "en": "HoldButton",
+     "zh-CN": "长按按钮",
+     "zh-TW": "長按按鈕"
+    },
+    "demo": "HoldButtonDemo",
+    "page": "components/hold-button",
+    "about": {
+     "en": "A button that acts only after being held, for steps that should not happen by a slip.",
+     "zh-CN": "按住一段时间才会执行的按钮，用于不该误触的操作。",
+     "zh-TW": "按住一段時間才會執行的按鈕，用於不該誤觸的操作。"
+    }
+   },
+   {
+    "id": "pressable",
+    "title": {
+     "en": "Pressable",
+     "zh-CN": "无样式按钮",
+     "zh-TW": "無樣式按鈕"
+    },
+    "demo": "PressableDemo",
+    "page": "components/pressable",
+    "about": {
+     "en": "An unstyled button for controls the app draws itself.",
+     "zh-CN": "供应用自行绘制外观的无样式按钮。",
+     "zh-TW": "供應用自行繪製外觀的無樣式按鈕。"
+    }
+   },
+   {
+    "id": "solid-red",
+    "title": {
+     "en": "Button",
+     "zh-CN": "按钮",
+     "zh-TW": "按鈕"
+    },
+    "demo": "SolidRedDemo",
+    "page": "components/button",
+    "about": {
+     "en": "Primary action button with variants, sizes, a loading spinner and asChild slotting.",
+     "zh-CN": "主操作按钮，支持多种变体、尺寸、加载指示器以及 asChild 插槽。",
+     "zh-TW": "主操作按鈕，支援多種變體、尺寸、載入指示器以及 asChild 插槽。"
+    }
+   },
+   {
+    "id": "toolbar-fit",
+    "title": {
+     "en": "Toolbar: Fit",
+     "zh-CN": "工具栏: Fit",
+     "zh-TW": "工具列: Fit"
+    },
+    "demo": "ToolbarFitDemo",
+    "page": "components/toolbar",
+    "about": {
+     "en": "A group of controls with one Tab stop and arrow keys between the items.",
+     "zh-CN": "一组控件，只占一个 Tab 停靠点，用方向键在项目间移动。",
+     "zh-TW": "一組控制項，只佔一個 Tab 停駐點，用方向鍵在項目間移動。"
+    }
+   },
+   {
+    "id": "choice-card-action",
+    "title": {
+     "en": "ChoiceCard: An action, and why not",
+     "zh-CN": "选项卡片: 操作与不可选的原因",
+     "zh-TW": "選項卡片: 操作與不可選的原因"
+    },
+    "demo": "ChoiceCardActionDemo",
+    "page": "components/choice-card",
+    "about": {
+     "en": "An option shown as a preview with a name.",
+     "zh-CN": "以预览图加名称呈现的选项。",
+     "zh-TW": "以預覽圖加名稱呈現的選項。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "forms",
+  "items": [
+   {
+    "id": "input-textarea",
+    "title": {
+     "en": "Input & textarea",
+     "zh-CN": "输入框与文本域",
+     "zh-TW": "輸入框與文字區域"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "copyfield-and-copybutton",
+    "title": {
+     "en": "CopyField and CopyButton"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "field",
+    "title": {
+     "en": "Field"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "datepicker-a-time-and-a-range",
+    "title": {
+     "en": "DatePicker: a time and a range"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "sortablelist",
+    "title": {
+     "en": "SortableList"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "tree",
+    "title": {
+     "en": "Tree"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "splitpanes",
+    "title": {
+     "en": "SplitPanes"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "contextmenu",
+    "title": {
+     "en": "ContextMenu"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "hover-card",
+    "title": {
+     "en": "Hover card"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "nested-navigation",
+    "title": {
+     "en": "Nested navigation"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "steps-across",
+    "title": {
+     "en": "Steps across"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "inspector",
+    "title": {
+     "en": "Inspector"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "await-confirm",
+    "title": {
+     "en": "await confirm()"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "unsavedbar",
+    "title": {
+     "en": "UnsavedBar"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "tags-input",
+    "title": {
+     "en": "Tags input"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "input-slots",
+    "title": {
+     "en": "Input slots"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "jsoninput",
+    "title": {
+     "en": "JsonInput"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "password-number-keys",
+    "title": {
+     "en": "Password, number & keys"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "checkbox-switch",
+    "title": {
+     "en": "Checkbox & switch",
+     "zh-CN": "复选框与开关",
+     "zh-TW": "核取方塊與開關"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "segmented-select",
+    "title": {
+     "en": "Segmented select",
+     "zh-CN": "分段选择器",
+     "zh-TW": "分段選擇器"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "custom-select-combobox",
+    "title": {
+     "en": "Custom select & combobox",
+     "zh-CN": "自定义选择器与组合框",
+     "zh-TW": "自訂選擇器與組合框"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "radix-select",
+    "title": {
+     "en": "Radix select",
+     "zh-CN": "Radix 选择器",
+     "zh-TW": "Radix 選擇器"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "slider",
+    "title": {
+     "en": "Slider",
+     "zh-CN": "滑块",
+     "zh-TW": "滑桿"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "capability-selector-ai",
+    "title": {
+     "en": "Capability selector (AI)",
+     "zh-CN": "能力选择器（AI）",
+     "zh-TW": "能力選擇器（AI）"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "provider-select-real-provider-icons-ai",
+    "title": {
+     "en": "Provider select — real provider icons (AI)",
+     "zh-CN": "提供商选择器——真实提供商图标（AI）",
+     "zh-TW": "供應商選擇器——真實供應商圖示（AI）"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "radiogroup",
+    "title": {
+     "en": "RadioGroup"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "upload-queue",
+    "title": {
+     "en": "Upload queue"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "filedropzone",
+    "title": {
+     "en": "FileDropzone"
+    },
+    "part": "forms"
+   },
+   {
+    "id": "calendar",
+    "title": {
+     "en": "DatePicker and Calendar",
+     "zh-CN": "日期选择器与日历",
+     "zh-TW": "日期選擇器與日曆"
+    },
+    "demo": "CalendarDemo",
+    "page": "components/date-picker",
+    "about": {
+     "en": "A date field with a pop-up calendar, and the calendar on its own.",
+     "zh-CN": "带弹出日历的日期字段，以及可单独使用的日历。",
+     "zh-TW": "帶彈出日曆的日期欄位，以及可單獨使用的日曆。"
+    }
+   },
+   {
+    "id": "picker-multiple",
+    "title": {
+     "en": "Picker",
+     "zh-CN": "Picker",
+     "zh-TW": "Picker"
+    },
+    "demo": "PickerMultipleDemo",
+    "page": "components/picker",
+    "about": {
+     "en": "One control for choosing from a list: single or multiple, search, custom values, filters, pins.",
+     "zh-CN": "从列表挑选的唯一控件：单选或多选、搜索、自定义值、筛选、置顶。",
+     "zh-TW": "從清單挑選的唯一控制項：單選或多選、搜尋、自訂值、篩選、釘選。"
+    }
+   },
+   {
+    "id": "segmented-multi-select",
+    "title": {
+     "en": "SegmentedSelect",
+     "zh-CN": "分段选择器",
+     "zh-TW": "分段選擇器"
+    },
+    "demo": "SegmentedMultiSelectDemo",
+    "page": "components/segmented-select",
+    "about": {
+     "en": "Inline segmented control — a row of buttons where one option is active at a time.",
+     "zh-CN": "内联分段控件 —— 一排按钮，任意时刻只有一个选项处于激活状态。",
+     "zh-TW": "內嵌分段控制項 —— 一排按鈕,任何時刻只有一個選項處於啟用狀態。"
+    }
+   },
+   {
+    "id": "step-slider",
+    "title": {
+     "en": "StepSlider",
+     "zh-CN": "分级滑块",
+     "zh-TW": "分級滑桿"
+    },
+    "demo": "StepSliderDemo",
+    "page": "components/step-slider",
+    "about": {
+     "en": "A few named steps along one scale, chosen by sliding.",
+     "zh-CN": "在一条刻度上滑动选择几个有名称的级别。",
+     "zh-TW": "在一條刻度上滑動，選擇幾個有名稱的級別。"
+    }
+   },
+   {
+    "id": "palette-swatches",
+    "title": {
+     "en": "PaletteSwatches",
+     "zh-CN": "配色选择",
+     "zh-TW": "配色選擇"
+    },
+    "demo": "PaletteSwatchesDemo",
+    "page": "components/palette-swatches",
+    "about": {
+     "en": "A row of YunUI's palettes to pick one from.",
+     "zh-CN": "从 YunUI 配色中选择一种。",
+     "zh-TW": "從 YunUI 配色中選擇一種。"
+    }
+   },
+   {
+    "id": "model-multi-select",
+    "title": {
+     "en": "Model Multi Select",
+     "zh-CN": "模型多选器",
+     "zh-TW": "模型多選器"
+    },
+    "demo": "ModelMultiSelectDemo",
+    "page": "ai/model-multi-select",
+    "about": {
+     "en": "A searchable, groupable multi-model picker with removable chips, an optional selection cap and group select-all.",
+     "zh-CN": "可搜索、可分组的多模型选择器，带可移除的标签、可选的数量上限与分组全选。",
+     "zh-TW": "可搜尋、可分組的多模型選擇器，附可移除的標籤、可選的數量上限與分組全選。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "overlays",
+  "items": [
+   {
+    "id": "dialog-radix",
+    "title": {
+     "en": "Dialog (Radix)",
+     "zh-CN": "对话框（Radix）",
+     "zh-TW": "對話框（Radix）"
+    },
+    "part": "overlays"
+   },
+   {
+    "id": "modal-sheet-custom",
+    "title": {
+     "en": "Modal & Sheet (custom)",
+     "zh-CN": "模态框与抽屉（自定义）",
+     "zh-TW": "強制回應視窗與抽屜（自訂）"
+    },
+    "part": "overlays"
+   },
+   {
+    "id": "popover-tooltip-dropdown",
+    "title": {
+     "en": "Popover, tooltip, dropdown",
+     "zh-CN": "气泡卡片、提示框、下拉菜单",
+     "zh-TW": "彈出卡片、提示框、下拉選單"
+    },
+    "part": "overlays"
+   },
+   {
+    "id": "dropdown-checkbox-radio-items",
+    "title": {
+     "en": "Dropdown — checkbox & radio items",
+     "zh-CN": "下拉菜单——复选项与单选项",
+     "zh-TW": "下拉選單——核取項目與單選項目"
+    },
+    "part": "overlays"
+   },
+   {
+    "id": "confirm-modals",
+    "title": {
+     "en": "Confirm modals",
+     "zh-CN": "确认弹窗",
+     "zh-TW": "確認視窗"
+    },
+    "part": "overlays"
+   },
+   {
+    "id": "command-palette",
+    "title": {
+     "en": "Command Palette",
+     "zh-CN": "命令面板",
+     "zh-TW": "命令面板"
+    },
+    "demo": "CommandPaletteDemo",
+    "page": "components/command-palette",
+    "about": {
+     "en": "The ⌘K palette — one input, a keyboard-driven result list, grouping, and Escape to leave.",
+     "zh-CN": "⌘K 命令面板——一个输入框、可用键盘操作的结果列表、分组，按 Escape 离开。",
+     "zh-TW": "⌘K 命令面板——一個輸入框、可用鍵盤操作的結果清單、分組，按 Escape 離開。"
+    }
+   },
+   {
+    "id": "searchable-menu",
+    "title": {
+     "en": "Dropdown Menu",
+     "zh-CN": "下拉菜单",
+     "zh-TW": "下拉選單"
+    },
+    "demo": "SearchableMenuDemo",
+    "page": "components/dropdown-menu",
+    "about": {
+     "en": "Radix-backed contextual actions menu with labels, separators, shortcuts and submenus.",
+     "zh-CN": "基于 Radix 的上下文操作菜单，含标题、分隔符、快捷键与子菜单。",
+     "zh-TW": "基於 Radix 的情境操作選單,含標題、分隔符、快捷鍵與子選單。"
+    }
+   },
+   {
+    "id": "floating-panel",
+    "title": {
+     "en": "FloatingPanel",
+     "zh-CN": "浮动面板",
+     "zh-TW": "浮動面板"
+    },
+    "demo": "FloatingPanelDemo",
+    "page": "components/floating-panel",
+    "about": {
+     "en": "The layer under YunUI's own dropdowns, for a dropdown you build yourself.",
+     "zh-CN": "YunUI 下拉菜单底层的浮层，供自制下拉菜单使用。",
+     "zh-TW": "YunUI 下拉選單底層的浮層，供自製下拉選單使用。"
+    }
+   },
+   {
+    "id": "shortcut-sheet",
+    "title": {
+     "en": "Shortcut Sheet",
+     "zh-CN": "快捷键面板",
+     "zh-TW": "快速鍵面板"
+    },
+    "demo": "ShortcutSheetDemo",
+    "page": "patterns/shortcut-sheet",
+    "about": {
+     "en": "The keyboard-shortcuts help overlay: grouped rows of what a key does and its keys.",
+     "zh-CN": "键盘快捷键说明浮层：按组列出每个按键的作用与按键。",
+     "zh-TW": "鍵盤快速鍵說明浮層：依群組列出每個按鍵的作用與按鍵。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "navigation",
+  "items": [
+   {
+    "id": "nav-tabs",
+    "title": {
+     "en": "Nav tabs",
+     "zh-CN": "导航标签",
+     "zh-TW": "導覽分頁"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "language-switcher-ai",
+    "title": {
+     "en": "Language switcher (AI)",
+     "zh-CN": "语言切换器（AI）",
+     "zh-TW": "語言切換器（AI）"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "tabs-wider-than-the-screen",
+    "title": {
+     "en": "Tabs wider than the screen"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "closable-tabs",
+    "title": {
+     "en": "Closable tabs"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "breadcrumb",
+    "title": {
+     "en": "Breadcrumb"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "pagination",
+    "title": {
+     "en": "Pagination"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "themetoggle",
+    "title": {
+     "en": "ThemeToggle"
+    },
+    "part": "navigation"
+   },
+   {
+    "id": "section-nav-levels",
+    "title": {
+     "en": "Section Nav",
+     "zh-CN": "章节导航",
+     "zh-TW": "章節導覽"
+    },
+    "demo": "SectionNavLevelsDemo",
+    "page": "patterns/section-nav",
+    "about": {
+     "en": "An in-page scroll-spy rail for long pages — jump straight to a section instead of scrolling past everything.",
+     "zh-CN": "长页面的页内滚动监视导航轨——直接跳到某个章节，不必滚过前面所有内容。",
+     "zh-TW": "長頁面的頁內捲動監看導覽軌——直接跳到某個章節，不必捲過前面所有內容。"
+    }
+   },
+   {
+    "id": "account-menu",
+    "title": {
+     "en": "Account Menu",
+     "zh-CN": "账号菜单",
+     "zh-TW": "帳號選單"
+    },
+    "demo": "AccountMenuDemo",
+    "page": "ai/account-menu",
+    "about": {
+     "en": "The navbar account control — sign-in glyph, avatar once signed in, and a menu with identity, links and sign out.",
+     "zh-CN": "导航栏账号控件——未登录显示图标、登录后显示头像，并带出身份、链接与登出菜单。",
+     "zh-TW": "導覽列帳號控制項——未登入顯示符號、登入後顯示頭像，並帶出身分、連結與登出選單。"
+    }
+   },
+   {
+    "id": "archive-calendar",
+    "title": {
+     "en": "Archive Calendar",
+     "zh-CN": "归档日历",
+     "zh-TW": "彙整月曆"
+    },
+    "demo": "ArchiveCalendarDemo",
+    "page": "patterns/archive-calendar",
+    "about": {
+     "en": "Every day of an archive as month grids — answers \"was there one on the day I remember\" at a glance.",
+     "zh-CN": "把归档的每一天画成月历格——一眼回答「我记得的那天有没有出刊」。",
+     "zh-TW": "把彙整的每一天畫成月曆格——一眼回答「我記得的那天有沒有出刊」。"
+    }
+   },
+   {
+    "id": "pager",
+    "title": {
+     "en": "Pager",
+     "zh-CN": "翻页轮播",
+     "zh-TW": "翻頁輪播"
+    },
+    "demo": "PagerDemo",
+    "page": "components/pager",
+    "about": {
+     "en": "One page at a time with previous, next and a count.",
+     "zh-CN": "一次一页，带上一个、下一个与页数。",
+     "zh-TW": "一次一頁，帶上一個、下一個與頁數。"
+    }
+   },
+   {
+    "id": "page-turn",
+    "title": {
+     "en": "PageTurn"
+    },
+    "demo": "PageTurnDemo",
+    "page": "patterns/page-turn",
+    "about": {
+     "en": "Previous and next links for documents.",
+     "zh-CN": "文档的上一页与下一页链接。",
+     "zh-TW": "文件的上一頁與下一頁連結。"
+    }
+   },
+   {
+    "id": "back-link",
+    "title": {
+     "en": "Prose Article",
+     "zh-CN": "长文阅读栏",
+     "zh-TW": "長文閱讀欄"
+    },
+    "demo": "BackLinkDemo",
+    "page": "patterns/prose-article",
+    "about": {
+     "en": "The centered reading column for long-form pages, plus the muted BackLink that sits above a detail page.",
+     "zh-CN": "长文页面的居中阅读栏，以及详情页上方低调的 BackLink 返回链接。",
+     "zh-TW": "長文頁面的置中閱讀欄，以及詳細頁上方低調的 BackLink 返回連結。"
+    }
+   },
+   {
+    "id": "skip-link",
+    "title": {
+     "en": "Skip Link",
+     "zh-CN": "跳到内容链接",
+     "zh-TW": "跳至內容連結"
+    },
+    "demo": "SkipLinkDemo",
+    "page": "components/skip-link",
+    "about": {
+     "en": "A link for the keyboard past the header to the main content.",
+     "zh-CN": "供键盘用户越过页头直达主要内容的链接。",
+     "zh-TW": "供鍵盤使用者越過標頭直達主要內容的連結。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "layout",
+  "items": [
+   {
+    "id": "navbar",
+    "title": {
+     "en": "Navbar",
+     "zh-CN": "导航栏",
+     "zh-TW": "導覽列"
+    },
+    "part": "layout"
+   },
+   {
+    "id": "sidebar-with-collapse",
+    "title": {
+     "en": "Sidebar — with collapse",
+     "zh-CN": "侧边栏——可折叠",
+     "zh-TW": "側邊欄——可摺疊"
+    },
+    "part": "layout"
+   },
+   {
+    "id": "footer",
+    "title": {
+     "en": "Footer",
+     "zh-CN": "页脚",
+     "zh-TW": "頁尾"
+    },
+    "part": "layout"
+   },
+   {
+    "id": "flex",
+    "title": {
+     "en": "Flex"
+    },
+    "part": "layout"
+   },
+   {
+    "id": "pagelayout",
+    "title": {
+     "en": "PageLayout"
+    },
+    "part": "layout"
+   },
+   {
+    "id": "dashboard-demo",
+    "title": {
+     "en": "Dashboard Demo",
+     "zh-CN": "仪表盘演示",
+     "zh-TW": "儀表板示範"
+    },
+    "part": "dashboard"
+   },
+   {
+    "id": "app-shell",
+    "title": {
+     "en": "AppShell",
+     "zh-CN": "应用外壳",
+     "zh-TW": "應用外殼"
+    },
+    "demo": "AppShellDemo",
+    "page": "patterns/app-shell",
+    "about": {
+     "en": "Sidebar, floating top bar, one scroller, notices and a status bar.",
+     "zh-CN": "侧边栏、悬浮顶栏、单一滚动区、状态提示与状态栏。",
+     "zh-TW": "側邊欄、懸浮頂列、單一捲動區、狀態提示與狀態列。"
+    },
+    "bleed": true
+   },
+   {
+    "id": "notice-stack",
+    "title": {
+     "en": "NoticeStack",
+     "zh-CN": "状态提示堆叠",
+     "zh-TW": "狀態提示堆疊"
+    },
+    "demo": "NoticeStackDemo",
+    "page": "patterns/notice-stack",
+    "about": {
+     "en": "States that are still so, stacked until they end.",
+     "zh-CN": "仍在持续的状态，堆叠显示直到结束。",
+     "zh-TW": "仍在持續的狀態，堆疊顯示直到結束。"
+    }
+   },
+   {
+    "id": "sidebar-content",
+    "title": {
+     "en": "Sidebar",
+     "zh-CN": "侧边栏",
+     "zh-TW": "側邊欄"
+    },
+    "demo": "SidebarContentDemo",
+    "page": "patterns/sidebar",
+    "about": {
+     "en": "App navigation sidebar with grouped sections, mobile drawer, and collapse.",
+     "zh-CN": "应用导航侧边栏，含分组导航、移动端抽屉和折叠。",
+     "zh-TW": "應用導覽側邊欄，含分組導覽、行動裝置抽屜與收合。"
+    }
+   },
+   {
+    "id": "status-island",
+    "title": {
+     "en": "Status Island",
+     "zh-CN": "状态岛",
+     "zh-TW": "狀態島"
+    },
+    "demo": "StatusIslandDemo",
+    "page": "patterns/status-island",
+    "about": {
+     "en": "A floating card that opens in place from a status pill: grouped cards, a clear header and chevron rows, content-sized, never a full-height sheet.",
+     "zh-CN": "从状态胶囊原位展开的浮动卡片：分组卡片、清晰的标题行与带箭头的导航行，高度随内容，绝不是整页高的抽屉。",
+     "zh-TW": "從狀態膠囊原位展開的浮動卡片：分組卡片、清晰的標題列與帶箭頭的導覽列，高度隨內容，絕不是整頁高的抽屜。"
+    }
+   },
+   {
+    "id": "dashboard-page",
+    "title": {
+     "en": "Dashboard States",
+     "zh-CN": "仪表板构件",
+     "zh-TW": "儀表板構件"
+    },
+    "demo": "DashboardPageDemo",
+    "page": "patterns/data-states",
+    "about": {
+     "en": "TableState, StatGrid, SectionRow and DashboardPage — the small dashboard blocks repeated dozens of times.",
+     "zh-CN": "TableState、StatGrid、SectionRow 与 DashboardPage——重复数十次的小型仪表板构件。",
+     "zh-TW": "TableState、StatGrid、SectionRow 與 DashboardPage——重複數十次的小型儀表板構件。"
+    },
+    "bleed": true
+   },
+   {
+    "id": "auth-shell",
+    "title": {
+     "en": "Auth Shell",
+     "zh-CN": "认证外壳",
+     "zh-TW": "驗證外殼"
+    },
+    "demo": "AuthShellDemo",
+    "page": "patterns/auth-shell",
+    "about": {
+     "en": "The centered single-column screen every auth flow uses — sign in, sign up, reset password, verify email.",
+     "zh-CN": "所有认证流程共用的居中单栏画面——登录、注册、重设密码、邮箱验证。",
+     "zh-TW": "所有驗證流程共用的置中單欄畫面——登入、註冊、重設密碼、信箱驗證。"
+    }
+   },
+   {
+    "id": "oauth-buttons",
+    "title": {
+     "en": "OAuthButtons",
+     "zh-CN": "第三方登录按钮",
+     "zh-TW": "第三方登入按鈕"
+    },
+    "demo": "OAuthButtonsDemo",
+    "page": "patterns/oauth-buttons",
+    "about": {
+     "en": "A row of sign-in buttons, one per provider.",
+     "zh-CN": "一排登录按钮，每个提供方一个。",
+     "zh-TW": "一排登入按鈕，每個供應商一個。"
+    }
+   },
+   {
+    "id": "settings-group",
+    "title": {
+     "en": "Setting Row",
+     "zh-CN": "设置行",
+     "zh-TW": "設定列"
+    },
+    "demo": "SettingsGroupDemo",
+    "page": "patterns/setting-row",
+    "about": {
+     "en": "One labelled row in a settings / preferences list — a title, optional description, and a trailing control slot (Switch, Select, button). Stack several; a divider separates them.",
+     "zh-CN": "设置 / 偏好列表中的一行——标题、可选描述与尾部控件槽（Switch、Select、按钮）。可堆叠多行,分隔线自动区隔。",
+     "zh-TW": "設定 / 偏好清單中的一列——標題、可選描述與尾端控制項槽（Switch、Select、按鈕）。可堆疊多列,分隔線自動區隔。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "data-display",
+  "items": [
+   {
+    "id": "cards-badges",
+    "title": {
+     "en": "Cards & badges",
+     "zh-CN": "卡片与徽章",
+     "zh-TW": "卡片與徽章"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "table",
+    "title": {
+     "en": "Table",
+     "zh-CN": "表格",
+     "zh-TW": "表格"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "datatable",
+    "title": {
+     "en": "DataTable"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "model-manager-card",
+    "title": {
+     "en": "Model manager card",
+     "zh-CN": "模型管理卡片",
+     "zh-TW": "模型管理卡片"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "avatar-progress",
+    "title": {
+     "en": "Avatar & progress",
+     "zh-CN": "头像与进度条",
+     "zh-TW": "頭像與進度條"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "animated-number",
+    "title": {
+     "en": "Animated number",
+     "zh-CN": "数字动画",
+     "zh-TW": "數字動畫"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "tabs",
+    "title": {
+     "en": "Tabs",
+     "zh-CN": "标签页",
+     "zh-TW": "分頁"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "collapsible",
+    "title": {
+     "en": "Collapsible",
+     "zh-CN": "可折叠面板",
+     "zh-TW": "可摺疊面板"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "bento-grid",
+    "title": {
+     "en": "Bento grid",
+     "zh-CN": "便当网格",
+     "zh-TW": "便當網格"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "marquee",
+    "title": {
+     "en": "Marquee",
+     "zh-CN": "跑马灯",
+     "zh-TW": "跑馬燈"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "relativetime",
+    "title": {
+     "en": "RelativeTime"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "accordion",
+    "title": {
+     "en": "Accordion"
+    },
+    "part": "data-display"
+   },
+   {
+    "id": "card-parts",
+    "title": {
+     "en": "Card",
+     "zh-CN": "卡片",
+     "zh-TW": "卡片"
+    },
+    "demo": "CardPartsDemo",
+    "page": "components/card",
+    "about": {
+     "en": "Surface container rendering the canonical .card style.",
+     "zh-CN": "渲染标准 .card 样式的表面容器。",
+     "zh-TW": "渲染標準 .card 樣式的表面容器。"
+    }
+   },
+   {
+    "id": "section-card",
+    "title": {
+     "en": "SectionCard",
+     "zh-CN": "SectionCard",
+     "zh-TW": "SectionCard"
+    },
+    "demo": "SectionCardDemo",
+    "page": "patterns/section-card",
+    "about": {
+     "en": "A card with a titled head, an action and an optional fold.",
+     "zh-CN": "带标题区、操作、可折叠的卡片。",
+     "zh-TW": "帶標題區、操作、可折疊的卡片。"
+    }
+   },
+   {
+    "id": "section-row",
+    "title": {
+     "en": "SectionRow"
+    },
+    "demo": "SectionRowDemo",
+    "page": "patterns/data-states"
+   },
+   {
+    "id": "record-list",
+    "title": {
+     "en": "RecordList",
+     "zh-CN": "RecordList",
+     "zh-TW": "RecordList"
+    },
+    "demo": "RecordListDemo",
+    "page": "patterns/record-list",
+    "about": {
+     "en": "Records with their own buttons that open in place.",
+     "zh-CN": "带自身按钮、可原地展开的记录列表。",
+     "zh-TW": "帶自身按鈕、可原地展開的紀錄清單。"
+    }
+   },
+   {
+    "id": "row-list",
+    "title": {
+     "en": "RowList",
+     "zh-CN": "RowList",
+     "zh-TW": "RowList"
+    },
+    "demo": "RowListDemo",
+    "page": "patterns/row-list",
+    "about": {
+     "en": "Several rows on one surface, divided by hairlines.",
+     "zh-CN": "多行共用一个表面，细线分隔。",
+     "zh-TW": "多列共用一個表面，細線分隔。"
+    }
+   },
+   {
+    "id": "list-selected",
+    "title": {
+     "en": "List Item",
+     "zh-CN": "列表项",
+     "zh-TW": "列表項"
+    },
+    "demo": "ListSelectedDemo",
+    "page": "components/list-item",
+    "about": {
+     "en": "Full-width, left-aligned selectable row for result lists, as a button or an asChild link.",
+     "zh-CN": "用于结果列表的全宽、左对齐可选行，可作为按钮或 asChild 链接。",
+     "zh-TW": "用於結果列表的全寬、靠左對齊可選列，可作為按鈕或 asChild 連結。"
+    }
+   },
+   {
+    "id": "figure-grid",
+    "title": {
+     "en": "FigureGrid"
+    },
+    "demo": "FigureGridDemo",
+    "page": "patterns/figure-grid",
+    "about": {
+     "en": "Figures in an even grid with aligned values.",
+     "zh-CN": "数值整齐对齐的数据网格。",
+     "zh-TW": "數值整齊對齊的數據網格。"
+    }
+   },
+   {
+    "id": "stat-grid",
+    "title": {
+     "en": "Dashboard States: Stat grid",
+     "zh-CN": "仪表板构件: 统计网格",
+     "zh-TW": "儀表板構件: 統計格線"
+    },
+    "demo": "StatGridDemo",
+    "page": "patterns/data-states"
+   },
+   {
+    "id": "unit-value",
+    "title": {
+     "en": "UnitValue",
+     "zh-CN": "带单位数值",
+     "zh-TW": "帶單位數值"
+    },
+    "demo": "UnitValueDemo",
+    "page": "components/unit-value",
+    "about": {
+     "en": "A figure with a smaller, muted unit after it, aligned on the number.",
+     "zh-CN": "数值后接较小、弱化的单位，以数字对齐。",
+     "zh-TW": "數值後接較小、弱化的單位，以數字對齊。"
+    }
+   },
+   {
+    "id": "ranked-list",
+    "title": {
+     "en": "RankedList",
+     "zh-CN": "排名列表",
+     "zh-TW": "排名清單"
+    },
+    "demo": "RankedListDemo",
+    "page": "patterns/ranked-list",
+    "about": {
+     "en": "A numbered list of items with a figure on the right.",
+     "zh-CN": "带序号、右侧显示数值的列表。",
+     "zh-TW": "帶序號、右側顯示數值的清單。"
+    }
+   },
+   {
+    "id": "quota-row",
+    "title": {
+     "en": "QuotaRow",
+     "zh-CN": "配额行",
+     "zh-TW": "配額列"
+    },
+    "demo": "QuotaRowDemo",
+    "page": "patterns/quota-row",
+    "about": {
+     "en": "One person's limits and a pause switch, for an admin list.",
+     "zh-CN": "一个人的上限与暂停开关，用于管理列表。",
+     "zh-TW": "一個人的上限與暫停開關，用於管理清單。"
+    }
+   },
+   {
+    "id": "log-viewer",
+    "title": {
+     "en": "LogViewer",
+     "zh-CN": "LogViewer",
+     "zh-TW": "LogViewer"
+    },
+    "demo": "LogViewerDemo",
+    "page": "patterns/log-viewer",
+    "about": {
+     "en": "Log lines with levels, search, follow and pause.",
+     "zh-CN": "支持级别、搜索、跟随与暂停的日志查看器。",
+     "zh-TW": "支援層級、搜尋、跟隨與暫停的日誌檢視器。"
+    }
+   },
+   {
+    "id": "trace-inspector",
+    "title": {
+     "en": "TraceInspector",
+     "zh-CN": "TraceInspector",
+     "zh-TW": "TraceInspector"
+    },
+    "demo": "TraceInspectorDemo",
+    "page": "patterns/trace-inspector",
+    "about": {
+     "en": "Everything about one request.",
+     "zh-CN": "单个请求的全部详情。",
+     "zh-TW": "單一請求的全部詳情。"
+    }
+   },
+   {
+    "id": "table-state",
+    "title": {
+     "en": "TableState"
+    },
+    "demo": "TableStateDemo",
+    "page": "patterns/data-states"
+   },
+   {
+    "id": "tag-list",
+    "title": {
+     "en": "Data Table",
+     "zh-CN": "数据表格",
+     "zh-TW": "資料表格"
+    },
+    "demo": "TagListDemo",
+    "page": "components/data-table",
+    "about": {
+     "en": "Records with sorting, selection, filters, resizable and pinned columns.",
+     "zh-CN": "带排序、选取、筛选、可调宽与固定列的记录表。",
+     "zh-TW": "具備排序、選取、篩選、可調寬與固定欄的記錄表。"
+    }
+   },
+   {
+    "id": "action-bar-selection",
+    "title": {
+     "en": "UnsavedBar",
+     "zh-CN": "未保存工具条",
+     "zh-TW": "未儲存工具列"
+    },
+    "demo": "ActionBarSelectionDemo",
+    "page": "patterns/unsaved-bar",
+    "about": {
+     "en": "A bar at the foot of a form that says what is unsaved, with Save and Discard.",
+     "zh-CN": "停在表单底部、说明未保存内容的工具条，带保存和放弃。",
+     "zh-TW": "停在表單底部、說明未儲存內容的工具列，帶儲存和捨棄。"
+    }
+   },
+   {
+    "id": "icon-tile",
+    "title": {
+     "en": "IconTile"
+    },
+    "demo": "IconTileDemo",
+    "page": "components/icon-tile"
+   },
+   {
+    "id": "brand-tile",
+    "title": {
+     "en": "BrandTile",
+     "zh-CN": "BrandTile",
+     "zh-TW": "BrandTile"
+    },
+    "demo": "BrandTileDemo",
+    "page": "components/icon-tile"
+   },
+   {
+    "id": "membership-card",
+    "title": {
+     "en": "Membership Card",
+     "zh-CN": "会员卡",
+     "zh-TW": "會員卡"
+    },
+    "demo": "MembershipCardDemo",
+    "page": "patterns/membership-card",
+    "about": {
+     "en": "A physical-feeling membership card — inverted lit surface, ambient glows, corner watermark, hover sweep and a row of figures.",
+     "zh-CN": "有实体感的会员卡——反相受光表面、环境辉光、角落浮水印、悬停光扫与一列数字。",
+     "zh-TW": "有實體感的會員卡——反相受光表面、環境輝光、角落浮水印、懸停光掃與一列數字。"
+    }
+   },
+   {
+    "id": "scroll-area",
+    "title": {
+     "en": "Scroll Area",
+     "zh-CN": "滚动区域",
+     "zh-TW": "捲動區域"
+    },
+    "demo": "ScrollAreaDemo",
+    "page": "components/scroll-area",
+    "about": {
+     "en": "A styled, cross-browser custom scrollbar around any overflowing content.",
+     "zh-CN": "包裹任意溢出内容的跨浏览器自定义滚动条。",
+     "zh-TW": "包裹任意溢出內容的跨瀏覽器自訂捲軸。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "charts",
+  "items": [
+   {
+    "id": "areachart",
+    "title": {
+     "en": "AreaChart"
+    },
+    "part": "charts"
+   },
+   {
+    "id": "sparkline",
+    "title": {
+     "en": "Sparkline"
+    },
+    "part": "charts"
+   },
+   {
+    "id": "gauge",
+    "title": {
+     "en": "Gauge"
+    },
+    "part": "charts"
+   },
+   {
+    "id": "segmentedbar",
+    "title": {
+     "en": "SegmentedBar"
+    },
+    "part": "charts"
+   },
+   {
+    "id": "metric-hero",
+    "title": {
+     "en": "Metric Hero",
+     "zh-CN": "核心指标",
+     "zh-TW": "核心指標"
+    },
+    "demo": "MetricHeroDemo",
+    "page": "components/metric-hero",
+    "about": {
+     "en": "One big tabular number with unit, live/held state and an optional sparkline — a live tok/s readout.",
+     "zh-CN": "带单位、实时/保持状态与可选迷你折线的大号等宽数字——例如实时 tok/s 读数。",
+     "zh-TW": "帶單位、即時/保持狀態與可選迷你折線的大號等寬數字——例如即時 tok/s 讀數。"
+    }
+   },
+   {
+    "id": "donut-chart",
+    "title": {
+     "en": "DonutChart"
+    },
+    "demo": "DonutChartDemo",
+    "page": "components/analytics-charts"
+   },
+   {
+    "id": "heatmap",
+    "title": {
+     "en": "Heatmap"
+    },
+    "demo": "HeatmapDemo",
+    "page": "components/analytics-charts"
+   },
+   {
+    "id": "metric-chart-group",
+    "title": {
+     "en": "MetricChartGroup"
+    },
+    "demo": "MetricChartGroupDemo",
+    "page": "components/analytics-charts"
+   },
+   {
+    "id": "segmented-bar-legend",
+    "title": {
+     "en": "Segmented Bar: Legend",
+     "zh-CN": "分段条: 图例",
+     "zh-TW": "分段條: 圖例"
+    },
+    "demo": "SegmentedBarLegendDemo",
+    "page": "components/segmented-bar"
+   },
+   {
+    "id": "segmented-bar-marks",
+    "title": {
+     "en": "Segmented Bar: Marks",
+     "zh-CN": "分段条: Marks",
+     "zh-TW": "分段條: Marks"
+    },
+    "demo": "SegmentedBarMarksDemo",
+    "page": "components/segmented-bar"
+   },
+   {
+    "id": "stacked-progress",
+    "title": {
+     "en": "Stacked Progress",
+     "zh-CN": "分段进度条",
+     "zh-TW": "分段進度條"
+    },
+    "demo": "StackedProgressDemo",
+    "page": "components/stacked-progress",
+    "about": {
+     "en": "One thin bar of consecutive segments against a known total: a cache hit as its own colour, then the computed part filling in after it.",
+     "zh-CN": "对照已知总量的一条细进度条，由连续分段组成：缓存命中是独立的颜色，已计算的部分接在它之后填入。",
+     "zh-TW": "對照已知總量的一條細進度條，由連續分段組成：快取命中是獨立的顏色，已計算的部分接在它之後填入。"
+    }
+   },
+   {
+    "id": "trace-timeline",
+    "title": {
+     "en": "Trace Timeline",
+     "zh-CN": "追踪时间线",
+     "zh-TW": "追蹤時間線"
+    },
+    "demo": "TraceTimelineDemo",
+    "page": "patterns/trace-timeline",
+    "about": {
+     "en": "Time-proportional parallel tracks with labelled spans (queue / prefill / decode / verify), markers, expandable rows, keyboard navigation and a table fallback.",
+     "zh-CN": "按时间比例排列的并行轨道，含带标签的区段（排队／预填充／解码／验证）、标记、可展开行、键盘导航与表格后备视图。",
+     "zh-TW": "依時間比例排列的並行軌道，含帶標籤的區段（排隊／預填充／解碼／驗證）、標記、可展開列、鍵盤導覽與表格後備檢視。"
+    }
+   },
+   {
+    "id": "stream-health",
+    "title": {
+     "en": "Stream Health",
+     "zh-CN": "串流健康度",
+     "zh-TW": "串流健康度"
+    },
+    "demo": "StreamHealthDemo",
+    "page": "patterns/stream-health",
+    "about": {
+     "en": "The state of one live stream and the few numbers that say whether it is healthy, each with its source.",
+     "zh-CN": "一条实时串流的状态与几个判断健康的数字，每个都标明来源。",
+     "zh-TW": "一條即時串流的狀態與幾個判斷健康的數字，每個都標明來源。"
+    }
+   },
+   {
+    "id": "token-confidence",
+    "title": {
+     "en": "Token Confidence",
+     "zh-CN": "词元置信度",
+     "zh-TW": "詞元信心度"
+    },
+    "demo": "TokenConfidenceDemo",
+    "page": "patterns/token-confidence",
+    "about": {
+     "en": "A reply shaded token by token by the probability the model gave each chosen token (logprobs).",
+     "zh-CN": "按模型给每个所选词元的概率逐词着色的回复（logprobs）。",
+     "zh-TW": "依模型給每個所選詞元的機率逐詞著色的回覆（logprobs）。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "motion",
+  "items": [
+   {
+    "id": "live-number",
+    "title": {
+     "en": "LiveNumber",
+     "zh-CN": "实时数字",
+     "zh-TW": "即時數字"
+    },
+    "demo": "LiveNumberDemo",
+    "page": "components/live-number",
+    "about": {
+     "en": "A live reading drawn at a readable pace on tabular digits, holding its own width.",
+     "zh-CN": "以可阅读的节奏绘制、自行保持宽度的实时读数。",
+     "zh-TW": "以可閱讀的節奏繪製、自行保持寬度的即時讀數。"
+    }
+   },
+   {
+    "id": "live-bar",
+    "title": {
+     "en": "LiveBar",
+     "zh-CN": "即时进度条",
+     "zh-TW": "即時進度條"
+    },
+    "demo": "LiveBarDemo",
+    "page": "components/live-bar",
+    "about": {
+     "en": "A segmented bar for something in progress that eases toward each real sample.",
+     "zh-CN": "用于进行中事物的分段条，向每个真实采样缓动。",
+     "zh-TW": "用於進行中事物的分段條，向每個真實取樣緩動。"
+    }
+   },
+   {
+    "id": "live-sparkline",
+    "title": {
+     "en": "LiveSparkline",
+     "zh-CN": "实时迷你折线",
+     "zh-TW": "即時迷你折線"
+    },
+    "demo": "LiveSparklineDemo",
+    "page": "components/live-sparkline",
+    "about": {
+     "en": "A sparkline on a wall-clock axis that slides left between samples.",
+     "zh-CN": "时间轴为实际时钟、采样之间向左滑动的迷你折线。",
+     "zh-TW": "時間軸為實際時鐘、取樣之間向左滑動的迷你折線。"
+    }
+   },
+   {
+    "id": "motion-number",
+    "title": {
+     "en": "MotionNumber",
+     "zh-CN": "滚动数字",
+     "zh-TW": "滾動數字"
+    },
+    "demo": "MotionNumberDemo",
+    "page": "components/motion-number",
+    "about": {
+     "en": "A number whose digits roll when it changes.",
+     "zh-CN": "数值改变时，数字逐位滚动。",
+     "zh-TW": "數值改變時，數字逐位滾動。"
+    }
+   },
+   {
+    "id": "hug-width",
+    "title": {
+     "en": "HugWidth",
+     "zh-CN": "贴合宽度",
+     "zh-TW": "貼合寬度"
+    },
+    "demo": "HugWidthDemo",
+    "page": "components/hug-width",
+    "about": {
+     "en": "A box that hugs its content and keeps its width steady while it changes.",
+     "zh-CN": "贴合内容并在变动时保持宽度稳定的方块。",
+     "zh-TW": "貼合內容並在變動時維持寬度穩定的方塊。"
+    }
+   },
+   {
+    "id": "held-text",
+    "title": {
+     "en": "HeldText",
+     "zh-CN": "数字保持文字",
+     "zh-TW": "數字保持文字"
+    },
+    "demo": "HeldTextDemo",
+    "page": "components/held-text",
+    "about": {
+     "en": "Text whose numbers each hold their own width, for status pills.",
+     "zh-CN": "数字各自保持宽度的文字，用于状态胶囊。",
+     "zh-TW": "數字各自保持寬度的文字，用於狀態膠囊。"
+    }
+   },
+   {
+    "id": "stable-height",
+    "title": {
+     "en": "StableHeight",
+     "zh-CN": "稳定高度",
+     "zh-TW": "穩定高度"
+    },
+    "demo": "StableHeightDemo",
+    "page": "components/stable-height",
+    "about": {
+     "en": "Keeps a tabbed area's height when the active tab changes.",
+     "zh-CN": "切换标签页时保持标签页区域的高度。",
+     "zh-TW": "切換分頁時保持分頁區域的高度。"
+    }
+   },
+   {
+    "id": "presence",
+    "title": {
+     "en": "Presence",
+     "zh-CN": "进退场",
+     "zh-TW": "進退場"
+    },
+    "demo": "PresenceDemo",
+    "page": "components/presence",
+    "about": {
+     "en": "Keeps content mounted for its exit animation, with the system's enter and exit motion.",
+     "zh-CN": "为退场动画保持内容挂载，使用系统的进退场动态。",
+     "zh-TW": "為退場動畫保持內容掛載，使用系統的進退場動態。"
+    }
+   },
+   {
+    "id": "skeleton-swap",
+    "title": {
+     "en": "SkeletonSwap",
+     "zh-CN": "骨架换内容",
+     "zh-TW": "骨架換內容"
+    },
+    "demo": "SkeletonSwapDemo",
+    "page": "components/skeleton-swap",
+    "about": {
+     "en": "Skeleton to content in one grid cell, without a pop or a layout shift.",
+     "zh-CN": "在同一格内由骨架换成内容，不闪烁、不位移。",
+     "zh-TW": "在同一格內由骨架換成內容，不閃爍、不位移。"
+    }
+   },
+   {
+    "id": "ready-lines",
+    "title": {
+     "en": "Code Block",
+     "zh-CN": "代码块",
+     "zh-TW": "程式碼區塊"
+    },
+    "demo": "ReadyLinesDemo",
+    "page": "content/code-block",
+    "about": {
+     "en": "Shiki-highlighted code block with a filename header, line numbers, line highlighting, copy and an optional edit action.",
+     "zh-CN": "由 Shiki 高亮的代码块，含文件名标头、行号、行高亮、复制与可选的编辑操作。",
+     "zh-TW": "由 Shiki 高亮的程式碼區塊，含檔名標頭、行號、行高亮、複製與可選的編輯操作。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "feedback",
+  "items": [
+   {
+    "id": "skeleton-spinner",
+    "title": {
+     "en": "Skeleton & spinner",
+     "zh-CN": "骨架屏与加载指示器",
+     "zh-TW": "骨架屏與載入指示器"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "empty-state",
+    "title": {
+     "en": "Empty state",
+     "zh-CN": "空状态",
+     "zh-TW": "空狀態"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "page-loader",
+    "title": {
+     "en": "Page loader",
+     "zh-CN": "页面加载器",
+     "zh-TW": "頁面載入器"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "page-states",
+    "title": {
+     "en": "Page states",
+     "zh-CN": "页面状态",
+     "zh-TW": "頁面狀態"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "media-states",
+    "title": {
+     "en": "Media states",
+     "zh-CN": "媒体状态",
+     "zh-TW": "媒體狀態"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "text-shimmer",
+    "title": {
+     "en": "Text shimmer"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "chat-attachment",
+    "title": {
+     "en": "Chat attachment"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "inline-citation",
+    "title": {
+     "en": "Inline citation"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "marketing-kit",
+    "title": {
+     "en": "Marketing kit"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "nav-state-indicator",
+    "title": {
+     "en": "Nav state indicator"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "settings-shell",
+    "title": {
+     "en": "Settings shell"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "toast-sonner",
+    "title": {
+     "en": "Toast (sonner)",
+     "zh-CN": "轻提示（sonner）",
+     "zh-TW": "輕提示（sonner）"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "alert",
+    "title": {
+     "en": "Alert"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "tags-avatars-separator",
+    "title": {
+     "en": "Tags, avatars & separator"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "status-inline-code-steps",
+    "title": {
+     "en": "Status, inline code & steps"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "provider-card-footer-alignment-in-a-grid",
+    "title": {
+     "en": "Provider card — footer alignment in a grid"
+    },
+    "part": "feedback"
+   },
+   {
+    "id": "state-loading",
+    "title": {
+     "en": "StateMessage: Loading",
+     "zh-CN": "StateMessage: 加载中",
+     "zh-TW": "StateMessage: 載入中"
+    },
+    "demo": "StateLoadingDemo",
+    "page": "components/state-message"
+   },
+   {
+    "id": "state-empty",
+    "title": {
+     "en": "StateMessage: Empty",
+     "zh-CN": "StateMessage: 空白",
+     "zh-TW": "StateMessage: 空白"
+    },
+    "demo": "StateEmptyDemo",
+    "page": "components/state-message"
+   },
+   {
+    "id": "state-error",
+    "title": {
+     "en": "StateMessage: Error",
+     "zh-CN": "StateMessage: 失败",
+     "zh-TW": "StateMessage: 失敗"
+    },
+    "demo": "StateErrorDemo",
+    "page": "components/state-message"
+   },
+   {
+    "id": "state-sizes",
+    "title": {
+     "en": "StateMessage: Sizes",
+     "zh-CN": "StateMessage: 尺寸",
+     "zh-TW": "StateMessage: 尺寸"
+    },
+    "demo": "StateSizesDemo",
+    "page": "components/state-message"
+   }
+  ]
+ },
+ {
+  "slug": "media",
+  "items": [
+   {
+    "id": "audioplayer",
+    "title": {
+     "en": "AudioPlayer"
+    },
+    "part": "media"
+   },
+   {
+    "id": "waveform",
+    "title": {
+     "en": "Waveform"
+    },
+    "part": "media"
+   },
+   {
+    "id": "media-gallery",
+    "title": {
+     "en": "Media Gallery"
+    },
+    "part": "media"
+   },
+   {
+    "id": "video-player",
+    "title": {
+     "en": "Video Player",
+     "zh-CN": "视频播放器",
+     "zh-TW": "影片播放器"
+    },
+    "demo": "VideoPlayerDemo",
+    "page": "patterns/video-player",
+    "about": {
+     "en": "A video with the library's own controls: seeking, volume, speed, captions, picture in picture, full screen and keys.",
+     "zh-CN": "带本库控件的视频：进度、音量、倍速、字幕、画中画、全屏与快捷键。",
+     "zh-TW": "帶本庫控制項的影片：進度、音量、倍速、字幕、子母畫面、全螢幕與快速鍵。"
+    }
+   },
+   {
+    "id": "generation-workspace",
+    "title": {
+     "en": "GenerationWorkspace"
+    },
+    "demo": "GenerationWorkspaceDemo",
+    "page": "patterns/generation-workspace",
+    "about": {
+     "en": "Controls, result and history of a generation job.",
+     "zh-CN": "生成任务的设置、结果与历史。",
+     "zh-TW": "生成任務的設定、結果與歷史。"
+    },
+    "bleed": true
+   },
+   {
+    "id": "result-stage",
+    "title": {
+     "en": "ResultStage",
+     "zh-CN": "ResultStage",
+     "zh-TW": "ResultStage"
+    },
+    "demo": "ResultStageDemo",
+    "page": "patterns/result-stage",
+    "about": {
+     "en": "Where a generated result appears, through every state.",
+     "zh-CN": "生成结果出现的地方，涵盖每一种状态。",
+     "zh-TW": "生成結果出現的地方，涵蓋每一種狀態。"
+    }
+   },
+   {
+    "id": "image-preview",
+    "title": {
+     "en": "Image Preview",
+     "zh-CN": "图片预览框",
+     "zh-TW": "圖片預覽框"
+    },
+    "demo": "ImagePreviewDemo",
+    "page": "patterns/image-preview",
+    "about": {
+     "en": "One picture in a box of its own, to open or take away, with loading and failed states of the same size.",
+     "zh-CN": "独立框中的一张图片，可打开或移除，加载与失败状态尺寸一致。",
+     "zh-TW": "獨立框中的一張圖片，可開啟或移除，載入與失敗狀態尺寸一致。"
+    }
+   },
+   {
+    "id": "image-lightbox-gallery",
+    "title": {
+     "en": "Image Lightbox: Several images",
+     "zh-CN": "图片灯箱: 多张图片",
+     "zh-TW": "圖片燈箱: 多張圖片"
+    },
+    "demo": "ImageLightboxGalleryDemo",
+    "page": "content/image-lightbox"
+   },
+   {
+    "id": "lightbox-caption",
+    "title": {
+     "en": "Image Lightbox: Caption",
+     "zh-CN": "图片灯箱: 图注",
+     "zh-TW": "圖片燈箱: 圖說"
+    },
+    "demo": "LightboxCaptionDemo",
+    "page": "content/image-lightbox"
+   },
+   {
+    "id": "media-inspector",
+    "title": {
+     "en": "Media Inspector",
+     "zh-CN": "媒体检视器",
+     "zh-TW": "媒體檢視器"
+    },
+    "demo": "MediaInspectorDemo",
+    "page": "patterns/media-inspector",
+    "about": {
+     "en": "An input image beside what the model read from it, with optional boxes that link the two.",
+     "zh-CN": "输入图片与模型读到的内容并排，可选的方框把两者连起来。",
+     "zh-TW": "輸入圖片與模型讀到的內容並排，可選的方框把兩者連起來。"
+    }
+   },
+   {
+    "id": "gallery-text",
+    "title": {
+     "en": "Media Gallery: Text results",
+     "zh-CN": "媒体画廊: Text results",
+     "zh-TW": "媒體畫廊: Text results"
+    },
+    "demo": "GalleryTextDemo",
+    "page": "patterns/media-gallery",
+    "about": {
+     "en": "A unified grid/list of generated media results (image · video · audio) with status, progress, expiry handling, and download/delete/preview controls.",
+     "zh-CN": "统一展示生成媒体结果（图像·视频·音频）的网格/列表，含状态、进度、过期处理与下载/删除/预览操作。",
+     "zh-TW": "統一展示生成媒體結果（圖像·影片·音訊）的網格/列表，含狀態、進度、過期處理與下載/刪除/預覽操作。"
+    }
+   },
+   {
+    "id": "audio-actions",
+    "title": {
+     "en": "Audio Player: Actions",
+     "zh-CN": "音频播放器: Actions",
+     "zh-TW": "音訊播放器: Actions"
+    },
+    "demo": "AudioActionsDemo",
+    "page": "patterns/audio-player"
+   },
+   {
+    "id": "waveform-height",
+    "title": {
+     "en": "Audio Player: Height",
+     "zh-CN": "音频播放器: 高度",
+     "zh-TW": "音訊播放器: 高度"
+    },
+    "demo": "WaveformHeightDemo",
+    "page": "patterns/audio-player"
+   }
+  ]
+ },
+ {
+  "slug": "patterns",
+  "items": [
+   {
+    "id": "media-page-header",
+    "title": {
+     "en": "Media page header",
+     "zh-CN": "媒体页面头部",
+     "zh-TW": "媒體頁面標頭"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "model-card",
+    "title": {
+     "en": "Model card",
+     "zh-CN": "模型卡片",
+     "zh-TW": "模型卡片"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "model-select",
+    "title": {
+     "en": "Model select"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "full-icon-set",
+    "title": {
+     "en": "Full icon set"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "ai-avatars-type-icons",
+    "title": {
+     "en": "AI avatars & type icons",
+     "zh-CN": "AI 头像与类型图标",
+     "zh-TW": "AI 頭像與類型圖示"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "fumadocs-button-variants",
+    "title": {
+     "en": "Fumadocs button variants",
+     "zh-CN": "Fumadocs 按钮变体",
+     "zh-TW": "Fumadocs 按鈕變體"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "code-block",
+    "title": {
+     "en": "Code block",
+     "zh-CN": "代码块",
+     "zh-TW": "程式碼區塊"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "faq",
+    "title": {
+     "en": "FAQ",
+     "zh-CN": "常见问题",
+     "zh-TW": "常見問題"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "blog-card",
+    "title": {
+     "en": "Blog card",
+     "zh-CN": "博客卡片",
+     "zh-TW": "部落格卡片"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "blog-post-header",
+    "title": {
+     "en": "Blog post header",
+     "zh-CN": "博客文章头部",
+     "zh-TW": "部落格文章標頭"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "category-filter-pagination",
+    "title": {
+     "en": "Category filter & pagination",
+     "zh-CN": "分类筛选与分页",
+     "zh-TW": "分類篩選與分頁"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "code-demo-tabbed",
+    "title": {
+     "en": "Code demo (tabbed)",
+     "zh-CN": "代码演示（多标签）",
+     "zh-TW": "程式碼示範（多分頁）"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "docs-page-actions",
+    "title": {
+     "en": "Docs page actions",
+     "zh-CN": "文档页面操作",
+     "zh-TW": "文件頁面操作"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "account-locked-card",
+    "title": {
+     "en": "Account locked card",
+     "zh-CN": "账户锁定卡片",
+     "zh-TW": "帳戶鎖定卡片"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "banner",
+    "title": {
+     "en": "Banner"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "notification",
+    "title": {
+     "en": "Notification"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "inline-status",
+    "title": {
+     "en": "Inline status"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "session-item",
+    "title": {
+     "en": "Session item"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "metric-bar",
+    "title": {
+     "en": "Metric bar"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "status-pill-bar",
+    "title": {
+     "en": "Status pill bar"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "segment-meter",
+    "title": {
+     "en": "Segment meter"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "chart-idle-treatment",
+    "title": {
+     "en": "Chart idle treatment"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "scroll-fade",
+    "title": {
+     "en": "Scroll fade"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "segmented-select-wrap-and-fill",
+    "title": {
+     "en": "Segmented select, wrap and fill"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "disclosure-card",
+    "title": {
+     "en": "Disclosure card"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "detail-rows-and-figures",
+    "title": {
+     "en": "Detail rows and figures"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "workspace-layout",
+    "title": {
+     "en": "Workspace layout"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "bounded-text",
+    "title": {
+     "en": "Bounded text"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "hover-row",
+    "title": {
+     "en": "Hover row"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "inline-empty-state",
+    "title": {
+     "en": "Inline empty state"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "feature-locked-state",
+    "title": {
+     "en": "Feature locked state"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "setting-row",
+    "title": {
+     "en": "Setting row"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "link-row",
+    "title": {
+     "en": "Link row"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "connected-account-row",
+    "title": {
+     "en": "Connected account row"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "avatar-uploader",
+    "title": {
+     "en": "Avatar uploader"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "fellows-banner",
+    "title": {
+     "en": "Fellows banner",
+     "zh-CN": "Fellows 横幅",
+     "zh-TW": "Fellows 橫幅"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "error-boundary-catches-a-crashing-child",
+    "title": {
+     "en": "Error boundary (catches a crashing child)",
+     "zh-CN": "错误边界（捕获崩溃的子组件）",
+     "zh-TW": "錯誤邊界（捕捉崩潰的子元件）"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "background-effects-decorative",
+    "title": {
+     "en": "Background effects (decorative)",
+     "zh-CN": "背景效果（装饰性）",
+     "zh-TW": "背景效果（裝飾性）"
+    },
+    "part": "patterns"
+   },
+   {
+    "id": "yun-uiprovider",
+    "title": {
+     "en": "Utilities",
+     "zh-CN": "工具函数",
+     "zh-TW": "工具函式"
+    },
+    "demo": "YunUIProviderDemo",
+    "page": "utilities",
+    "about": {
+     "en": "cn, the date formatters, the provider-icon helpers and the capability colour map.",
+     "zh-CN": "cn、日期格式化、provider 图标辅助函数与能力色对照表。",
+     "zh-TW": "cn、日期格式化、provider 圖示輔助函式與能力色對照表。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "content",
+  "items": [
+   {
+    "id": "markdownrenderer",
+    "title": {
+     "en": "MarkdownRenderer",
+     "zh-CN": "MarkdownRenderer",
+     "zh-TW": "MarkdownRenderer"
+    },
+    "part": "content"
+   },
+   {
+    "id": "codeblock",
+    "title": {
+     "en": "CodeBlock",
+     "zh-CN": "CodeBlock",
+     "zh-TW": "CodeBlock"
+    },
+    "part": "content"
+   },
+   {
+    "id": "calloutblock",
+    "title": {
+     "en": "CalloutBlock",
+     "zh-CN": "CalloutBlock",
+     "zh-TW": "CalloutBlock"
+    },
+    "part": "content"
+   },
+   {
+    "id": "mathrenderer",
+    "title": {
+     "en": "MathRenderer",
+     "zh-CN": "MathRenderer",
+     "zh-TW": "MathRenderer"
+    },
+    "part": "content"
+   },
+   {
+    "id": "mermaiddiagram",
+    "title": {
+     "en": "MermaidDiagram",
+     "zh-CN": "MermaidDiagram",
+     "zh-TW": "MermaidDiagram"
+    },
+    "part": "content"
+   },
+   {
+    "id": "contentimage",
+    "title": {
+     "en": "ContentImage",
+     "zh-CN": "ContentImage",
+     "zh-TW": "ContentImage"
+    },
+    "part": "content"
+   },
+   {
+    "id": "prose-article",
+    "title": {
+     "en": "Prose Article",
+     "zh-CN": "长文阅读栏",
+     "zh-TW": "長文閱讀欄"
+    },
+    "demo": "ProseArticleDemo",
+    "page": "patterns/prose-article",
+    "about": {
+     "en": "The centered reading column for long-form pages, plus the muted BackLink that sits above a detail page.",
+     "zh-CN": "长文页面的居中阅读栏，以及详情页上方低调的 BackLink 返回链接。",
+     "zh-TW": "長文頁面的置中閱讀欄，以及詳細頁上方低調的 BackLink 返回連結。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "chat",
+  "items": [
+   {
+    "id": "chat-agent",
+    "title": {
+     "en": "Agent",
+     "zh-CN": "对话与代理",
+     "zh-TW": "對話與代理"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "around-the-messages",
+    "title": {
+     "en": "Around the messages"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "conversationlist",
+    "title": {
+     "en": "ConversationList"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "agentplan",
+    "title": {
+     "en": "AgentPlan"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "automationsentence",
+    "title": {
+     "en": "AutomationSentence"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "recommendationcard",
+    "title": {
+     "en": "RecommendationCard"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "artifactpanel",
+    "title": {
+     "en": "ArtifactPanel"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "reviewing-changes",
+    "title": {
+     "en": "Reviewing changes"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "commandoutput",
+    "title": {
+     "en": "CommandOutput"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "tables-in-replies",
+    "title": {
+     "en": "Tables in replies"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "lapsed-requests",
+    "title": {
+     "en": "Lapsed requests"
+    },
+    "part": "chat"
+   },
+   {
+    "id": "chat-mentions",
+    "title": {
+     "en": "Chat Composer: Mentions and the @ menu",
+     "zh-CN": "聊天输入框: 提及与 @ 菜单",
+     "zh-TW": "聊天輸入框: 提及與 @ 選單"
+    },
+    "demo": "ChatMentionsDemo",
+    "page": "chat/chat-composer"
+   },
+   {
+    "id": "chat-composer",
+    "title": {
+     "en": "ChatComposer",
+     "zh-CN": "ChatComposer",
+     "zh-TW": "ChatComposer"
+    },
+    "demo": "ChatComposerDemo",
+    "page": "chat/chat-composer"
+   },
+   {
+    "id": "message-actions",
+    "title": {
+     "en": "Message actions",
+     "zh-CN": "消息操作",
+     "zh-TW": "訊息操作"
+    },
+    "demo": "MessageActionsDemo",
+    "page": "chat/message-actions",
+    "about": {
+     "en": "Copy, try again, rate, read aloud and share, under a message. Your app does the work.",
+     "zh-CN": "消息下方的复制、重试、评分、朗读与分享，实际工作由应用完成。",
+     "zh-TW": "訊息下方的複製、重試、評分、朗讀與分享，實際工作由應用完成。"
+    }
+   },
+   {
+    "id": "message-edit",
+    "title": {
+     "en": "Edit, versions and files",
+     "zh-CN": "编辑、版本与文件",
+     "zh-TW": "編輯、版本與檔案"
+    },
+    "demo": "MessageEditDemo",
+    "page": "chat/message-edit"
+   },
+   {
+    "id": "message-versions",
+    "title": {
+     "en": "MessageVersions"
+    },
+    "demo": "MessageVersionsDemo",
+    "page": "chat/message-edit"
+   },
+   {
+    "id": "chat-quote",
+    "title": {
+     "en": "Chat Message",
+     "zh-CN": "聊天消息",
+     "zh-TW": "聊天訊息"
+    },
+    "demo": "ChatQuoteDemo",
+    "page": "chat/chat-message",
+    "about": {
+     "en": "A message row with avatar, header, body, footer slot and persistent actions in normal document flow.",
+     "zh-CN": "带头像、标头、主体、页脚插槽和常驻操作的消息行。",
+     "zh-TW": "帶頭像、標頭、主體、頁尾插槽和常駐操作的訊息列。"
+    }
+   },
+   {
+    "id": "chat-sources",
+    "title": {
+     "en": "ChatSources",
+     "zh-CN": "来源列表",
+     "zh-TW": "來源清單"
+    },
+    "demo": "ChatSourcesDemo",
+    "page": "chat/chat-sources",
+    "about": {
+     "en": "The answer row's collapsed \"N sources\" control with a compact favicon, title and domain list, for any answer body; the host's actions share its row.",
+     "zh-CN": "回答行里折叠的「N 个来源」控制项与精简来源列表，适用于任何回答内容；host 的动作与它同一行。",
+     "zh-TW": "回答列中收合的「N 個來源」控制項與精簡來源清單，適用於任何回答內容；host 的動作與它同一列。"
+    }
+   },
+   {
+    "id": "context-cards",
+    "title": {
+     "en": "ContextCards",
+     "zh-CN": "会话上下文卡片",
+     "zh-TW": "會話上下文卡片"
+    },
+    "demo": "ContextCardsDemo",
+    "page": "chat/context-cards",
+    "about": {
+     "en": "Render retrieved conversation chunks supplied by the host. Stable IDs identify sources and selection; source-open and inclusion callbacks never perform retrieval or read files.",
+     "zh-CN": "呈现 host 检索返回的多个内容片段。用稳定 ID 传递来源与选取状态；来源打开和纳入回调不会启动检索或读取文件。",
+     "zh-TW": "呈現 host 檢索回傳的多個內容片段。用穩定 ID 傳遞來源與選取狀態；來源開啟和納入回呼不會啟動檢索或讀取檔案。"
+    }
+   },
+   {
+    "id": "streaming-text",
+    "title": {
+     "en": "StreamingText",
+     "zh-CN": "回答、引用与追问",
+     "zh-TW": "回答、引用與追問"
+    },
+    "demo": "StreamingTextDemo",
+    "page": "chat/streaming-text",
+    "about": {
+     "en": "Provide exact text tokens, stable source IDs and stream state from the host. One public component renders citations, source disclosure, message actions and follow-ups; it never calls a model or simulates streaming.",
+     "zh-CN": "由 host 提供精确文字 token、稳定来源 ID 和串流状态。引用、来源列表、消息动作与追问由同一个公开组件呈现；不内置模型请求或假串流计时。",
+     "zh-TW": "由 host 提供精確文字 token、穩定來源 ID 和串流狀態。引用、來源清單、訊息動作與追問由同一個公開元件呈現；不內建模型請求或假串流計時。"
+    }
+   },
+   {
+    "id": "generation-stats",
+    "title": {
+     "en": "Generation Stats",
+     "zh-CN": "生成统计",
+     "zh-TW": "生成統計"
+    },
+    "demo": "GenerationStatsDemo",
+    "page": "chat/generation-stats",
+    "about": {
+     "en": "Metric pills for an assistant turn — token count, throughput (tok/s) and latency, data-driven with i18n unit labels.",
+     "zh-CN": "助手回复的指标胶囊 —— token 数、吞吐量(tok/s)与延迟，由数据驱动、单位文字可本地化。",
+     "zh-TW": "助手回覆的指標膠囊 —— token 數、吞吐量(tok/s)與延遲，由資料驅動、單位文字可本地化。"
+    }
+   },
+   {
+    "id": "chat-marker",
+    "title": {
+     "en": "Chat marker",
+     "zh-CN": "对话分隔行",
+     "zh-TW": "對話分隔列"
+    },
+    "demo": "ChatMarkerDemo",
+    "page": "chat/chat-marker",
+    "about": {
+     "en": "A line between messages: a day, another model, context compacted, a checkpoint, unread.",
+     "zh-CN": "消息之间的一行：日期、换了模型、上下文压缩、检查点、未读。",
+     "zh-TW": "訊息之間的一行：日期、換了模型、脈絡壓縮、檢查點、未讀。"
+    }
+   },
+   {
+    "id": "chat-empty-state",
+    "title": {
+     "en": "ChatEmptyState",
+     "zh-CN": "聊天空白页",
+     "zh-TW": "聊天空白頁"
+    },
+    "demo": "ChatEmptyStateDemo",
+    "page": "chat/chat-empty-state",
+    "about": {
+     "en": "The first screen of a conversation: a greeting and a few ways to start.",
+     "zh-CN": "对话的第一个画面：问候语与几种开始方式。",
+     "zh-TW": "對話的第一個畫面：問候語與幾種開始方式。"
+    }
+   },
+   {
+    "id": "chat-nudge-bubble",
+    "title": {
+     "en": "ChatNudgeBubble",
+     "zh-CN": "主动提醒气泡",
+     "zh-TW": "主動提醒泡泡"
+    },
+    "demo": "ChatNudgeBubbleDemo",
+    "page": "chat/chat-nudge-bubble",
+    "about": {
+     "en": "The assistant speaking up on its own, beside a control or inside the thread.",
+     "zh-CN": "助手主动开口：显示在控件旁，或在对话中。",
+     "zh-TW": "助理主動開口：顯示在控制項旁，或在對話中。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "agents",
+  "items": [
+   {
+    "id": "agentscreen",
+    "title": {
+     "en": "AgentScreen"
+    },
+    "part": "watch"
+   },
+   {
+    "id": "workflowcanvas",
+    "title": {
+     "en": "WorkflowCanvas"
+    },
+    "part": "watch"
+   },
+   {
+    "id": "insightcards",
+    "title": {
+     "en": "InsightCards"
+    },
+    "part": "watch"
+   },
+   {
+    "id": "agent-timeline-host",
+    "title": {
+     "en": "Agent Timeline",
+     "zh-CN": "代理时间轴",
+     "zh-TW": "代理時間軸"
+    },
+    "demo": "AgentTimelineHostDemo",
+    "page": "ai/agent-timeline",
+    "about": {
+     "en": "Host-fed reasoning, tool, task and approval rows with terminal statuses, expandable output and file-diff details.",
+     "zh-CN": "由 host 提供的 reasoning、tool、task 与 approval 行，支持终态、可展开输出和文件 diff 详情。",
+     "zh-TW": "由 host 提供的 reasoning、tool、task 與 approval 列，支援終態、可展開輸出和檔案 diff 詳情。"
+    }
+   },
+   {
+    "id": "tool-call-group",
+    "title": {
+     "en": "Tool Call: Group",
+     "zh-CN": "工具调用: 分组",
+     "zh-TW": "工具呼叫: 群組"
+    },
+    "demo": "ToolCallGroupDemo",
+    "page": "ai/tool-call"
+   },
+   {
+    "id": "tool-call-approval",
+    "title": {
+     "en": "Tool Call: While it waits",
+     "zh-CN": "工具调用: 等待批准时",
+     "zh-TW": "工具呼叫: 等待核准時"
+    },
+    "demo": "ToolCallApprovalDemo",
+    "page": "ai/tool-call"
+   },
+   {
+    "id": "approval-question",
+    "title": {
+     "en": "Approval Question",
+     "zh-CN": "审批问答",
+     "zh-TW": "核准問答"
+    },
+    "demo": "ApprovalQuestionDemo",
+    "page": "ai/approval-question",
+    "about": {
+     "en": "A host-controlled single- or multiple-choice question flow with stable answer ids, explicit navigation, skip, and submit callbacks.",
+     "zh-CN": "由 host 控制的单选／多选问答流程，使用稳定答案 id，并显式处理前进、跳过与提交回调。",
+     "zh-TW": "由 host 控制的單選／多選問答流程，使用穩定答案 id，並明確處理前進、略過與提交回呼。"
+    }
+   },
+   {
+    "id": "thinking-block",
+    "title": {
+     "en": "Thinking Block",
+     "zh-CN": "思考块",
+     "zh-TW": "思考區塊"
+    },
+    "demo": "ThinkingBlockDemo",
+    "page": "ai/thinking-block",
+    "about": {
+     "en": "A host-fed, collapsible reasoning panel with optional task steps and pending/running/completed/failed/cancelled statuses.",
+     "zh-CN": "由 host 提供内容的可折叠推理面板，可包含任务步骤及 pending/running/completed/failed/cancelled 状态。",
+     "zh-TW": "由 host 提供內容的可摺疊推理面板，可包含任務步驟及 pending/running/completed/failed/cancelled 狀態。"
+    }
+   },
+   {
+    "id": "agent-run-status",
+    "title": {
+     "en": "Agent Run Status",
+     "zh-CN": "代理运行状态",
+     "zh-TW": "代理執行狀態"
+    },
+    "demo": "AgentRunStatusDemo",
+    "page": "ai/agent-run-status",
+    "about": {
+     "en": "An accessible host-fed status summary for the current agent phase or completed/failed/cancelled terminal state.",
+     "zh-CN": "无障碍的 host 状态摘要，可呈现 agent 当前阶段以及 completed/failed/cancelled 终态。",
+     "zh-TW": "無障礙的 host 狀態摘要，可呈現 agent 目前階段以及 completed/failed/cancelled 終態。"
+    }
+   },
+   {
+    "id": "agent-job-card",
+    "title": {
+     "en": "AgentJobCard",
+     "zh-CN": "后台任务卡",
+     "zh-TW": "背景工作卡"
+    },
+    "demo": "AgentJobCardDemo",
+    "page": "ai/agent-job-card",
+    "about": {
+     "en": "A long job an assistant runs in the background, with its steps and a stop.",
+     "zh-CN": "助手在后台执行的长任务，带步骤与停止按钮。",
+     "zh-TW": "助理在背景執行的長工作，帶步驟與停止按鈕。"
+    }
+   },
+   {
+    "id": "agent-squares",
+    "title": {
+     "en": "AgentAvatar: More in the same squares",
+     "zh-CN": "AgentAvatar: 同一套方格还能说的事",
+     "zh-TW": "AgentAvatar: 同一套方格還能說的事"
+    },
+    "demo": "AgentSquaresDemo",
+    "page": "ai/agent-avatar"
+   },
+   {
+    "id": "agent-avatar",
+    "title": {
+     "en": "AgentAvatar",
+     "zh-CN": "AgentAvatar",
+     "zh-TW": "AgentAvatar"
+    },
+    "demo": "AgentAvatarDemo",
+    "page": "ai/agent-avatar"
+   },
+   {
+    "id": "agent-avatar-group",
+    "title": {
+     "en": "AgentAvatarGroup",
+     "zh-CN": "AgentAvatarGroup",
+     "zh-TW": "AgentAvatarGroup"
+    },
+    "demo": "AgentAvatarGroupDemo",
+    "page": "ai/agent-avatar"
+   },
+   {
+    "id": "agent-reply-extras",
+    "title": {
+     "en": "AgentReply, JsonView, AgentCompare",
+     "zh-CN": "回答、JSON 视图与并排比较",
+     "zh-TW": "回答、JSON 檢視與並排比較"
+    },
+    "demo": "AgentReplyExtrasDemo",
+    "page": "chat/agent-reply",
+    "about": {
+     "en": "One assistant reply on its own (reasoning, tools, answer, sources, token confidence, a structured JSON view) and N replies side by side.",
+     "zh-CN": "单独的一则助手回答（推理、工具、答案、来源、逐 token 信心、结构化 JSON 视图），以及 N 则并排比较。",
+     "zh-TW": "單獨的一則助理回答（推理、工具、答案、來源、逐 token 信心、結構化 JSON 檢視），以及 N 則並排比較。"
+    }
+   },
+   {
+    "id": "selection-actions",
+    "title": {
+     "en": "SelectionActions",
+     "zh-CN": "选取文字操作",
+     "zh-TW": "選取文字操作"
+    },
+    "demo": "SelectionActionsDemo",
+    "page": "ai/selection-actions",
+    "about": {
+     "en": "The host supplies the selected passage, edit state and result. The toolbar anchors to that passage; actions and custom instructions only request work. Keep/Discard callbacks leave persistence to the host. Busy, error and cancelled states never rewrite the original.",
+     "zh-CN": "host 提供所选段落、状态和改写结果。工具栏锚定到这段文字；动作与自定义指令只发出请求。Keep／Discard 回调交由 host 决定是否更新原文，busy／error／cancelled 都不会自动改写。",
+     "zh-TW": "host 提供所選段落、狀態和改寫結果。工具列會錨定到這段文字；動作與自訂指令只發出請求。Keep／Discard 回呼交由 host 決定是否更新原文，busy／error／cancelled 都不會自動改寫。"
+    }
+   },
+   {
+    "id": "diff-table",
+    "title": {
+     "en": "DiffTable",
+     "zh-CN": "变更对照与应用",
+     "zh-TW": "變更對照與套用"
+    },
+    "demo": "DiffTableDemo",
+    "page": "ai/diff-table",
+    "about": {
+     "en": "Control proposed additions/removals with stable row IDs and selectedIds. Apply/Reject only return selected IDs; success appears only after the host supplies applied. Busy/disabled lock actions; error/cancelled retain data and the host decides how to retry.",
+     "zh-CN": "用稳定 row ID 和 selectedIds 控制要纳入的新增／删除。Apply／Reject 仅返回选取 ID；host 返回 applied 前不显示成功。busy／disabled 锁定操作；error／cancelled 保留数据，由 host 决定重试。",
+     "zh-TW": "用穩定 row ID 和 selectedIds 控制要納入的新增／刪除。Apply／Reject 僅傳回選取 ID；host 回傳 applied 前不顯示成功。busy／disabled 鎖定操作；error／cancelled 保留資料，由 host 決定重試。"
+    }
+   },
+   {
+    "id": "artifact-card",
+    "title": {
+     "en": "ArtifactCard",
+     "zh-CN": "产出卡片",
+     "zh-TW": "產出卡片"
+    },
+    "demo": "ArtifactCardDemo",
+    "page": "ai/artifact-card",
+    "about": {
+     "en": "Something an assistant made: a note, a guide, a quiz, a source.",
+     "zh-CN": "助手产出的内容：笔记、讲义、测验或来源。",
+     "zh-TW": "助理產出的內容：筆記、講義、測驗或來源。"
+    }
+   },
+   {
+    "id": "connect-request",
+    "title": {
+     "en": "ConnectRequest",
+     "zh-CN": "ConnectRequest",
+     "zh-TW": "ConnectRequest"
+    },
+    "demo": "ConnectRequestDemo",
+    "page": "ai/connect-request",
+    "about": {
+     "en": "The agent asks for a connection that would let it do more.",
+     "zh-CN": "Agent 请求一项能让它做更多事的连接。",
+     "zh-TW": "Agent 請求一項能讓它做更多事的連線。"
+    }
+   },
+   {
+    "id": "credential-setup",
+    "title": {
+     "en": "CredentialSetup",
+     "zh-CN": "CredentialSetup",
+     "zh-TW": "CredentialSetup"
+    },
+    "demo": "CredentialSetupDemo",
+    "page": "ai/credential-setup",
+    "about": {
+     "en": "Connect a service with named secrets.",
+     "zh-CN": "用具名密钥连接服务。",
+     "zh-TW": "用具名金鑰連接服務。"
+    }
+   },
+   {
+    "id": "context-breakdown",
+    "title": {
+     "en": "Token usage",
+     "zh-CN": "Token 用量",
+     "zh-TW": "Token 用量"
+    },
+    "demo": "ContextBreakdownDemo",
+    "page": "ai/token-usage",
+    "about": {
+     "en": "A context meter, its breakdown and a usage window.",
+     "zh-CN": "上下文指示器、明细面板与用量窗口。",
+     "zh-TW": "上下文指示器、明細面板與用量視窗。"
+    }
+   },
+   {
+    "id": "model-usage-row",
+    "title": {
+     "en": "ModelUsageRow",
+     "zh-CN": "模型用量行",
+     "zh-TW": "模型用量列"
+    },
+    "demo": "ModelUsageRowDemo",
+    "page": "ai/model-usage-row",
+    "about": {
+     "en": "Calls, tokens and cost of one model, with its share of the whole.",
+     "zh-CN": "单个模型的调用次数、token 与费用，以及占比。",
+     "zh-TW": "單一模型的呼叫次數、token 與費用，以及佔比。"
+    }
+   },
+   {
+    "id": "memory-list",
+    "title": {
+     "en": "MemoryList",
+     "zh-CN": "记忆列表",
+     "zh-TW": "記憶清單"
+    },
+    "demo": "MemoryListDemo",
+    "page": "ai/memory-list",
+    "about": {
+     "en": "What an assistant remembers, each item removable.",
+     "zh-CN": "助手记住的内容，每一项都可以移除。",
+     "zh-TW": "助理記住的內容，每一項都可以移除。"
+    }
+   },
+   {
+    "id": "quiz-card",
+    "title": {
+     "en": "QuizCard",
+     "zh-CN": "测验卡",
+     "zh-TW": "測驗卡"
+    },
+    "demo": "QuizCardDemo",
+    "page": "ai/quiz-card",
+    "about": {
+     "en": "An interactive quiz: single and multiple choice, true or false, short answer.",
+     "zh-CN": "可互动的测验：单选、多选、是非与简答。",
+     "zh-TW": "可互動的測驗：單選、複選、是非與簡答。"
+    }
+   },
+   {
+    "id": "mistake-card",
+    "title": {
+     "en": "MistakeCard",
+     "zh-CN": "错题卡",
+     "zh-TW": "錯題卡"
+    },
+    "demo": "MistakeCardDemo",
+    "page": "ai/mistake-card",
+    "about": {
+     "en": "One question answered wrong, with the right answer and why.",
+     "zh-CN": "一道答错的题目，附正确答案与原因。",
+     "zh-TW": "一道答錯的題目，附正確答案與原因。"
+    }
+   },
+   {
+    "id": "agent-loading-clock",
+    "title": {
+     "en": "Agent Loading",
+     "zh-CN": "代理等待",
+     "zh-TW": "代理等待"
+    },
+    "demo": "AgentLoadingClockDemo",
+    "page": "ai/agent-loading",
+    "about": {
+     "en": "A pixel-grid loader with a shimmering label and an elapsed clock for the wait before a first token or a long tool call.",
+     "zh-CN": "像素格加载指示，搭配闪光标签与已用时间，用于等待首个 token 或较久的工具调用。",
+     "zh-TW": "像素格等待指示，搭配閃光標籤與經過時間，用於等第一個 token 或較久的工具呼叫。"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "voice",
+  "items": [
+   {
+    "id": "agent-orb",
+    "title": {
+     "en": "AgentOrb",
+     "zh-CN": "AgentOrb",
+     "zh-TW": "AgentOrb"
+    },
+    "demo": "AgentOrbDemo",
+    "page": "ai/agent-orb"
+   },
+   {
+    "id": "live-call",
+    "title": {
+     "en": "LiveCallShell",
+     "zh-CN": "LiveCallShell",
+     "zh-TW": "LiveCallShell"
+    },
+    "demo": "LiveCallDemo",
+    "page": "ai/live-call",
+    "bleed": true
+   },
+   {
+    "id": "live-pill",
+    "title": {
+     "en": "Live call: Pill",
+     "zh-CN": "实时对话: Pill",
+     "zh-TW": "即時對話: Pill"
+    },
+    "demo": "LivePillDemo",
+    "page": "ai/live-call"
+   },
+   {
+    "id": "agent-orb-seeds",
+    "title": {
+     "en": "AgentOrb: Seeds",
+     "zh-CN": "AgentOrb: 种子",
+     "zh-TW": "AgentOrb: 種子"
+    },
+    "demo": "AgentOrbSeedsDemo",
+    "page": "ai/agent-orb"
+   },
+   {
+    "id": "agent-orb-pixels",
+    "title": {
+     "en": "AgentOrb: Squares",
+     "zh-CN": "AgentOrb: 方格",
+     "zh-TW": "AgentOrb: 方格"
+    },
+    "demo": "AgentOrbPixelsDemo",
+    "page": "ai/agent-orb"
+   },
+   {
+    "id": "agent-orb-sizes",
+    "title": {
+     "en": "AgentOrb: Sizes",
+     "zh-CN": "AgentOrb: 尺寸",
+     "zh-TW": "AgentOrb: 尺寸"
+    },
+    "demo": "AgentOrbSizesDemo",
+    "page": "ai/agent-orb"
+   },
+   {
+    "id": "composer-call",
+    "title": {
+     "en": "ChatComposer",
+     "zh-CN": "ChatComposer",
+     "zh-TW": "ChatComposer"
+    },
+    "demo": "ComposerCallDemo",
+    "page": "ai/live-call"
+   },
+   {
+    "id": "agent-orb-microphone",
+    "title": {
+     "en": "AgentOrb: Your microphone",
+     "zh-CN": "AgentOrb: 你的麦克风",
+     "zh-TW": "AgentOrb: 你的麥克風"
+    },
+    "demo": "AgentOrbMicrophoneDemo",
+    "page": "ai/agent-orb"
+   }
+  ]
+ }
+]

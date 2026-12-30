@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 const locales = [
   { value: "en", heading: "Navbar", body: "Use the existing YunUI navigation bar" },

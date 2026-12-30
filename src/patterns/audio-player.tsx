@@ -4,11 +4,11 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { onScreen } from "../live/ticker";
 import { audioPeaks } from "../lib/audio-peaks";
 import { Waveform } from "./waveform";
-import { Play, Pause, Download } from "lucide-react";
+import { Play, Pause } from "lucide-react";
 import { cn } from "../lib/cn";
 import { IconAction } from "../primitives/parts";
 import { Slider } from "../primitives/slider";
-import { MediaActions, type MediaAction } from "../lib/media-action";
+import { MediaActions, MediaDownload, mediaTime as fmtTime, type MediaAction } from "../lib/media-action";
 
 // =====================================================
 // AUDIO PLAYER
@@ -59,13 +59,6 @@ export interface AudioPlayerProps {
   waveform?: boolean;
   className?: string;
 }
-
-const fmtTime = (s: number) => {
-  if (!Number.isFinite(s) || s < 0) return "0:00";
-  const m = Math.floor(s / 60);
-  const sec = Math.floor(s % 60);
-  return `${m}:${sec.toString().padStart(2, "0")}`;
-};
 
 /**
  * A styled wrapper over `<audio>`: play/pause, a seekable progress bar, time
@@ -176,15 +169,12 @@ export function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, actio
         {actions && <MediaActions actions={actions} size="md" />}
 
         {downloadName && (
-          <a
+          <MediaDownload
             href={src}
-            download={downloadName}
-            aria-label={labels?.download ?? "Download audio"}
-            title={labels?.download ?? "Download audio"}
+            name={downloadName}
+            label={labels?.download ?? "Download audio"}
             className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
-          >
-            <Download size={14} aria-hidden />
-          </a>
+          />
         )}
       </div>
       {failed && <p role="alert" className="m-0 text-xs text-error">{labels?.error ?? "Could not load audio"}</p>}

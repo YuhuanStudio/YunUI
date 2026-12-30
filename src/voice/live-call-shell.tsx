@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { CallSize } from "./call-size";
 
 export interface LiveCallShellProps {
     /** The agent: an `AgentOrb`. A function is told whether the room is small (a picture is shown, or the call is minimised) and gives an orb for it. */
@@ -35,10 +36,10 @@ export function LiveCallShell({ orb, status, captions, picture, controls, header
     const agent = typeof orb === "function" ? orb(small) : orb;
     if (variant === "pill") {
         return (
-            <section aria-label={label} data-yunui="live-call" data-variant="pill" className={cn("inline-flex max-w-full items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pe-1.5 ps-2 shadow-raised", className)}>
+            <section aria-label={label} data-yunui="live-call" data-variant="pill" className={cn("inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card p-1 ps-2 shadow-raised", className)}>
                 {agent}
                 {(header != null || status != null) && <div className="min-w-0 flex-1 truncate text-xs">{header}{header != null && status != null && <span className="text-muted-foreground"> · </span>}{status != null && <span className="text-muted-foreground">{status}</span>}</div>}
-                {controls}
+                <CallSize.Provider value="sm">{controls}</CallSize.Provider>
             </section>
         );
     }
@@ -65,7 +66,7 @@ export function LiveCallShell({ orb, status, captions, picture, controls, header
                 </div>
             </div>
             {notice != null && <div className="mx-auto w-full max-w-md shrink-0 px-5 pt-3">{notice}</div>}
-            {controls != null && <div className="shrink-0 px-4 py-5">{controls}</div>}
+            {controls != null && <div className="shrink-0 px-4 py-4"><CallSize.Provider value={variant === "screen" ? "lg" : "md"}>{controls}</CallSize.Provider></div>}
         </section>
     );
 }

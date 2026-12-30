@@ -357,10 +357,15 @@ interface CallControlsProps {
         hideCaptions?: string;
         hangUp?: string;
     };
+    /**
+     * `sm` is 28 px, `md` 36 px and `lg` 44 px. Under a finger all but `sm` are 44 px.
+     * @defaultValue what the `LiveCallShell` around them asks for: `lg` over the whole screen, `sm` in a pill, else `md`
+     */
+    size?: "sm" | "md" | "lg";
     className?: string;
 }
-/** The buttons of a live call, each 44 px: microphone, camera, screen, captions, and the one that ends it. */
-declare function CallControls({ microphone, camera, screen, captions, onHangUp, extra, labels, className }: CallControlsProps): React.JSX.Element;
+/** The buttons of a live call: microphone, camera, screen, captions, and the one that ends it. */
+declare function CallControls({ microphone, camera, screen, captions, onHangUp, extra, labels, size: given, className }: CallControlsProps): React.JSX.Element;
 
 interface CameraPreviewProps {
     /** The camera or the shared screen. The host opens and stops it. `null` while it is being opened. */

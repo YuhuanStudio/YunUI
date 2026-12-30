@@ -13,6 +13,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { ChatListMovesContext } from "../chat/chat-message-list";
 import { watchMoves } from "./agent-chat-moves";
+import { mentionInner, type ChatMention } from "../chat/mention-inner";
 
 /** At least this many rows at the end are drawn in full at once. */
 const FIRST = 16;
@@ -82,7 +83,8 @@ export function standText(entry: object, kept?: Stripped): string | null {
   if (typeof message.content !== "string" || !message.content) return null;
   const tools = message.tools ? toolLines(message.tools) : "";
   if (tools === null) return null;
-  const words = message.role === "user" ? message.content : strip(kept, message.id, message.content);
+  const words = message.role !== "user" ? strip(kept, message.id, message.content)
+    : message.mentions ? mentionInner(message.content, message.mentions as ChatMention[]).text : message.content;
   return tools ? `${tools}\n\n${words}` : words;
 }
 

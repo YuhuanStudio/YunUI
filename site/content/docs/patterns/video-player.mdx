@@ -1,0 +1,29 @@
+import { VideoPlayer } from "yunui/patterns";
+
+The brother of [AudioPlayer](/docs/patterns/audio-player): a `<video>` with the library's controls in place of the browser's. Play, time, seeking with what has arrived, volume, speed, captions, picture in picture and full screen where the browser has them, a poster, and loading and error states. Presentation only; the host owns the address.
+
+## Import
+
+```tsx
+import { VideoPlayer } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="VideoPlayer">
+  <VideoPlayerDemo />
+</ComponentPreview>
+
+## The bar and keys
+
+The bar lies over the foot of the picture on a soft shade. It goes after 2.5 s of playing without a move, and stays while paused, while the keyboard is in it and while a menu is open. A press on the picture plays and pauses; on a touch screen the first tap only brings the bar back.
+
+Keys, only while the player has the focus: Space or K plays and pauses, Left and Right move 5 s, J and L 10 s, Up and Down change the volume, M mutes, F is full screen, C captions, and 0 to 9 jump to that tenth.
+
+## Captions, shape and actions
+
+`tracks` takes WebVTT files (`src`, `srcLang`, `label`, `kind`, `default`). One track gets a switch, several a menu. `aspectRatio` holds the place before the video is known. `actions` and `downloadName` are as on `AudioPlayer`, `ref.current.seek(seconds)` and `onTimeUpdate` too. On iPhone, full screen is the system's own, with its controls. Every name has an English default in `labels`.
+
+## Props
+
+<PropsTable name="VideoPlayer" />

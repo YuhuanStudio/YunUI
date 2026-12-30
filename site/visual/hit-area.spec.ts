@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 // `.hit-area` (styles/yunui.css) gives a small control an invisible ::after of at least 24 x 24 px
 // on both axes; the control's own box is unchanged. Checked at desktop and phone width.

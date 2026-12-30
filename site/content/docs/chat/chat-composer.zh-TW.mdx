@@ -127,6 +127,37 @@ const modelItems: ChatComposerModel[] = [
   <ComposerAddMenuDemo />
 </ComponentPreview>
 
+## 提及與 @ 選單
+
+<ComponentPreview title="提及與 @ 選單">
+  <ChatMentionsDemo />
+</ComponentPreview>
+
+```tsx
+const [value, setValue] = useState("");
+const [mentions, setMentions] = useState<ChatMention[]>([]);
+
+<ChatComposer
+  value={value}
+  onChange={setValue}
+  mentions={mentions}
+  onMentionsChange={setMentions}
+  sourceItems={[
+    { id: "web", label: "網頁搜尋", icon: <Globe />, keywords: ["internet"] },
+    { id: "video", label: "影片", group: "tools", disabledReason: "需要 Pro 方案" },
+  ]}
+  sourceGroups={[{ id: "tools", label: "工具" }]}
+  onSend={send}
+/>
+```
+
+- `group` 把來源歸到一個小標題下。`sourceGroups` 決定順序與標題文字；沒有分組的項目排在最前。`keywords` 會被搜尋，排名低於名稱，從不顯示，指令也適用。帶 `disabledReason` 的項目變灰並說明原因：方向鍵走得到，選它什麼也不會發生。
+- `mentions` 把來源放進內文。`at` 是 `value` 裡的位置，`value` 本身從不包含它們；同一位置的多個依清單順序排列。傳入此屬性後，從 `@` 選單選取會以提及取代已輸入的 `@query`（若有 `onSourceToggle`，也會通知它選取）。游標會跨過提及，Backspace 或 Delete 會整個刪除。送出後請把 `mentions` 和 `value` 一起清空。
+- 已送出的訊息畫出同樣的膠囊：`ChatMessage`（子內容是字串時）與 `AgentChat` 的使用者訊息都接受 `mentions`。複製得到 `@Label`。
+- 在 Chromium 中，瀏覽器的復原會把刪掉的提及還原。輸入框被程式改寫過之後（選取提及就會如此），WebKit 的復原與重做可能不可靠。
+- `@` 在中日韓文字及其標點之後也能打開選單；只要還有符合的項目，查詢可以包含多個詞。
+- 沒有傳 `mentions` 時，在最開頭按 Backspace 會移除最後一個已選來源。`labels.sourcesButton` 單獨為 `@` 按鈕命名，清單名稱仍是 `labels.sources`。
+
 ## 用到才載入，以及開始對話前的選擇器
 
 「+」選單、權限選單、思考強度滑桿和連接器面板，要到輸入框真的有內容可放時才下載；按鈕一開始就畫好，畫面不會跳動。測試裡如果算繪後立刻打開它們，請用 `findByRole` 等一下。

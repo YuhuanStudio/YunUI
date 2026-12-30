@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -134,6 +134,8 @@ for (const theme of ["light", "dark", "true-black"]) {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveClass(new RegExp(`(^| )${theme}( |$)`));
 
+      // the demo comes as a file of its own
+      await expect(page.locator("[data-late]")).toHaveCount(0);
       const demo = page.getByTestId("content-image-demo");
       await demo.scrollIntoViewIfNeeded();
       const image = demo.locator('img[alt="A random placeholder photo"]');

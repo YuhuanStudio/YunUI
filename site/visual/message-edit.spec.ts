@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import axe from "axe-core";
 
 for (const theme of ["light", "dark"] as const) for (const width of [390, 1440]) {

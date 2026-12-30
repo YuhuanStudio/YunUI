@@ -16,6 +16,14 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 While focus is inside a call that waits, key 1 allows and key 2 denies.
 
+## While it waits
+
+A call with `status="approval"` cannot be folded: its input is open and whole (the box scrolls) and Allow and Deny come after it, also where `open={false}` or a closed group holds it.
+
+<ComponentPreview title="While it waits">
+  <ToolCallApprovalDemo />
+</ComponentPreview>
+
 ## Group
 
 <ComponentPreview title="Group">

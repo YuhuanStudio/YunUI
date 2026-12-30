@@ -127,6 +127,37 @@ const modelItems: ChatComposerModel[] = [
   <ComposerAddMenuDemo />
 </ComponentPreview>
 
+## 提及与 @ 菜单
+
+<ComponentPreview title="提及与 @ 菜单">
+  <ChatMentionsDemo />
+</ComponentPreview>
+
+```tsx
+const [value, setValue] = useState("");
+const [mentions, setMentions] = useState<ChatMention[]>([]);
+
+<ChatComposer
+  value={value}
+  onChange={setValue}
+  mentions={mentions}
+  onMentionsChange={setMentions}
+  sourceItems={[
+    { id: "web", label: "网页搜索", icon: <Globe />, keywords: ["internet"] },
+    { id: "video", label: "视频", group: "tools", disabledReason: "需要 Pro 方案" },
+  ]}
+  sourceGroups={[{ id: "tools", label: "工具" }]}
+  onSend={send}
+/>
+```
+
+- `group` 把来源归到一个小标题下。`sourceGroups` 决定顺序和标题文字；没有分组的项排在最前。`keywords` 参与搜索，排名低于名称，从不显示，指令同样适用。带 `disabledReason` 的项变灰并说明原因：方向键可以走到，选择它什么也不会发生。
+- `mentions` 把来源放进正文。`at` 是 `value` 里的位置，`value` 本身从不包含它们；同一位置的多个按列表顺序排列。传入此属性后，从 `@` 菜单选择会用提及取代已输入的 `@query`（若有 `onSourceToggle`，也会通知它选中）。光标会跨过提及，Backspace 或 Delete 会整个删除。发送后请把 `mentions` 和 `value` 一起清空。
+- 已发送的消息画出同样的胶囊：`ChatMessage`（子内容为字符串时）和 `AgentChat` 的用户消息都接受 `mentions`。复制得到 `@Label`。
+- 在 Chromium 中，浏览器的撤销会把删掉的提及还原。输入框被脚本改写过之后（选择提及就会如此），WebKit 的撤销与重做可能不可靠。
+- `@` 在中日韩文字及其标点之后也能打开菜单；只要还有匹配项，查询可以包含多个词。
+- 没有传 `mentions` 时，在最开头按 Backspace 会移除最后一个已选来源。`labels.sourcesButton` 单独为 `@` 按钮命名，列表名仍是 `labels.sources`。
+
 ## 用到时才加载，以及开始对话前的选择器
 
 “+” 菜单、权限菜单、思考强度滑块和连接器面板，要到输入框真的有内容可放时才下载；按钮从一开始就画好，页面不会跳动。测试里如果渲染后马上打开它们，请用 `findByRole` 等待。

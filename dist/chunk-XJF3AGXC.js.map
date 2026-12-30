@@ -1,0 +1,1 @@
+{"version":3,"sources":["../src/voice/call-size.ts"],"names":[],"mappings":";;;AAGO,IAAM,QAAA,GAAW,cAAkC,IAAI","file":"chunk-XJF3AGXC.js","sourcesContent":["import { createContext } from \"react\";\n\n/** The size the shell of a call gives the buttons in it. */\nexport const CallSize = createContext<\"sm\" | \"md\" | \"lg\">(\"md\");\n"]}

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // While a menu or a dialog of ours locks the scroll, the body keeps its own position where no scrollbar takes room
 // (the lock would make it `relative`, a walk of the whole page), and nothing on the page moves.

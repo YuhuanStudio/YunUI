@@ -5,121 +5,56 @@
 
 **English** · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md)
 
-A standalone, versioned React 19 + Tailwind v4 design system that doesn't shout — every detail quietly considered.
+A React 19 and Tailwind v4 design system for products with an AI in them: from one button to a whole conversation with an agent. Quietly beautiful, quietly engineered.
 
-🔗 **Live showcase & docs → [ui.yuhuanstudio.com](https://ui.yuhuanstudio.com)**
-
-<p align="center">
-  <a href="https://ui.yuhuanstudio.com"><img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-light.png" alt="YunUI — quietly beautiful, quietly engineered" width="100%"></a>
-</p>
+**[See every component](https://ui.yuhuanstudio.com/showcase)** · **[Docs](https://ui.yuhuanstudio.com/docs)** · **[Changelog](https://ui.yuhuanstudio.com/changelog)**
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/showcase-light.png" alt="Every YunUI component on one page" width="49%">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-dark.png" alt="YunUI in the true-black theme" width="49%">
+  <a href="https://ui.yuhuanstudio.com"><img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-light.png" alt="The YunUI home page" width="100%"></a>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/theming.png" alt="Live theming — 12 multi-color presets, 24 OKLCH palettes, token-driven effects" width="100%">
+  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/showcase-light.png" alt="The showcase: every component live on one page" width="49%">
+  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/chat-dark.png" alt="AgentChat in the dark theme: an agent plans, edits and runs the tests" width="49%">
 </p>
 
-Edit YunUI once → publish a new version → every project picks up the same **design tokens, animations, and components** on its next upgrade (`pnpm up`). Already running in production at Yunxin.
+## What is in it
 
-## Used by
+- **A whole conversation in one component.** `AgentChat` draws thinking, tools, questions, approvals, sources, files, versions and the composer. Your app keeps the data and the model.
+- **The parts agents need**: plans, runs, diffs, memory, usage, artifacts with versions, model pickers, and over 900 marks of AI providers, models and apps.
+- **The rest of the app too**: buttons to dialogs, date pickers, trees, a data table with selection and editing in place, charts, media, app shells.
+- **One look, yours to colour.** Monochrome until you choose one of 24 palettes; light, dark and true black. All of it is CSS variables.
+- **Nothing you cannot replace**: every word through props or your own translation function; links, images and router through an adapter. No i18n library, no fetches, no storage.
+- **Weighed.** Every release is checked against a size limit for each component, in Chromium and WebKit, by keyboard and for accessibility.
 
-YunUI isn't a demo — it ships real products, end to end:
+Every component runs live on [one page](https://ui.yuhuanstudio.com/showcase), and has a page of its own in the [docs](https://ui.yuhuanstudio.com/docs), in English, Simplified and Traditional Chinese.
 
-- **[Yunxin](https://api.yuhuanstudio.com)** — a unified LLM API gateway aggregating 24+ providers behind one API key. YunUI was extracted from it; every screen runs on these components.
-- **[Yunshu](https://github.com/YuhuanStudio/Yunshu)** — an open-source, fast, local multimodal inference engine for Apple Silicon (native speech-to-speech, all on-device). Its web UI is built on YunUI.
-
-Building something on YunUI? Open a PR adding it here.
-
----
-
-## Install
+## Start
 
 ```bash
-npm i @yuhuanowo/yunui      # or pnpm add / yarn add
+npm i @yuhuanowo/yunui
 ```
 
-Consumers must be on **React 19** and **Tailwind CSS v4** (peer dependencies).
-
-If you import `@yuhuanowo/yunui/content`, install its statically imported
-rendering peers in your app as well: `react-markdown`, `remark-gfm`,
-`remark-math`, `rehype-raw`, `rehype-slug`, `katex`, and `shiki`.
-`mermaid` is loaded on demand and is only needed when rendering Mermaid charts.
-The `yunui doctor` command checks content stylesheet wiring; it does not check
-whether these renderer peers resolve in the host app, so verify with the host
-build.
-
-> Want to keep the import short as `yunui`? Use a package alias:
-> ```jsonc
-> // package.json
-> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.3.0" }
-> ```
-> Then `import { Button } from "yunui"` works. With that alias, use
-> `@import "yunui/css"` and scan `node_modules/yunui/dist`; the scoped path is
-> not installed alongside the alias. The setup below uses the canonical package.
-
-## Agent integration
-
-The current checkout includes consumer tooling under `scripts/yunui-cli.mjs`.
-It will be available as the `yunui` executable when these changes are released.
-It discovers real exports and APIs, installs project-scoped guidance for Codex
-and Claude, and checks integration before an agent composes UI:
-
-```sh
-yunui init --cwd /path/to/app --css src/app/globals.css
-yunui doctor --cwd /path/to/app --strict
-yunui find composer
-yunui info ./chat/ChatComposer
-```
-
-Use the executable through your package manager after installing a version that
-ships it; in this repository use `node scripts/yunui-cli.mjs`. `init` preserves
-existing AGENTS.md/CLAUDE.md content, adds the relevant project skills, and can
-connect the correct alias-aware stylesheet after the existing Tailwind import.
-It makes no network installs or changes to global agent configuration.
-
-Build with the imported components and their props/slots. The catalogue and
-typed landing/dashboard/chat recipes are packaged under `agent/`; they are
-compositions of YunUI imports, not copied component implementations. Doctor is
-a setup gate; component-origin review, the host's typecheck/build and rendered
-verification are still required. See [consumer skill](agent/skills/yunui/SKILL.md).
-
-## Setup (3 steps)
-
-### 1. Import the design-system styles
-
-In your global CSS (e.g. `app/globals.css`):
+You need **React 19** and **Tailwind CSS v4**.
 
 ```css
+/* app/globals.css */
 @import "tailwindcss";
 @import "@yuhuanowo/yunui/css";
-
-/* Key step: let Tailwind v4 scan YunUI's compiled output for its inline utility
-   classes, otherwise components render unstyled. */
-@source "../node_modules/@yuhuanowo/yunui/dist";
+@source "../node_modules/@yuhuanowo/yunui/dist"; /* so Tailwind sees the classes; relative to this file */
 ```
-
-> The `@source` path is relative to that CSS file — adjust it to your project layout. Fonts (Geist / JetBrains Mono) are not bundled; load them yourself in the consuming app.
-
-### 2. Use a component
 
 ```tsx
-import { Button, Card, Dialog, DialogContent } from "@yuhuanowo/yunui";
+import { Button, Dialog, Picker } from "@yuhuanowo/yunui";
+import { DataTable, Sidebar } from "@yuhuanowo/yunui/patterns";
+import { AgentChat } from "@yuhuanowo/yunui/ai";
 
-export function Demo() {
-  return (
-    <Card hover className="p-6">
-      <Button variant="primary">Hello YunUI</Button>
-    </Card>
-  );
-}
+<AgentChat
+  messages={messages}                 {/* your own state */}
+  composer={{ value, onChange: setValue, onSend: send, loading, onStop: stop }}
+/>
 ```
 
-### 3. (Optional) Inject framework adapters
-
-Some components need routing / images / i18n. Inject your framework's implementations once at the root with `YunUIProvider`:
+Outside Next.js it works the same. To hand it your framework's parts, once, at the root:
 
 ```tsx
 import { YunUIProvider } from "@yuhuanowo/yunui/adapters";
@@ -128,108 +63,113 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-<YunUIProvider
-  adapters={{
-    Link,
-    Image,
-    useRouter,
-    useT: (ns) => useTranslations(ns),
-  }}
->
-  {children}
-</YunUIProvider>;
+<YunUIProvider adapters={{ Link, Image, useRouter, useT: useTranslations }}>{children}</YunUIProvider>
 ```
 
-Without a provider, YunUI uses zero-dependency defaults (`<a>` / `<img>` / identity translation).
+Without a provider it uses plain `<a>` and `<img>` and English words. Fonts are not bundled.
 
----
+<details>
+<summary>Markdown, code and diagrams (<code>yunui/content</code>)</summary>
 
-## Entry points
+Install what it renders with: `react-markdown remark-gfm remark-math rehype-raw rehype-slug katex shiki`, and `mermaid` for diagrams (loaded only when there is one). Import `@yuhuanowo/yunui/content.css` and `katex/dist/katex.min.css` as well. HTML inside Markdown is sanitised: unsafe elements, attributes and addresses are removed.
+</details>
 
-> See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for the system design — the three
-> layers (core / patterns / app-domain), the design-token system + runtime
-> theming, the adapter pattern, and how to choose among overlapping components.
+<details>
+<summary>A shorter import name</summary>
 
-| Entry | Contents |
+`"yunui": "npm:@yuhuanowo/yunui@^0.3.0"` in `package.json` lets you write `import { Button } from "yunui"`. The stylesheet is then `yunui/css` and the folder to scan `node_modules/yunui/dist`.
+</details>
+
+## Entries
+
+| Entry | What is in it |
 | --- | --- |
-| `@yuhuanowo/yunui` | Atomic components: Button / IconButton / Input / Textarea / PasswordInput / NumberInput / SearchInput / Card / Badge / Kbd / Separator / Alert / Tag / AvatarGroup / StatusIndicator / InlineCode / Steps / Dialog / Select / Slider / Progress / Tabs / Avatar / Tooltip / DropdownMenu / Skeleton / Spinner / PageLoader / EmptyState / Label; layout primitives Flex / Grid / Row / Column / Stack; data display Table / Breadcrumb / Pagination; interactive Accordion / RadioGroup / Switch / Checkbox / Picker / Segmented / StateMessage / Combobox / CustomSelect / SegmentedSelect / NavTabs / Collapsible / Popover / Modal / Sheet / ConfirmModal / ThemeToggle; plus ShinyButton / Marquee / BentoGrid / AnimatedNumber and the MotionDiv · fadeIn · stagger animation presets |
-| `@yuhuanowo/yunui/css` | Design-system stylesheet (token variables, `@theme` mappings, global `.btn` / `.card` / `.glass` classes, animation keyframes) |
-| `@yuhuanowo/yunui/adapters` | `YunUIProvider` / `useYunUI` and the adapter interfaces |
-| `@yuhuanowo/yunui/patterns` | Page-level components: FAQ, RowList, StatCard (`tone` / `compact`), BlogCard, CodeBlock, Sidebar, PageHeader, BackgroundEffects, and more |
-| `@yuhuanowo/yunui/ai` | AI product-domain components (prop-driven, no direct API calls): ProviderIcon / ModelIcon / ModelTypeIcon, ModelCard, CapabilitySelector, Navbar, Footer, LanguageSwitcher, ThinkingBlock / AgentTimeline / ToolCall / ApprovalQuestion / ConnectRequest / CredentialSetup / UsageDialog, AgentPlan, SelectionActions, DiffTable, IDBadge, … |
-| `@yuhuanowo/yunui/content` | Content-rendering stack: `MarkdownRenderer` (GFM + KaTeX + Shiki + Mermaid + callouts + lazy zoomable images), `CodeBlock` / `InlineCode`, `CalloutBlock`, `MathRenderer`, `MermaidDiagram`, `ContentImage`, `ImageLightbox`. Install the statically imported rendering peers listed above. Mermaid is loaded on demand; unknown code languages fall back to escaped plaintext. Also import `@yuhuanowo/yunui/content.css` + `katex/dist/katex.min.css` |
-| `@yuhuanowo/yunui/chat` | Host-controlled chat UI blocks (no transport or model calls): `ChatMessage`, `ChatMessageList` (stick-to-bottom), `ChatComposer`, `ChatHeader`, `StreamingText` (sources and follow-ups), `ContextCards` (retrieved conversation chunks). Pairs with `@yuhuanowo/yunui/content` |
+| `yunui` | Buttons, fields, pickers, menus, dialogs, tables, trees, toasts, layout, theming hooks |
+| `yunui/patterns` | Page parts: data table, sidebar, settings, records, media, cards |
+| `yunui/ai` | Agents: chat, timelines, tools, approvals, artifacts, models, usage |
+| `yunui/chat` | Messages, composer, sources, streaming text, suggestions |
+| `yunui/content` | Markdown, code, formulas, diagrams, image viewer |
+| `yunui/voice` *(on `main`, in the next release)* | `AgentOrb`, live calls, captions |
+| `yunui/workflow` | A canvas of steps with branches and run states |
+| `yunui/charts` | Time series, bars, donuts, heat maps |
+| `yunui/conversations` | A store for a list of conversations |
+| `yunui/adapters` | `YunUIProvider` and `missingMessages` |
 
-**Utilities / hooks** (exported from `@yuhuanowo/yunui`): `cn`, `toast` / `Toaster` (sonner-based), `MotionDiv` / `MotionSpan` / `fadeIn` / `staggerContainer` / `staggerItem`, `useEscapeKey` / `useBodyScrollLock` / `useModalBehavior`.
+Smaller doors for one thing each: `/pickers`, `/model`, `/model-card`, `/language`, `/code`, `/motion`, `/theme`.
 
-> **`yunui/ai` icon assets ship in the package, separate from the JavaScript bundle, and are served via CDN by default.** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` resolve `/providers/*.png` and `/models/*.png` under `iconBasePath`, which **defaults to the package icons on jsDelivr** (`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`) — so icons work with **zero setup**. To **self-host and/or extend** with your own icons, copy the package's `icons/` (or this repo's `site/public/icons/`) into your app and point the adapter at it: `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`. A single custom icon URL can be passed via a component's `iconUrl` prop and is used as-is. **next/image** users: self-host, or allow `cdn.jsdelivr.net` in `images.remotePatterns`. **Offline / local-first apps:** run `npx yunui icons public/icons` to copy the bundled set, then pass `iconBasePath: "/icons"` — nothing is then requested from the CDN.
->
-> Likewise, `./_deferred/ai-search` (the docs AI search) is **not exported** — it is bound to `@ai-sdk/react` + a chat stack, making it a product feature rather than a general component; exporting it would force an ai-sdk peer dependency on the library.
+### What a component weighs
 
----
+The limit each is held to, minified and gzipped, with everything it imports and without React. Menus, viewers and panels that are seldom used load when they are needed and are not counted.
 
-MarkdownRenderer sanitizes raw HTML in its Markdown input while retaining supported GFM features. It removes unsafe elements and attributes, and filters rewritten URLs through safe-protocol rules. This is input sanitization, not a claim that all arbitrary content is risk-free. It accepts optional `linkOrigin` to classify same-origin absolute links consistently during SSR and in the browser. Without it, absolute HTTP(S) and protocol-relative links are external, while relative links stay internal. `ImageLightbox` accepts an optional accessible `label` (defaults to the image alt text or the content translation); it traps focus, exposes a modal dialog, and locks background scrolling.
+| Component | At most |
+| --- | --- |
+| `Button` | 12 KB |
+| `Input` | 13.25 KB |
+| `Dialog` | 4 KB |
+| `Sidebar` | 17.75 KB |
+| `DataTable` | 30.5 KB |
+| `ChatComposer` | 64.5 KB |
+| `AgentChat` | 95 KB |
+| `MarkdownRenderer` | 113 KB |
+
+They share most of it: two of them do not weigh the sum.
 
 ## Themes
 
-Three themes, switched via a class on the root element (works with `next-themes`): `light` (default `:root`), `.dark`, and `.true-black` (OLED).
+Put `dark` or `true-black` on `<html>` (`next-themes` does). Colour is one call:
 
-## Sync workflow (edit once, every project follows)
+```tsx
+import { applyTheme } from "@yuhuanowo/yunui/theme";
 
-```bash
-# In YunUI: edit code → bump the version in package.json → commit
-git tag v0.3.0 && git push origin v0.3.0
-# ↑ pushing the tag triggers GitHub Actions, which only publishes: run `pnpm check:release` first
-#   (tokenless OIDC trusted publishing + provenance; no local publish/OTP needed)
-
-# In the consuming project:
-pnpm up @yuhuanowo/yunui
+applyTheme({ accentSource: "brand", brand: "violet" });
 ```
 
-> Publishing runs via GitHub Actions (`.github/workflows/release.yml`). One-time setup: on npmjs.com, under the package's Settings → Trusted Publisher, add the GitHub Actions publisher (repo `YuhuanStudio/YunUI`, workflow `release.yml`). **No npm token required.**
+See [Theming](https://ui.yuhuanstudio.com/docs/theming) for palettes, presets and tokens.
 
-## Development
+## Words
+
+English is the fallback for every string. `missingMessages` tells you what your translations lack, and so does `yunui messages`. See [Utilities](https://ui.yuhuanstudio.com/docs/utilities).
+
+## Icons of models and providers
+
+They come from jsDelivr by default, so nothing has to be set up. For an app that works offline, copy them with `yunui icons` and set `iconBasePath: "/icons"` on the provider. An unknown name draws a letter, never a broken picture.
+
+## For coding agents
+
+The package carries a catalogue of its own exports, with props, and a command that reads it. An agent looks up what there is instead of guessing or building it again.
+
+```bash
+npx yunui init --css app/globals.css   # rules for Codex and Claude in your project
+npx yunui find composer                # what is there
+npx yunui info ./chat/ChatComposer     # its import and exact props
+npx yunui doctor --strict              # is it wired right
+npx yunui audit                        # what was built by hand that the library has
+npx yunui messages messages/zh.json    # which strings are not translated
+npx yunui icons public/icons           # the icons, for hosting them yourself
+```
+
+## Used by
+
+- **[Yunxin](https://api.yuhuanstudio.com)**: one API in front of more than twenty model providers. YunUI was taken out of it.
+- **[Yunshu](https://github.com/YuhuanStudio/Yunshu)**: a local multimodal inference engine for Apple silicon, open source.
+
+Something of yours? Open a pull request.
+
+## Versions
+
+0.3 is in daily use. New things come as patch releases of 0.3; what changed and why is in the [changelog](CHANGELOG.md). `main` can be ahead of npm.
+
+## Working on it
 
 ```bash
 pnpm install
-pnpm dev        # tsup watch (pairs with the site/ live preview)
-pnpm build      # produce dist/
-pnpm typecheck
-pnpm test
+pnpm dev              # the library and the site, live, on port 3000
+pnpm test             # unit tests
+pnpm check:release    # everything a release needs, on this machine (Node 22)
 ```
 
-The showcase site lives in `site/` (Next 16 + Tailwind v4): `pnpm --filter yunui-site dev`.
-
-## Contributing / adding a component
-
-Full guidelines are in **[CONTRIBUTING.md](./CONTRIBUTING.md)**. The most common pitfall: **components carry no copy and bind no i18n library.** Any component that shows text must go through an adapter — don't import next-intl, don't hardcode strings:
-
-```tsx
-import { useYunUI } from "../adapters/context";
-
-export function Thing() {
-  const t = useYunUI().useT("thing");   // namespace
-  return <button>{t("submit")}</button>; // a key, not a literal
-}
-```
-
-- Without a provider, `useT` returns the key directly (the component still renders — that's how the showcase runs).
-- Real translations live in the **consumer** (e.g. Yunxin's `messages/{en,zh-CN,zh-TW}.json`), not in YunUI.
-- Same idea for routing/images via `useYunUI().Link/Image/useRouter` (never `next/*`), and business data via **props** (no `useBranding`/`fetch`/`localStorage` inside a component).
+`src/` and `styles/` are the library, `dist/` its committed build, `site/` the docs and showcase, `agent/` the catalogue and guides. [ARCHITECTURE.md](ARCHITECTURE.md) explains the layers and the adapter, [CONTRIBUTING.md](CONTRIBUTING.md) how to add a component.
 
 ## License
 
 Apache-2.0 © YuhuanStudio
-
-
-## Repository map
-
-- `src/` + `styles/`: library implementation and tokens.
-- `dist/`: committed, reproducible package outputs; do not hand-edit.
-- `site/`: actual package consumer, three-language docs and browser verification.
-- `agent/`: consumer skill, generated public API catalogue and typed recipes.
-- `scripts/`: build, consumer CLI and validation tooling.
-- [Research index](research/INDEX.md): approvals, provenance, final review and archived experiments.
-- [Reference index](reference/README.md): pinned upstream checkouts kept outside Git/package output.
-
-Research preview bundles and raw browser captures are local artifacts; only curated evidence is versioned.

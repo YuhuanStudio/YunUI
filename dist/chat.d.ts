@@ -1,6 +1,7 @@
+import { C as ChatMention } from './chat-sources-CihtOGxd.js';
+export { a as ChatComposer, b as ChatComposerAddItem, c as ChatComposerCommand, d as ChatComposerConnector, e as ChatComposerConnectorLabels, f as ChatComposerConnectors, g as ChatComposerEffort, h as ChatComposerLabels, i as ChatComposerLongPaste, j as ChatComposerMenuItem, k as ChatComposerMenuLabels, l as ChatComposerModel, m as ChatComposerModes, n as ChatComposerPaste, o as ChatComposerProps, p as ChatComposerQueue, q as ChatComposerQueueItem, r as ChatComposerQueueLabels, s as ChatComposerQuote, t as ChatComposerTool, u as ChatMarker, v as ChatMarkerKind, w as ChatMarkerLabels, x as ChatMarkerProps, y as ChatMessageList, z as ChatMessageListHandle, A as ChatMessageListLabels, B as ChatMessageListProps, D as ChatSelection, E as ChatSelectionAction, F as ChatSources, G as ChatSourcesLabels, H as ChatSourcesProps, J as JumpToLatest, I as JumpToLatestProps, M as MessageActions, K as MessageActionsItem, L as MessageActionsLabels, N as MessageActionsProps, O as MessageEditor, P as MessageEditorLabels, Q as MessageEditorProps, R as MessageRating, S as MessageVersions, T as MessageVersionsLabels, U as MessageVersionsProps, V as ReplyNotice, W as ReplyNoticeLabels, X as ReplyNoticeProps, Y as ReplyNoticeReason, Z as SourceFavicon, _ as SourceFaviconProps, $ as StreamingAction, a0 as StreamingSource, a1 as StreamingText, a2 as StreamingTextLabels, a3 as StreamingTextProps, a4 as StreamingTextState, a5 as StreamingToken, a6 as citationHref, a7 as parseCitationHref } from './chat-sources-CihtOGxd.js';
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerAddItem, b as ChatComposerCommand, c as ChatComposerConnector, d as ChatComposerConnectorLabels, e as ChatComposerConnectors, f as ChatComposerEffort, g as ChatComposerLabels, h as ChatComposerLongPaste, i as ChatComposerMenuItem, j as ChatComposerMenuLabels, k as ChatComposerModel, l as ChatComposerModes, m as ChatComposerPaste, n as ChatComposerProps, o as ChatComposerQueue, p as ChatComposerQueueItem, q as ChatComposerQueueLabels, r as ChatComposerQuote, s as ChatComposerTool, t as ChatMarker, u as ChatMarkerKind, v as ChatMarkerLabels, w as ChatMarkerProps, x as ChatMessageList, y as ChatMessageListHandle, z as ChatMessageListLabels, A as ChatMessageListProps, B as ChatSelection, D as ChatSelectionAction, E as ChatSources, F as ChatSourcesLabels, G as ChatSourcesProps, J as JumpToLatest, H as JumpToLatestProps, M as MessageActions, I as MessageActionsItem, K as MessageActionsLabels, L as MessageActionsProps, N as MessageEditor, O as MessageEditorLabels, P as MessageEditorProps, Q as MessageRating, R as MessageVersions, S as MessageVersionsLabels, T as MessageVersionsProps, U as ReplyNotice, V as ReplyNoticeLabels, W as ReplyNoticeProps, X as ReplyNoticeReason, Y as SourceFavicon, Z as SourceFaviconProps, _ as StreamingAction, $ as StreamingSource, a0 as StreamingText, a1 as StreamingTextLabels, a2 as StreamingTextProps, a3 as StreamingTextState, a4 as StreamingToken, a5 as citationHref, a6 as parseCitationHref } from './chat-sources-D7HoeDNk.js';
 export { f as formatCostUsd, a as formatTokenCount } from './format-CDF6wlMN.js';
 import './use-reorder-bCD8_3mE.js';
 
@@ -47,6 +48,11 @@ interface ChatMessageProps {
      * folding would hide no more than two lines.
      */
     foldLines?: number;
+    /**
+     * A user message whose `children` is its text, a string: the mentions, drawn in it as capsules at their `at`.
+     * Copying gives `@Label` in their place.
+     */
+    mentions?: readonly ChatMention[];
     /** The words of the fold. @defaultValue { showMore: "Show more", showLess: "Show less" } */
     foldLabels?: {
         showMore?: string;
@@ -61,7 +67,7 @@ interface ChatMessageProps {
  * (e.g. `<MarkdownRenderer content={…} />` from `@yuhuanowo/yunui/content`) and
  * pass badges/actions/footer as your app sees fit.
  */
-declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, foldLines, foldLabels, continued, }: ChatMessageProps): React.JSX.Element;
+declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, foldLines, foldLabels, mentions, continued, }: ChatMessageProps): React.JSX.Element;
 
 interface ChatQuoteProps {
     /** The passage, as it was selected. Two lines of it are shown. */
@@ -398,4 +404,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, ChatQuote, type ChatQuoteProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsLabels, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, MessageEditButton, type StreamRevealOptions, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMention, ChatMessage, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, ChatQuote, type ChatQuoteProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsLabels, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, MessageEditButton, type StreamRevealOptions, nextRevealEnd, useStreamReveal };

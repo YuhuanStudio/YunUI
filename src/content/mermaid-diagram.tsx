@@ -85,18 +85,52 @@ function roughenSvg(svg: string, id: string): string {
   const [, mx, my, w, h] = vb.map(Number) as unknown as number[];
   const pad = 12;
   const fid = `${id}-rough`;
-  const defs =
-    `<defs><filter id="${fid}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" ` +
-    `x="${mx - pad}" y="${my - pad}" width="${w + pad * 2}" height="${h + pad * 2}">` +
+  const wobble =
     `<feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="7" result="n"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>` +
-    `</filter></defs>` +
+    `<feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>`;
+  const filter = (name: string, x: number, y: number, width: number, height: number) =>
+    `<filter id="${name}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="${x}" y="${y}" width="${width}" height="${height}">${wobble}</filter>`;
+  const defs =
+    `<defs>${filter(fid, mx - pad, my - pad, w + pad * 2, h + pad * 2)}</defs>` +
     `<style>` +
     `#${id} path,#${id} rect,#${id} circle,#${id} ellipse,#${id} line,#${id} polygon,#${id} polyline{filter:url(#${fid})}` +
     `#${id} text,#${id} tspan{filter:none}` +
     `</style>`;
   // Insert right after the opening <svg …> tag.
-  return svg.replace(/(<svg\b[^>]*>)/, `$1${defs}`);
+  return cropped(svg.replace(/(<svg\b[^>]*>)/, `$1${defs}`), fid, pad, filter);
+}
+
+/**
+ * Gives each shape a filter cropped to its own box. The noise is laid out in the drawing's coordinates, so the pixels
+ * are the same; a region the size of the whole diagram on every one of a few hundred shapes was filtered each time the
+ * diagram came into view, over 100 ms in WebKit. A shape with no box (inside a marker) keeps the whole region.
+ */
+function cropped(svg: string, fid: string, pad: number, filter: (name: string, x: number, y: number, width: number, height: number) => string): string {
+  const host = document.createElement("div");
+  // laid out, so that shapes can be measured, and nowhere to be seen
+  host.style.cssText = "position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden";
+  host.innerHTML = svg;
+  document.body.appendChild(host);
+  try {
+    const regions = new Map<string, string>();
+    let added = "";
+    for (const shape of host.querySelectorAll<SVGGraphicsElement>("path,rect,circle,ellipse,line,polygon,polyline")) {
+      const box = shape.getBBox?.();
+      if (!box || (!box.width && !box.height)) continue;
+      const region = [Math.floor(box.x - pad), Math.floor(box.y - pad), Math.ceil(box.width + pad * 2) + 1, Math.ceil(box.height + pad * 2) + 1] as const;
+      let name = regions.get(region.join());
+      if (!name) {
+        regions.set(region.join(), (name = `${fid}-${regions.size + 1}`));
+        added += filter(name, ...region);
+      }
+      shape.style.filter = `url(#${name})`;
+    }
+    const first = added && host.querySelector("svg > defs");
+    if (first) first.innerHTML += added;
+    return first ? host.innerHTML : svg;
+  } finally {
+    host.remove();
+  }
 }
 
 /** A drawing is never shown smaller than this share of its own size: below it the labels cannot be read. */

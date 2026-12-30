@@ -87,7 +87,7 @@ export function ReadingProgress({
       className={
         // The floating-overlay surface: popover, hairline, the house shadow. With the ring, its track is the
         // hairline; a border as well drew two circles.
-        "fixed bottom-6 right-6 z-50 grid size-11 place-items-center rounded-full " +
+        "fixed bottom-6 right-6 z-50 grid size-9 place-items-center rounded-full pointer-coarse:size-11 " +
         "bg-popover text-muted-foreground " +
         (bar ? "" : "border border-border ") +
         "shadow-raised transition-[color,background-color,border-color,opacity,transform,visibility] duration-(--dur-fast) ease-(--ease-standard) motion-reduce:transition-none " +

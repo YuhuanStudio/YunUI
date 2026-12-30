@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
+import { openShowcase } from "./showcase";
 
 /** React has taken the page over. A runner without a graphics card needs several seconds for the showcase. */
-const live = (page: Page) => expect.poll(() => page.locator("main button").last().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps"))), { timeout: 20_000 }).toBe(true);
+const live = (page: Page) => expect.poll(() => page.locator("#nd-page button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps"))), { timeout: 20_000 }).toBe(true);
 
 // Budgets, not timings: each is a count that says the same on any machine.
 
@@ -12,16 +13,19 @@ test("a docs page does not grow its script", async ({ page, browserName }) => {
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   const scripts = new Set<string>();
   let bytes = 0;
+  // files a page asks for and the build does not have
+  const missing: string[] = [];
+  page.on("response", (response) => { if (response.status() === 404) missing.push(response.url()); });
   cdp.on("Network.responseReceived", (event) => { if (event.type === "Script") scripts.add(event.requestId); });
   cdp.on("Network.loadingFinished", (event) => { if (scripts.has(event.requestId)) bytes += event.encodedDataLength; });
   await page.goto("/docs/components/button", { waitUntil: "networkidle" });
-  // 970 KB when this was written (research/design-iteration/PERFORMANCE.md). Lower it when the page shrinks.
-  expect(bytes / 1024).toBeLessThan(1010);
+  // 700 KB since each demo comes with the pages that show it; it was 1010. Lower it when the page shrinks.
+  expect(bytes / 1024).toBeLessThan(720);
+  expect(missing).toEqual([]);
 });
 
 test("nothing endless runs out of sight on the showcase", async ({ page }) => {
-  await page.goto("/showcase", { waitUntil: "networkidle" });
-  await live(page);
+  await openShowcase(page);
   await page.waitForTimeout(1000);
   const running = await page.evaluate(() => document.getAnimations().filter((animation) => {
     const target = (animation.effect as KeyframeEffect | null)?.target;
@@ -64,4 +68,40 @@ test("a docs page at rest asks for no animation frame", async ({ page }) => {
     return asked;
   });
   expect(frames).toBe(0);
+});
+
+test("the showcase draws what is near the screen and nothing else", async ({ page }) => {
+  await page.goto("/showcase", { waitUntil: "networkidle" });
+  // every component has its place on the one page from the start
+  expect(await page.locator("[data-showcase-demo]").count()).toBeGreaterThan(250);
+  await expect.poll(() => page.locator('[data-showcase-demo="drawn"]').count()).toBeGreaterThan(0);
+  expect(await page.locator('[data-showcase-demo="drawn"]').count()).toBeLessThan(15);
+});
+
+test("a link to one example lands on it and the sidebar says so; going back up, nothing jumps", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/showcase#log-viewer");
+  const off = (id: string) => page.locator(`#${id}`).evaluate((el) => Math.abs(el.getBoundingClientRect().top - 96));
+  await expect(page.locator("#log-viewer")).toHaveAttribute("data-showcase-demo", "drawn");
+  await expect.poll(() => off("log-viewer")).toBeLessThan(4);
+  const lit = page.locator("#nd-sidebar a[data-active=true]");
+  await expect(lit).toHaveAttribute("href", "/showcase#log-viewer");
+  await page.locator('#nd-sidebar a[href="/showcase#live-call"]').click();
+  await expect(page).toHaveURL(/#live-call$/);
+  await expect.poll(() => off("live-call")).toBeLessThan(4);
+  await page.waitForTimeout(2700);
+  // over examples never seen: each takes its real height as it is drawn, above the reader
+  await page.mouse.move(900, 450);
+  const worst = await page.evaluate(async () => {
+    let most = 0;
+    for (let i = 0; i < 40; i += 1) {
+      const seen = document.elementFromPoint(innerWidth - 80, 400)?.closest("[data-showcase-demo]");
+      const top = seen?.getBoundingClientRect().top;
+      scrollBy({ top: -80, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      if (seen?.isConnected && top !== undefined) most = Math.max(most, Math.abs(seen.getBoundingClientRect().top - top - 80));
+    }
+    return most;
+  });
+  expect(worst).toBeLessThan(40);
 });

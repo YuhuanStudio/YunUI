@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The wheel over an open list moves it and leaves it there, wherever the list is.
 test("a list keeps where the wheel put it", async ({ page }) => {
-  await page.goto("/showcase");
+  await page.goto("/showcase#chat-agent");
   const composer = page.getByTestId("agent-workspace").locator('[data-yunui="chat-composer"]');
   await composer.scrollIntoViewIfNeeded();
   await expect.poll(() => composer.locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);

@@ -89,7 +89,6 @@
     "product": "产品",
     "resources": "资源",
     "overview": "概览",
-    "whyYunUI": "为什么选择 YunUI",
     "showcase": "组件展示",
     "docs": "文档",
     "patterns": "模式",
@@ -99,112 +98,101 @@
     "yunshu": "Yunshu"
   },
   "landing": {
-    "heroBadge": "v{version} 更新内容",
-    "heroTitleLead": "安静的好看。",
-    "heroTitleAccent": "安静的扎实。",
-    "heroSubtitle": "一套不喧哗的 React 19 + Tailwind v4 设计系统。令牌驱动、三套主题、与框架无关的适配层——每个细节都被在意过，却没有一个在喧哗。",
-    "browseComponents": "浏览组件",
-    "readDocs": "阅读文档",
-    "bullets": {
-      "react": "React 19",
-      "tailwind": "Tailwind v4",
-      "license": "Apache-2.0",
-      "agnostic": "与框架无关"
+    "whatsNew": "{version} 有什么新东西",
+    "titleLead": "安静的好看。",
+    "titleRest": "安静的扎实。",
+    "intro": "为有 AI 的产品而做的 React 19 与 Tailwind v4 设计系统：从一颗按钮，到一整段和智能体的对话。",
+    "browse": "看所有组件",
+    "docs": "阅读文档",
+    "install": "安装命令",
+    "copy": "复制",
+    "copied": "已复制",
+    "facts": {
+      "documented": "{documented} 页文档",
+      "icons": "{icons}+ 个 AI 图标",
+      "palettes": "24 组配色",
+      "themes": "浅色、深色与纯黑"
     },
-    "stats": {
-      "components": "组件 + 模式",
-      "tests": "测试，全部通过",
-      "themes": "内置主题",
-      "entryPoints": "子路径入口"
+    "wall": {
+      "agent": "智能体",
+      "agentNote": "它正在等你回答",
+      "voice": "实时语音",
+      "next": "下一版推出",
+      "charts": "图表",
+      "forms": "表单",
+      "data": "数据",
+      "cost": "每小时花费",
+      "tools": "最常用的工具",
+      "calls": "{count} 次",
+      "tool": {
+        "search": "搜索",
+        "read": "读取页面",
+        "edit": "修改文件",
+        "run": "运行命令"
+      }
     },
-    "quickStart": {
-      "badge": "快速开始",
-      "title": "看看代码",
-      "subtitle": "安装包、导入组件、用令牌设置主题。你在这里看到的这个 CodeBlock 本身就是一个 YunUI 模式组件。",
-      "installLabel": "安装",
-      "usageLabel": "用法",
-      "themingLabel": "主题"
+    "chat": {
+      "title": "一个组件，就是一整段对话",
+      "text": "AgentChat 会画出思考、工具、提问、批准、来源与文件；数据和模型留在你手上。这里是照剧本演的，可以放心操作，不会发送任何东西。"
     },
-    "why": {
-      "badge": "为什么选择 YunUI",
-      "title": "在意，藏在细节里。",
-      "subtitle": "不是组件最多，而是每一个都被好好想过。",
-      "componentsTitle": "41+ 组件 + 模式",
-      "componentsDesc": "基础组件、页面级模式以及 AI 产品组件——已组合、已类型化，开箱即用。",
-      "themesTitle": "3 套主题（浅色 / 深色 / OLED）",
-      "themesDesc": "令牌驱动的主题。浅色、zinc 深色，以及纯黑 OLED 主题——切换一个类即可。",
-      "adaptersTitle": "与框架无关的适配器",
-      "adaptersDesc": "自带 Link、Image 与 i18n。注入一次，组件库便能在各个应用间保持可移植。",
-      "releasesTitle": "无令牌 OIDC 发布",
-      "releasesDesc": "通过受信任发布并带溯源信息发布到 npm——CI 中没有长期有效的令牌。",
-      "testsTitle": "141 个测试，类型化，附 JSDoc",
-      "testsDesc": "严格的 TypeScript、公共接口上的 JSDoc，以及守护每个基础组件的测试套件。",
-      "productionTitle": "已在 Yunxin 生产环境运行",
-      "productionDesc": "静静地跑在一个真实上线的应用里——Yunxin，从头到尾。"
+    "theme": {
+      "title": "换上你的颜色，处处同时生效",
+      "text": "没选之前是黑白。选了配色，这一页的填色、外框与图表都会跟着变，全靠 CSS 变量，不必重新构建。"
+    },
+    "start": {
+      "title": "三行就能开始",
+      "text": "引入样式、让 Tailwind 扫描包、使用组件。只取你需要的入口；数字是各入口的组件数。"
+    },
+    "entries": {
+      "core": "按钮、输入框、菜单、对话框、表格、图表",
+      "patterns": "页面区块：外壳、侧栏、记录、日志、媒体",
+      "ai": "智能体：对话、工具、批准、模型、用量",
+      "chat": "消息、输入框、来源、流式输出",
+      "voice": "智能体光球、实时通话、字幕，下一版推出",
+      "content": "Markdown、代码、公式、图表",
+      "workflow": "带运行状态的步骤画布",
+      "adapters": "接上你的路由、图片与文字"
+    },
+    "agents": {
+      "title": "也为写代码的智能体准备好了",
+      "text": "包里自带组件目录。写代码的智能体可以查有哪些组件、确切的属性，并检查自己做得对不对，不必用猜的。"
     },
     "usedBy": {
-      "badge": "谁在使用",
-      "openSource": "开源",
-      "live": "在线",
-      "title": "驱动真实产品。",
-      "subtitle": "YunUI 从 Yunxin 中提取而来，如今驱动着 YuhuanStudio 旗下的多个产品——你看到的每一个界面都跑在这些组件上。",
-      "yunxinDesc": "统一的 LLM API 网关——一把密钥，接入 24+ 家供应商。",
-      "yunshuDesc": "面向 Apple Silicon 的本地多模态推理引擎——原生语音对语音，全部在设备上运行。",
-      "visit": "前往",
-      "code": "源代码"
-    },
-    "livePreview": {
-      "badge": "实时主题",
-      "title": "实时主题",
-      "subtitle": "真实的 YunUI 组件——拨动主题开关（右上角）即可看到浅色、zinc 深色和纯黑就地更新。",
-      "proPlan": "专业版",
-      "active": "已启用",
-      "proPlanDesc": "包含基础版的全部功能，外加更高的额度和优先支持。",
-      "email": "邮箱",
-      "subscribe": "订阅",
-      "continue": "继续"
+      "title": "用在真正的产品里",
+      "text": "YunUI 是从 Yunxin 抽出来的，它的每个画面至今都用这些组件。",
+      "yunxin": "一组 API，接上二十多家模型供应商。",
+      "yunshu": "Apple 芯片上的本地多模态推理引擎，开源。"
     },
     "faq": {
-      "badge": "常见问题",
-      "title": "你的疑问，已解答",
-      "subtitle": "在真实项目中采用 YunUI 之前，人们常问的那些问题。",
-      "q1": "我该如何设置主题？",
-      "a1": "一切都由 CSS 自定义属性令牌驱动。导入样式表，然后在 html 根元素上切换主题类（light / dark / true-black）。在你自己的 CSS 中覆盖任意令牌，每个组件都会随之变化——无需逐层传递属性，也无需在组件树中层层穿透主题对象。",
-      "q2": "它需要特定的框架吗？",
-      "a2": "不需要。核心基础组件与框架无关。路由、图片和 i18n 等事项通过一个轻量的适配层（YunUIProvider）注入——接入 Next 的 Link/Image 或你自己的实现，组件库便能在各个应用间保持可移植。",
-      "q3": "更新是如何交付的？",
-      "a3": "改动都在同一套组件库里，版本化后通过 npm 取用。版本发布通过无令牌的 OIDC 受信任发布、带溯源信息进行——CI 中没有长期有效的密钥。",
-      "q4": "它无障碍吗？",
-      "a4": "交互式基础组件构建在 Radix 风格的行为之上，已接入键盘导航、焦点管理和 ARIA。组件均已类型化并附带 JSDoc，141 个用例的测试套件守护着公共接口。"
+      "title": "采用之前",
+      "text": "大家最先问的事。",
+      "q1": "一定要用 Next.js 吗？",
+      "a1": "不用，只需要 React 19 与 Tailwind CSS v4。链接、图片、路由和翻译由 YunUIProvider 接入；没有提供时，会使用普通的 HTML 元素。",
+      "q2": "怎么翻译？",
+      "a2": "每一段文字都能用属性或你自己的翻译函数替换，没有翻译时显示英文。yunui messages 命令会列出所有键，并指出你的文件少了哪些。",
+      "q3": "它会连接模型吗？",
+      "a3": "不会。组件只画你给的内容，并把操作回报给你。连接、存储与密钥都留在你的应用里。",
+      "q4": "页面会变重多少？",
+      "a4": "用多少算多少。菜单、查看器等不常用的部分需要时才加载，每次发版都会逐一检查组件的体积上限。",
+      "q5": "稳定吗？",
+      "a5": "目前是 0.3，每天都在实际使用。新东西以修订版推出，更新日志会说明改了什么、为什么改。"
     },
-    "cta": {
-      "badge": "立即开始",
-      "title": "安静地做好了。你准备好就用。",
-      "subtitle": "浏览组件库、阅读文档，或直接前往 GitHub 查看源码。",
-      "browseComponents": "浏览组件",
-      "readDocs": "阅读文档",
-      "github": "GitHub"
+    "down": "往下看",
+    "run": {
+      "read": "读取",
+      "edit": "修改",
+      "test": "测试",
+      "passed": "18 项通过",
+      "pushed": "已推送",
+      "kept": "留在本机",
+      "ask": "要推送分支并开 pull request 吗？",
+      "allow": "允许",
+      "deny": "拒绝"
     }
   },
   "showcase": {
-    "badge": "组件展示",
-    "title": "所有 YunUI 组件，尽在一页。",
-    "intro": "完整画廊——每一个导出的基础组件、表单控件、浮层、数据展示组件、布局外壳、模式以及 AI 组件，都以实时的 预览 / 代码 框架呈现。可跳转到下方某个类别，或直接滚动浏览全部内容。",
-    "nav": {
-      "foundations": "基础",
-      "design": "工具类",
-      "dashboard": "仪表盘演示",
-      "layout": "布局与外壳",
-      "buttons": "按钮与操作",
-      "forms": "表单控件",
-      "overlays": "浮层",
-      "dataDisplay": "数据展示",
-      "feedback": "反馈",
-      "navigation": "导航",
-      "patterns": "模式",
-      "content": "内容渲染",
-      "chat": "聊天"
-    },
+    "title": "每个组件，都是活的。",
+    "intro": "这里没有一张是图片：可以按、可以输入、可以拖动。一路往下看，或从侧栏直接挑。",
     "foundations": {
       "title": "基础",
       "description": "定义 YunUI 外观的令牌、字号梯度、表面与动效。"
@@ -708,7 +696,84 @@
     "chat": {
       "title": "聊天",
       "description": "面向 AI 聊天界面的展示型、插槽式构建组件——消息行、智能滚动列表、自动增高的输入框与标头外壳。位于 @yuhuanowo/yunui/chat,并与 content 子路径搭配渲染 markdown 主体。"
-    }
+    },
+    "docs": "文档",
+    "sections": {
+      "foundations": {
+        "title": "基础",
+        "about": "颜色、字体、表面、阴影，以及一切所依的样式类。"
+      },
+      "buttons": {
+        "title": "按钮与操作",
+        "about": "从一颗按钮，到空间不够时会让位的工具栏。"
+      },
+      "forms": {
+        "title": "表单",
+        "about": "输入、选择、日期、文件，以及用户要填的一切。"
+      },
+      "overlays": {
+        "title": "浮层",
+        "about": "页面之上的对话框、侧板、菜单与命令面板。"
+      },
+      "navigation": {
+        "title": "导航",
+        "about": "标签页、步骤、路径，以及从一页到下一页。"
+      },
+      "layout": {
+        "title": "版面",
+        "about": "应用的框架：顶栏、侧栏、外壳与仪表板。"
+      },
+      "data-display": {
+        "title": "数据",
+        "about": "表格、记录、日志、追踪与数字。"
+      },
+      "charts": {
+        "title": "图表",
+        "about": "折线、环形、热力图与仪表，可用指针和键盘读取。"
+      },
+      "motion": {
+        "title": "实时与动效",
+        "about": "原地变化的数值，以及不会因此跳动的版面。"
+      },
+      "feedback": {
+        "title": "反馈",
+        "about": "加载、空白、失败、完成，以及各自该说的话。"
+      },
+      "media": {
+        "title": "媒体与生成",
+        "about": "播放器、图库，以及模型生成内容的工作区。"
+      },
+      "patterns": {
+        "title": "模式",
+        "about": "由其他组件组合而成的卡片、行与页面区块。"
+      },
+      "content": {
+        "title": "内容",
+        "about": "模型写出的 Markdown、代码、公式与图表。"
+      },
+      "chat": {
+        "title": "对话",
+        "about": "一段完整的对话，以及组成它的每个部分。"
+      },
+      "agents": {
+        "title": "智能体",
+        "about": "智能体在做什么、问什么、记得什么、交出什么。"
+      },
+      "voice": {
+        "title": "实时语音",
+        "about": "由小方格上的光构成的智能体，以及围绕它的通话。"
+      }
+    },
+    "suffix": "展示",
+    "theme": {
+      "title": "实时换色",
+      "about": "选一组预设或单一配色，整页立刻跟着变，不必重新构建。代码里用 useYunUITheme()。",
+      "source": "颜色",
+      "mono": "黑白",
+      "brand": "品牌",
+      "palette": "品牌配色"
+    },
+    "top": "回到顶部"
   },
   "capabilities": {
     "chat": "对话",

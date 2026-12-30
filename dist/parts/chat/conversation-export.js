@@ -1,5 +1,6 @@
 "use client";
 import { downloadText, fileName } from '../../chunk-3MZKRVED.js';
+import { mentionInner } from '../../chunk-P4IFR3WJ.js';
 
 // src/chat/conversation-export.ts
 var string = (value) => typeof value === "string" ? value : void 0;
@@ -11,10 +12,11 @@ function time(value) {
   return string(value);
 }
 function wordsOf(message) {
-  if (!message.parts) return string(message.content) ?? "";
+  const { mentions } = message;
+  if (!message.parts) return mentions ? mentionInner(string(message.content) ?? "", mentions).text : string(message.content) ?? "";
   return message.parts.map((part) => part.type === "text" ? string(part.content) : part.type === "artifact" && string(part.title) ? `[${part.title}]` : void 0).filter(Boolean).join("\n\n");
 }
-function plain(messages) {
+function plainRow(messages) {
   return messages.filter((message) => message.role !== "marker").map((message) => {
     const sources = message.sources?.map((source) => ({ name: string(source.name) ?? string(source.title), url: string(source.href) ?? string(source.url) })).filter((source) => source.name || source.url);
     return {
@@ -28,7 +30,7 @@ function plain(messages) {
   });
 }
 function conversationText(format, title, data, words) {
-  const messages = plain(data.messages);
+  const messages = plainRow(data.messages);
   if (format === "json") return `${JSON.stringify({ title, messages }, null, 2)}
 `;
   const blocks = messages.map((message) => {

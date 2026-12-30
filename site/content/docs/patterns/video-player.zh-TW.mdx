@@ -1,0 +1,29 @@
+import { VideoPlayer } from "yunui/patterns";
+
+[AudioPlayer](/docs/patterns/audio-player) 的兄弟元件：用本庫控制項代替瀏覽器控制項的 `<video>`。包含播放、時間、帶緩衝區段的進度、音量、倍速、字幕、瀏覽器支援時的子母畫面與全螢幕、封面圖，以及載入與錯誤狀態。只負責呈現，位址由宿主管理。
+
+## 匯入
+
+```tsx
+import { VideoPlayer } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="VideoPlayer">
+  <VideoPlayerDemo lang="zh-TW" />
+</ComponentPreview>
+
+## 控制列與按鍵
+
+控制列以柔和的漸層疊在畫面底部。播放中 2.5 秒沒有動作就收起；暫停、鍵盤焦點在其中或選單開啟時保持顯示。點按畫面即播放或暫停；觸控螢幕上第一次點按只喚出控制列。
+
+僅當播放器有焦點時：空白鍵或 K 播放與暫停，左右鍵移動 5 秒，J 與 L 移動 10 秒，上下鍵調整音量，M 靜音，F 全螢幕，C 字幕，0 到 9 跳到對應的十分之幾。
+
+## 字幕、比例與操作
+
+`tracks` 接收 WebVTT 檔（`src`、`srcLang`、`label`、`kind`、`default`）。一條字幕是開關，多條是選單。`aspectRatio` 在影片資訊到達前先占好位置。`actions`、`downloadName`、`ref.current.seek(seconds)` 與 `onTimeUpdate` 都與 `AudioPlayer` 相同。iPhone 上的全螢幕是系統自帶的介面。每個名稱都可用 `labels` 替換，預設為英文。
+
+## 屬性
+
+<PropsTable name="VideoPlayer" />

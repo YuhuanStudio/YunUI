@@ -206,6 +206,7 @@ export function Navbar({
                         <Link
                             key={`${index}:${link.href}:${link.label}`}
                             href={link.href}
+                            aria-current={isActive(link.href) ? "page" : undefined}
                             className="group relative px-2 lg:px-3 py-2 whitespace-nowrap min-w-15 text-center"
                         >
                             <span className={`text-sm relative z-10 ${isActive(link.href)
@@ -274,6 +275,7 @@ export function Navbar({
                         <Link
                             key={`${index}:${link.href}:${link.label}`}
                             href={link.href}
+                            aria-current={isActive(link.href) ? "page" : undefined}
                             onClick={() => setMenuOpen(false)}
                             className={cn("dropdown-item shrink-0", isActive(link.href) && "active")}
                         >

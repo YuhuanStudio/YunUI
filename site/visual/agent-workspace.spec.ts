@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "./test";
 import axe from "axe-core";
 
 /** The showcase's scripted agent, on a page of its own: every scenario played through, then the other two views. */

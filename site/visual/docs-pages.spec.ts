@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 /**
  * Every doc page, in every locale, renders to its end. MDX pages are Server Components, so a

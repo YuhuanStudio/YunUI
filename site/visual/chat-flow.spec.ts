@@ -1,5 +1,5 @@
 // The flow around the messages, in a real browser: where the thread stands, and what a press does.
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "./test";
 
 async function open(page: Page) {
   await page.goto("/docs/chat/chat-message-list");

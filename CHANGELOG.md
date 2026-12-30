@@ -13,6 +13,13 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `ScrollArea` could not be reached by Tab when it scrolls up and down. `Slider`: `aria-label` names the thumb, as `label` does.
+- `Navbar` marks the link of the current page for screen readers (`aria-current`), not only with its line.
+- The button back to the top is 36 px beside a mouse, 44 under a finger, as other icon buttons are.
+- `AgentChat` dropped the `attachments` of a reply. They stand under its text.
+- A `ToolCall` that waits for approval always shows all of what is asked, also in a group that wraps it. It cannot be folded.
+- `MermaidDiagram`: Safari stopped for up to 0.2 s as a diagram came into view. Each shape is filtered in its own box; the
+  drawing is the same to the pixel.
 - **`NavTabs`**: the bar of the open tab went out of sight while the tab was pointed at.
 - **`CodeBlock`** (both) and `MermaidDiagram` wrote their markup again on every render of the parent, also for the same text. On a page that updates by itself Safari moved the reader each time.
 - **`StableHeight`**: Safari jumped as the panels changed. The height is held in the same change that swaps them, and only a scroll by the reader's own hand lets go of it.
@@ -31,11 +38,19 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- **Mentions inside the text** of `ChatComposer`: `mentions` and `onMentionsChange`. A mention is a capsule in the prompt that
+  goes as a whole; `value` never holds it. `ChatMessage` and `AgentChat` draw it again in the sent message.
+- The `@` menu: groups (`group`, `sourceGroups`), `keywords` that are searched and not shown, `disabledReason`, several words,
+  and it opens after Chinese, Japanese and Korean text. `labels.sourcesButton`. Backspace at the very start takes the last source.
+- **`VideoPlayer`**, the brother of `AudioPlayer`: captions, speed, picture in picture, full screen and keys.
+- `Waveform`: `height`. `ChoiceCard`: `action` and `disabledReason`.
+- `Button` `variant="destructive-solid"` and `IconButton` `tone="destructive-solid"`; the button that ends a call wears it.
 - **A live conversation** (new entry `@yuhuanowo/yunui/voice`). `AgentOrb` is the agent where there is no text: light over small
   squares, with 13 states that each have several moves, six moments that happen once, a voice from a stream, a player or a
   function, and a `seed` that makes it one agent's own. Every square can be read, lit, coloured and painted; it shows text rows,
   pictures and videos; moves can be your own; `createOrb` draws it without React. `LiveCallShell`, `LiveCaptions`,
-  `CallControls` and `CameraPreview` make the screen, the panel or the small capsule round it. `callState` and `audioLevel` help.
+  `CallControls` and `CameraPreview` make the screen, the panel or the small capsule round it; the buttons take the size
+  of the place they stand in. `callState` and `audioLevel` help.
 - `ChatComposer`: `onCall` makes the round button begin a live conversation while there is nothing to send.
 - **`AppShell`**: sidebar, floating bar, one scroller, notices and a status bar. `NoticeStack` for states that are still so.
 - `Toolbar`: items that give way by `priority`, `truncate`, and a "More" menu for what does not fit.

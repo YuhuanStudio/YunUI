@@ -1,10 +1,11 @@
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
+import { openShowcase } from "./showcase";
 
 // What arrives late (Mermaid, images, formulas) must have its room held: WebKit does not anchor scrolling,
 // so anything that grows above the reader moves the page under them.
-test("nothing below the showcase's content section moves after load", async ({ page }) => {
+test("nothing below the showcase's content moves once its examples stand", async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { shift: number }).shift = 0;
     try {
@@ -13,8 +14,10 @@ test("nothing below the showcase's content section moves after load", async ({ p
       }).observe({ type: "layout-shift", buffered: true });
     } catch { /* WebKit has no layout-shift entries: the position below is the check there */ }
   });
-  await page.goto("/showcase", { waitUntil: "domcontentloaded" });
-  const top = () => page.evaluate(() => document.querySelector("#chat")!.getBoundingClientRect().top + window.scrollY);
+  await openShowcase(page);
+  await page.evaluate(() => { (window as unknown as { shift: number }).shift = 0; });
+  // the group itself: others on the page load files of their own meanwhile
+  const top = () => page.evaluate(() => document.querySelector("#content")!.getBoundingClientRect().height);
   const before = await top();
   await expect(page.locator("#content .mermaid-container [role=button]")).toHaveCount(2, { timeout: 30_000 });
   await page.waitForTimeout(1500);

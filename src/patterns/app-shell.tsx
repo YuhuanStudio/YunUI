@@ -5,6 +5,7 @@
 import * as React from "react";
 import { Menu, PanelLeftOpen } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useScrollableTabStop } from "../lib/hooks";
 import { useOpenState } from "../lib/lazy-overlay";
 import { watchSizes } from "../lib/quiet-resize";
 import { IconButton } from "../primitives/icon-button";
@@ -120,6 +121,9 @@ export function AppShell({
     const [collapsed, setCollapsed, toggle] = useOpenState(askedCollapsed, defaultCollapsed, onCollapsedChange);
     const keyboard = useKeyboardUp();
     const root = React.useRef<HTMLDivElement>(null);
+    const page = React.useRef<HTMLElement>(null);
+    // a page of words alone has nothing to focus: the page itself is then what the arrow keys scroll
+    const pageStop = useScrollableTabStop(page, "y");
     const foot = React.useRef<HTMLDivElement>(null);
     const hasSidebar = !!sidebar;
     const away = hasSidebar && collapsed && collapseMode === "offcanvas";
@@ -202,9 +206,10 @@ export function AppShell({
                 </header>
             )}
             <Main
+                ref={page as React.Ref<HTMLDivElement>}
                 id={mainId}
-                tabIndex={-1}
-                className={cn("yunui-app-scroll h-full overflow-y-auto overflow-x-hidden overscroll-contain outline-none", hasSidebar && !away && (rail ? "lg:ps-[4.125rem]" : "lg:ps-64"))}
+                tabIndex={pageStop ?? -1}
+                className={cn("yunui-app-scroll h-full overflow-y-auto overflow-x-hidden overscroll-contain focus-ring-inset", hasSidebar && !away && (rail ? "lg:ps-[4.125rem]" : "lg:ps-64"))}
             >
                 <div className="flex min-h-full flex-col pt-(--app-top) pb-(--app-bottom)">
                     <div

@@ -15,7 +15,7 @@ export const ScrollArea = React.forwardRef<
 >(({ className, children, ...props }, ref) => {
   const viewport = React.useRef<HTMLDivElement>(null);
   // Safari does not focus a scroller by itself; a stop only while there is something to scroll.
-  const tabIndex = useScrollableTabStop(viewport);
+  const tabIndex = useScrollableTabStop(viewport, "both");
   return (
   <ScrollAreaPrimitive.Root
     ref={ref}

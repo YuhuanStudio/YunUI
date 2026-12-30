@@ -33,6 +33,14 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <WaveformDemo />
 </ComponentPreview>
 
+## Height
+
+`height` (pixels, default 32) makes the drawing taller, for peaks and for a live level alike. The bars stay 2 px wide.
+
+<ComponentPreview title="Height">
+  <WaveformHeightDemo />
+</ComponentPreview>
+
 ## Following along
 
 `onTimeUpdate(seconds)` reports the position while the sound plays, and `ref.current.seek(seconds)` moves it, which is what a transcript needs to mark the spoken line and jump to a pressed one. Keep the value in a ref or in the list that uses it, not above the player.

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Read from the painted button: a rule can be in the stylesheet and still lose to the unlayered tokens.
 for (const dark of [false, true]) test(`a gray brand leaves the solid button in ink (${dark ? "dark" : "light"})`, async ({ page }) => {

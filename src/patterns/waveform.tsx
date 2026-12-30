@@ -31,6 +31,8 @@ export interface WaveformProps {
     valueText?: (fraction: number) => string;
     /** One arrow key's step, as a fraction. @defaultValue 0.05 */
     step?: number;
+    /** How tall the drawing is, in pixels; the bars stay 2 px wide. @defaultValue 32 */
+    height?: number;
     className?: string;
 }
 
@@ -41,20 +43,24 @@ const HEIGHT = 32;
 const INK = "text-[var(--fill-ink,var(--text-primary))]";
 
 /** The bars as one path, `count` of them over `peaks`, each at least a dot. */
-function barPath(peaks: readonly number[], count: number, offset = 0): string {
+function barPath(peaks: readonly number[], count: number, height: number, offset = 0): string {
     let d = "";
     for (let i = 0; i < count; i += 1) {
         const from = Math.floor((i * peaks.length) / count);
         const to = Math.max(from + 1, Math.floor(((i + 1) * peaks.length) / count));
         let peak = 0;
         for (let at = from; at < to; at += 1) peak = Math.max(peak, peaks[at] ?? 0);
-        const half = Math.max(0.01, (Math.min(1, peak) * (HEIGHT - 4)) / 2);
-        d += `M${offset + i * (BAR + GAP) + BAR / 2} ${(HEIGHT / 2 - half).toFixed(2)}v${(2 * half).toFixed(2)}`;
+        const half = Math.max(0.01, (Math.min(1, peak) * (height - 4)) / 2);
+        d += `M${offset + i * (BAR + GAP) + BAR / 2} ${(height / 2 - half).toFixed(2)}v${(2 * half).toFixed(2)}`;
     }
     return d;
 }
 
-export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, step = 0.05, className }: WaveformProps) {
+export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, step = 0.05, height, className }: WaveformProps) {
+    const tall = height ?? HEIGHT;
+    const size = useRef(tall);
+    size.current = tall;
+    const sized = height === undefined ? undefined : { height };
     const box = useRef<HTMLDivElement>(null);
     const rest = useRef<SVGPathElement>(null);
     const played = useRef<SVGPathElement>(null);
@@ -68,7 +74,7 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
     draw.current = () => {
         const count = Math.max(0, Math.floor((width.current + GAP) / (BAR + GAP)));
         // with nothing to draw yet, the line of silence: a field waiting, not a hole
-        const d = count ? barPath(source.current?.length ? source.current : [0], count) : "";
+        const d = count ? barPath(source.current?.length ? source.current : [0], count, size.current) : "";
         rest.current?.setAttribute("d", d);
         played.current?.setAttribute("d", d);
     };
@@ -89,7 +95,7 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
     }, [recording]);
     useIsomorphicLayoutEffect(() => {
         if (!recording) draw.current();
-    }, [peaks, recording]);
+    }, [peaks, recording, tall]);
 
     const level = useRef(live);
     level.current = live;
@@ -107,7 +113,7 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
             const count = Math.max(1, Math.floor((width.current + GAP) / (BAR + GAP)));
             levels.push(metered ? metered.read() : (level.current as () => number)());
             if (levels.length > count) levels.splice(0, levels.length - count);
-            if (seen) rest.current?.setAttribute("d", barPath(levels, levels.length, (count - levels.length) * (BAR + GAP)));
+            if (seen) rest.current?.setAttribute("d", barPath(levels, levels.length, size.current, (count - levels.length) * (BAR + GAP)));
         });
         played.current?.setAttribute("d", "");
         return () => {
@@ -154,6 +160,8 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
             onPointerMove={seeks ? (event) => { if (event.currentTarget.hasPointerCapture?.(event.pointerId)) point(event); } : undefined}
             // a finger moving up or down still scrolls the page
             className={cn("relative h-8 min-w-0 rounded-md", seeks && "cursor-pointer touch-pan-y focus-ring", className)}
+            // a height asked for wins over the class a row gives it
+            style={sized}
         >
             {/* no viewBox: a unit is a pixel, and the bars stand on the middle line */}
             {(["rest", "played"] as const).map((part) => (
@@ -161,7 +169,7 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
                     key={part}
                     aria-hidden="true"
                     className={cn("absolute inset-x-0 top-1/2 h-8 w-full -translate-y-1/2", part === "rest" && !recording ? "text-faint" : INK)}
-                    style={part === "played" ? { clipPath: `inset(0 ${(1 - at) * 100}% 0 0)` } : undefined}
+                    style={part === "played" ? { ...sized, clipPath: `inset(0 ${(1 - at) * 100}% 0 0)` } : sized}
                 >
                     <path ref={part === "rest" ? rest : played} stroke="currentColor" strokeWidth={BAR} strokeLinecap="round" fill="none" />
                 </svg>

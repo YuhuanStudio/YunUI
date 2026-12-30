@@ -26,6 +26,14 @@ import { ChoiceCard } from "@yuhuanowo/yunui";
 
 `selected` sets `aria-pressed`. Put the cards in an element with `role="group"` and a name.
 
+## An action, and why not
+
+`action` puts a link or a button at the foot of the card without its press choosing the card; it comes right after the card in the Tab order. `disabledReason` greys the card, shows why under the description, keeps it in the Tab order and read out, and a press does nothing. The action still works. With `action` given (also as `null`), the card is a wrapper round the button: `className` goes to the wrapper, everything else to the button.
+
+<ComponentPreview title="An action, and why not">
+  <ChoiceCardActionDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ChoiceCard" />

@@ -16,6 +16,14 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 焦點在等待決定的呼叫內時，數字鍵 1 為允許，2 為拒絕。
 
+## 等待核准時
+
+`status="approval"` 的呼叫無法收合：輸入內容保持展開且完整（過長時框內捲動），允許與拒絕排在其後；即使傳了 `open={false}` 或放在收合的群組裡也一樣。
+
+<ComponentPreview title="等待核准時">
+  <ToolCallApprovalDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 群組
 
 <ComponentPreview title="群組">

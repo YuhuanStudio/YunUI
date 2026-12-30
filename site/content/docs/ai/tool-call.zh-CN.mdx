@@ -16,6 +16,14 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 焦点在等待决定的调用内时，数字键 1 为允许，2 为拒绝。
 
+## 等待批准时
+
+`status="approval"` 的调用无法收起：输入内容保持展开且完整（超长时框内滚动），允许与拒绝排在其后；即使传了 `open={false}` 或放在收起的分组里也一样。
+
+<ComponentPreview title="等待批准时">
+  <ToolCallApprovalDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 分组
 
 <ComponentPreview title="分组">

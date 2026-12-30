@@ -3,8 +3,10 @@
 import {
   Children,
   Fragment,
+  createContext,
   isValidElement,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -19,6 +21,7 @@ import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { useCopy } from "../lib/use-copy";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { RevealedText } from "../lib/reveal-hidden";
 import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentRowState } from "./agent-row";
 
@@ -82,7 +85,7 @@ export interface ToolCallProps {
   output?: string;
   /** The result drawn by the host, instead of `output`: a `CommandOutput`, a table. */
   outputContent?: ReactNode;
-  /** Lines shown before "Show more". @defaultValue 8 */
+  /** Lines shown before "Show more". While the call waits for approval nothing is cut: the box scrolls. @defaultValue 8 */
   maxLines?: number;
   open?: boolean;
   defaultOpen?: boolean;
@@ -97,6 +100,9 @@ export interface ToolCallProps {
 }
 
 const ROW_STATE: Record<ToolCallStatus, AgentRowState> = { running: "running", success: "done", warning: "warning", error: "failed", approval: "waiting", denied: "cancelled" };
+
+/** A call that waits tells the group round it, which may hold it inside a wrapper of the host's own. */
+const Waits = createContext<(() => () => void) | null>(null);
 
 function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; label: string; copiedLabel: string; failedLabel: string }) {
   const { state, copy } = useCopy(1600, { revertFailed: true });
@@ -167,7 +173,11 @@ export function ToolCall({
   const baseId = useId();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const controlled = open !== undefined;
-  const isOpen = controlled ? open : internalOpen;
+  // What is being asked is never folded away, nor cut, while it waits for the person.
+  const waits = status === "approval";
+  const isOpen = waits || (controlled ? open : internalOpen);
+  const ask = useContext(Waits);
+  useIsomorphicLayoutEffect(() => (waits ? ask?.() : undefined), [waits, ask]);
   const hasDetails = Boolean(input || output || outputContent != null);
   const toggle = () => {
     if (!hasDetails) return;
@@ -203,7 +213,8 @@ export function ToolCall({
         titleClassName={status === "denied" ? "text-muted-foreground" : status === "approval" ? "whitespace-normal! break-words leading-5" : undefined}
         status={<AgentStatus marked={waitsBare} state={state} label={statusText} />}
         meta={meta}
-        open={hasDetails ? isOpen : undefined}
+        as={waits ? "div" : "button"}
+        open={hasDetails && !waits ? isOpen : undefined}
         onClick={toggle}
         disabled={!hasDetails}
         aria-expanded={hasDetails ? isOpen : undefined}
@@ -220,18 +231,19 @@ export function ToolCall({
           ) : null}
         </div>
       ) : null}
+      {hasDetails ? (
+        <AgentDisclosure id={detailsId} open={isOpen}>
+          <div className={cn("flex flex-col gap-2 pb-2 pr-2 pt-1", indent)}>
+            {input ? <Block title={copy.input} text={input} maxLines={waits ? Infinity : maxLines} labels={copy} /> : null}
+            {outputContent ?? (output ? <Block title={copy.output} text={output} maxLines={waits ? Infinity : maxLines} labels={copy} /> : null)}
+          </div>
+        </AgentDisclosure>
+      ) : null}
+      {/* after what is asked, so it is read before it is answered */}
       {status === "approval" ? (
         <div className={cn("pb-1.5 pr-2 pt-0.5", indent)}>
           <AgentDecision allowLabel={copy.allow} denyLabel={copy.deny} onAllow={onApprove} onDeny={onDeny} />
         </div>
-      ) : null}
-      {hasDetails ? (
-        <AgentDisclosure id={detailsId} open={isOpen}>
-          <div className={cn("flex flex-col gap-2 pb-2 pr-2 pt-1", indent)}>
-            {input ? <Block title={copy.input} text={input} maxLines={maxLines} labels={copy} /> : null}
-            {outputContent ?? (output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null)}
-          </div>
-        </AgentDisclosure>
       ) : null}
       <span role="status" aria-live="polite" className="sr-only">{announce}</span>
     </div>
@@ -293,7 +305,13 @@ export function ToolCallGroup({ children, marks, duration, round, usage, open, d
   const calls = Children.toArray(children).filter((c): c is ReactElement<ToolCallProps> => isValidElement(c));
   const statuses = calls.map((c) => c.props.status);
   const running = statuses.filter((s) => s === "running").length;
-  const approval = statuses.filter((s) => s === "approval").length;
+  // calls inside a wrapper of the host's own say for themselves that they wait
+  const [asked, setAsked] = useState(0);
+  const ask = useCallback(() => {
+    setAsked((n) => n + 1);
+    return () => setAsked((n) => n - 1);
+  }, []);
+  const approval = Math.max(statuses.filter((s) => s === "approval").length, asked);
   const failed = statuses.filter((s) => s === "error").length;
   const warned = statuses.filter((s) => s === "warning").length;
   const busy = running > 0 || approval > 0;
@@ -354,13 +372,16 @@ export function ToolCallGroup({ children, marks, duration, round, usage, open, d
           set(!isOpen);
         }}
       />
-      <AgentDisclosure id={listId} open={isOpen}>
+      {/* a wrapper cannot be read from outside: it is built while closed, to hear whether its call waits */}
+      <AgentDisclosure id={listId} open={isOpen} keep={calls.some((call) => call.type !== ToolCall)}>
         <div className="mt-1 pl-[1.375rem]">
+          <Waits.Provider value={ask}>
           {calls.map((call, i) => (
             <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
               <Fragment>{call}</Fragment>
             </div>
           ))}
+          </Waits.Provider>
         </div>
       </AgentDisclosure>
     </div>

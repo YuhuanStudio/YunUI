@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 for (const theme of ["light", "dark"] as const) {
   for (const width of [390, 768, 1440]) {
@@ -50,6 +50,8 @@ for (const theme of ["light", "dark"] as const) {
     expect(response?.status()).toBe(200);
 
     const demo = page.getByTestId("chat-demo-root");
+    // a size given before React has the demo is taken back
+    await expect(page.locator("[data-late]")).toHaveCount(0);
     const chatWindow = demo.locator(":scope > div").nth(1);
     await chatWindow.evaluate(element => {
       (element as HTMLElement).style.width = "270px";

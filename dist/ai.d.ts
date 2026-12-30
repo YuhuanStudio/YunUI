@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-D7HoeDNk.js';
+import { a0 as StreamingSource, G as ChatSourcesLabels, N as MessageActionsProps, X as ReplyNoticeProps, C as ChatMention, P as MessageEditorLabels, U as MessageVersionsProps, x as ChatMarkerProps, o as ChatComposerProps, B as ChatMessageListProps, z as ChatMessageListHandle } from './chat-sources-CihtOGxd.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
@@ -896,8 +896,10 @@ interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
         text: string;
         messageId?: string;
     };
-    /** A user message's attachments (images, documents), above its text. */
+    /** Its attachments (images, documents): above the text of a user message, under that of a reply. */
     attachments?: React.ReactNode;
+    /** A user row only: mentions in its `content`, a string, drawn as capsules at their `at`. */
+    mentions?: readonly ChatMention[];
     /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
     edit?: AgentChatEdit;
     /** More than one version of this row (a regenerated reply, an edited prompt): shows the "2 / 3" switcher. */
@@ -2006,7 +2008,7 @@ interface ToolCallProps {
     output?: string;
     /** The result drawn by the host, instead of `output`: a `CommandOutput`, a table. */
     outputContent?: ReactNode;
-    /** Lines shown before "Show more". @defaultValue 8 */
+    /** Lines shown before "Show more". While the call waits for approval nothing is cut: the box scrolls. @defaultValue 8 */
     maxLines?: number;
     open?: boolean;
     defaultOpen?: boolean;

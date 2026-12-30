@@ -1,0 +1,38 @@
+{
+ "documented": 256,
+ "icons": 981,
+ "entries": [
+  {
+   "name": ".",
+   "count": 199
+  },
+  {
+   "name": "patterns",
+   "count": 120
+  },
+  {
+   "name": "ai",
+   "count": 51
+  },
+  {
+   "name": "chat",
+   "count": 21
+  },
+  {
+   "name": "voice",
+   "count": 5
+  },
+  {
+   "name": "content",
+   "count": 11
+  },
+  {
+   "name": "workflow",
+   "count": 1
+  },
+  {
+   "name": "adapters",
+   "count": 2
+  }
+ ]
+}

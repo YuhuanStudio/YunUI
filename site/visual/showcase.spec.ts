@@ -1,8 +1,9 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
+import { openShowcase } from "./showcase";
 
 // Helpers ------------------------------------------------------------------
 // The page's own theme picker writes its default once React is up: set before that, a brand or a theme is lost.
-const awake = (page: Page) => expect.poll(() => page.locator("main button").last().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
+const awake = (page: Page) => expect.poll(() => page.locator("#nd-page button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
 
 const setBrand = (page: Page, brand = "violet") =>
   page.evaluate((b) => {
@@ -30,7 +31,7 @@ const setDark = (page: Page) =>
  * picture, and a blank baseline guards nothing.
  */
 const hideFixedChrome = async (page: Page) => {
-  await page.addStyleTag({ content: "nav.fixed{visibility:hidden!important}section[id]>div>*{content-visibility:visible!important}" });
+  await page.addStyleTag({ content: "nav.fixed,#nd-subnav,button.fixed{visibility:hidden!important}[data-showcase-demo]{content-visibility:visible!important}" });
   await page.waitForTimeout(500);
 };
 
@@ -43,7 +44,7 @@ test.describe("showcase", () => {
   });
 
   test("buttons — default monochrome", async ({ page }) => {
-    await page.goto("/showcase");
+    await openShowcase(page, "buttons");
     await page.locator("#buttons").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await hideFixedChrome(page);
@@ -51,7 +52,7 @@ test.describe("showcase", () => {
   });
 
   test("buttons — opt-in brand (violet)", async ({ page }) => {
-    await page.goto("/showcase");
+    await openShowcase(page, "buttons");
     await awake(page);
     await setBrand(page);
     await page.locator("#buttons").scrollIntoViewIfNeeded();
@@ -61,7 +62,7 @@ test.describe("showcase", () => {
   });
 
   test("buttons — brand in dark mode", async ({ page }) => {
-    await page.goto("/showcase");
+    await openShowcase(page, "buttons");
     await awake(page);
     await setDark(page);
     await setBrand(page);
@@ -72,7 +73,7 @@ test.describe("showcase", () => {
   });
 
   test("forms — brand (slider/segmented re-themed)", async ({ page }) => {
-    await page.goto("/showcase");
+    await openShowcase(page, "forms");
     await awake(page);
     await setBrand(page);
     await page.locator("#forms").scrollIntoViewIfNeeded();
@@ -86,6 +87,7 @@ test.describe("showcase", () => {
 test.describe("docs", () => {
   test("button page renders (live demos + props)", async ({ page }) => {
     await page.goto("/docs/components/button");
+    await expect(page.locator("[data-late]")).toHaveCount(0);
     await page.waitForTimeout(800);
     await expect(page).toHaveScreenshot("docs-button.png");
   });

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Taking an offered ending of AutomationSentence changes ink and ground, never where a letter stands: what is written
 // does not wrap anew because of what comes after it.

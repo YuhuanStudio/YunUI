@@ -57,6 +57,8 @@ import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
 </ChatMessage>
 ```
 
+用户消息的子内容是文字本身时，`mentions` 会在各自的 `at` 位置画成胶囊，图标盖在 `@` 上；复制得到 `@Label`。`at` 是文字中的位置，文字本身不包含提及。
+
 ## 属性
 
 <PropsTable name="ChatMessage" />

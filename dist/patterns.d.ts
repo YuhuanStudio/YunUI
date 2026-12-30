@@ -865,6 +865,77 @@ interface AudioPlayerProps {
  */
 declare function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, actions, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): React$1.JSX.Element;
 
+/** Localized names for the controls: `AudioPlayer`'s, and the ones only a picture has. */
+interface VideoPlayerLabels extends AudioPlayerLabels {
+    /** The player as a whole, when it has no `title`. @defaultValue "Video player" */
+    player?: string;
+    mute?: string;
+    unmute?: string;
+    volume?: string;
+    speed?: string;
+    captions?: string;
+    captionsOff?: string;
+    pictureInPicture?: string;
+    exitPictureInPicture?: string;
+    fullScreen?: string;
+    exitFullScreen?: string;
+    loading?: string;
+    retry?: string;
+}
+/** What a `ref` on the player gives: `seek(seconds)`, as `AudioPlayer`'s. */
+type VideoPlayerHandle = AudioPlayerHandle;
+/** One track of words over the picture, a WebVTT file. */
+interface VideoTrack {
+    src: string;
+    /** Its language, such as `en` or `zh-TW`. */
+    srcLang: string;
+    /** Its name in the menu. */
+    label: string;
+    /** @defaultValue "captions" */
+    kind?: "captions" | "subtitles";
+    /** Shown from the start. */
+    default?: boolean;
+}
+interface VideoPlayerProps {
+    /** `ref.current.seek(seconds)`. */
+    ref?: Ref<VideoPlayerHandle>;
+    /** The position in seconds, as the video reports it. */
+    onTimeUpdate?: (seconds: number) => void;
+    /** Video source URL or object URL. */
+    src: string;
+    /** The picture shown before it plays. */
+    poster?: string;
+    /** Shown in the bar, above the controls, and the player's name to a screen reader. */
+    title?: string;
+    /** Caption and subtitle files. */
+    tracks?: readonly VideoTrack[];
+    /** Show a download button linking to `src`; the value is the download filename. */
+    downloadName?: string;
+    /** The host's own buttons, before the download. */
+    actions?: readonly MediaAction[];
+    /** Begin playing as soon as it can. Browsers allow this only with `muted`. */
+    autoPlay?: boolean;
+    /** Start without sound. */
+    muted?: boolean;
+    loop?: boolean;
+    /** The speeds offered; an empty list takes the button away. @defaultValue [0.5, 0.75, 1, 1.25, 1.5, 2] */
+    rates?: readonly number[];
+    /** Width over height, held before the video is known, as `16 / 9` or `"4 / 3"`. @defaultValue the video's own, 16 / 9 until it is known */
+    aspectRatio?: number | string;
+    /** For tracks or a file on another origin. */
+    crossOrigin?: "anonymous" | "use-credentials";
+    /** Localized names of the controls (defaults are English). */
+    labels?: VideoPlayerLabels;
+    className?: string;
+}
+/**
+ * A `<video>` with the library's own controls: play, time, seeking with what has arrived, volume, speed, captions,
+ * picture in picture, full screen and download. The bar lies over the foot of the picture and goes after a short rest
+ * while it plays; it stays while paused, while the keyboard is in it and while a menu is open. Keys, only while the
+ * player has the focus: Space or K, arrows (5 s, volume), J and L (10 s), M, F, C, and 0 to 9. Presentation only.
+ */
+declare function VideoPlayer({ ref, onTimeUpdate, src, poster, title, tracks, downloadName, actions, autoPlay, muted, loop, rates, aspectRatio, crossOrigin, labels, className }: VideoPlayerProps): React$1.JSX.Element;
+
 interface ImagePreviewProps {
     src: string;
     /** What the picture shows. */
@@ -2856,9 +2927,11 @@ interface WaveformProps {
     valueText?: (fraction: number) => string;
     /** One arrow key's step, as a fraction. @defaultValue 0.05 */
     step?: number;
+    /** How tall the drawing is, in pixels; the bars stay 2 px wide. @defaultValue 32 */
+    height?: number;
     className?: string;
 }
-declare function Waveform({ peaks, progress, onSeek, live, label, valueText, step, className }: WaveformProps): React$1.JSX.Element;
+declare function Waveform({ peaks, progress, onSeek, live, label, valueText, step, height, className }: WaveformProps): React$1.JSX.Element;
 
 /** Peaks 0..1 of samples, the loudest stretch drawn full. */
 declare function peaksOf(samples: Float32Array | readonly number[], bars: number): number[];
@@ -3103,4 +3176,4 @@ interface FigureGridProps extends HTMLAttributes<HTMLDivElement> {
 /** `Figure`s in an even grid. Put only `Figure`s in it. */
 declare function FigureGrid({ min, max, dividers, className, style, children, ...props }: FigureGridProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, ActiveBadge, AppShell, type AppShellDrawer, type AppShellProps, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableAction, type DataTableCellState, type DataTableColumn, type DataTableEdit, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableRowHeight, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, FigureGrid, type FigureGridProps, type FigureProps, GenerationWorkspace, type GenerationWorkspaceProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, ImagePreview, type ImagePreviewProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, type LogLine, LogViewer, type LogViewerLabels, type LogViewerProps, MarketingHero, type MarketingHeroProps, MediaAction, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, type Notice, NoticeStack, type NoticeStackLabels, type NoticeStackProps, type NoticeTone, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, type PageHeaderAction, PageLayout, type PageLayoutProps, PageLoadingState, PageTurn, type PageTurnLink, type PageTurnProps, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RecordList, type RecordListProps, RecordRow, type RecordRowLabels, type RecordRowProps, ResultStage, type ResultStageLabels, type ResultStageProgress, type ResultStageProps, type ResultStageState, RowList, type RowListProps, SectionCard, type SectionCardProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, SidebarSection, type SidebarSectionProps, SidebarSelectBar, type SidebarSelectBarProps, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, TraceInspector, type TraceInspectorLabels, type TraceInspectorProps, type TraceMarker, type TraceSection, type TraceSpan, type TraceStatus, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };
+export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, ActiveBadge, AppShell, type AppShellDrawer, type AppShellProps, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableAction, type DataTableCellState, type DataTableColumn, type DataTableEdit, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableRowHeight, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, FigureGrid, type FigureGridProps, type FigureProps, GenerationWorkspace, type GenerationWorkspaceProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, ImagePreview, type ImagePreviewProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, type LogLine, LogViewer, type LogViewerLabels, type LogViewerProps, MarketingHero, type MarketingHeroProps, MediaAction, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, type Notice, NoticeStack, type NoticeStackLabels, type NoticeStackProps, type NoticeTone, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, type PageHeaderAction, PageLayout, type PageLayoutProps, PageLoadingState, PageTurn, type PageTurnLink, type PageTurnProps, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RecordList, type RecordListProps, RecordRow, type RecordRowLabels, type RecordRowProps, ResultStage, type ResultStageLabels, type ResultStageProgress, type ResultStageProps, type ResultStageState, RowList, type RowListProps, SectionCard, type SectionCardProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, SidebarSection, type SidebarSectionProps, SidebarSelectBar, type SidebarSelectBarProps, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, TraceInspector, type TraceInspectorLabels, type TraceInspectorProps, type TraceMarker, type TraceSection, type TraceSpan, type TraceStatus, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, VideoPlayer, type VideoPlayerHandle, type VideoPlayerLabels, type VideoPlayerProps, type VideoTrack, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };

@@ -26,6 +26,14 @@ import { ChoiceCard } from "@yuhuanowo/yunui";
 
 `selected` 會設定 `aria-pressed`。請把卡片放在帶名稱且 `role="group"` 的元素中。
 
+## 操作與不可選的原因
+
+`action` 在卡片底部放一個連結或按鈕，按它不會選取卡片；Tab 順序中它緊接在卡片之後。`disabledReason` 讓卡片變灰，在說明下方顯示原因，仍可用 Tab 到達並被讀出，按下沒有反應；操作照常可用。傳了 `action`（包括 `null`）時，卡片是包住按鈕的外層：`className` 作用於外層，其餘屬性作用於按鈕。
+
+<ComponentPreview title="操作與不可選的原因">
+  <ChoiceCardActionDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="ChoiceCard" />

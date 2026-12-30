@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 
 // Opening something small must not style the host's whole page again. A property that is inherited (`pointer-events`,
 // a custom property) or a rule like `[open] > *` on the body does: 27 000 elements for one menu on a table of a

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 // Sheet redesign: phone = content-height bottom card with grabber; desktop = inset floating card.
 for (const [name, width, height] of [["phone", 402, 874], ["desktop", 1440, 1000]] as const) {

@@ -25,6 +25,8 @@ import {
 
 [展示頁](/showcase#chat)用這個元件演示一段完整對話：建議問題、思考、工具、提問、批准、背景工作、測驗、記憶與用量。下方預覽則用來切換固定狀態。兩者都是公開匯出的 `AgentChat`（`@yuhuanowo/yunui/ai`）：host 把自己的狀態對應到 `messages` 與 `composer`，並透過 `renderContent` 渲染 Markdown，元件不保存資料，也不執行模型。`AgentReply` 是同一個回覆主體的獨立版本，用於比較欄或對話紀錄以外的地方；`ChatSources` 是帶 `SourceFavicon` 的「N 個來源」控制項。請直接使用它，不要自行拼裝標題、訊息清單與輸入框。來源/模型清單和五種 agent 狀態都是本地文件 fixture；頁面不會送出訊息或工具請求。
 
+訊息的 `attachments` 在使用者訊息中畫在文字上方，在回覆中畫在文字下方。使用者訊息還接受 `mentions`（見 [ChatComposer](/docs/chat/chat-composer)）：`content` 是不含提及的文字，每個提及畫在它的 `at` 位置。
+
 <ComponentPreview
   compactPadding
   title="聊天工作區"

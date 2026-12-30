@@ -1570,6 +1570,16 @@ export const docs: DocEntry[] = [
     "audio player sound playback play pause seek waveform download tts asr media",
   ),
   pat(
+    "video-player",
+    { en: "Video Player", "zh-CN": "视频播放器", "zh-TW": "影片播放器" },
+    {
+      en: "A video with the library's own controls: seeking, volume, speed, captions, picture in picture, full screen and keys.",
+      "zh-CN": "带本库控件的视频：进度、音量、倍速、字幕、画中画、全屏与快捷键。",
+      "zh-TW": "帶本庫控制項的影片：進度、音量、倍速、字幕、子母畫面、全螢幕與快速鍵。",
+    },
+    "video player playback controls captions subtitles picture in picture fullscreen speed seek poster media",
+  ),
+  pat(
     "result-stage",
     { en: "ResultStage", "zh-CN": "ResultStage", "zh-TW": "ResultStage" },
     { en: "Where a generated result appears, through every state.", "zh-CN": "生成结果出现的地方，涵盖每一种状态。", "zh-TW": "生成結果出現的地方，涵蓋每一種狀態。" },
@@ -2462,6 +2472,7 @@ export const groups: DocGroup[] = [
       "patterns/hover-row",
       "patterns/trace-timeline",
       "patterns/audio-player",
+      "patterns/video-player",
       "patterns/media-gallery",
       "patterns/result-stage",
       "patterns/generation-workspace",

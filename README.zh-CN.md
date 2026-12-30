@@ -1,102 +1,60 @@
 # YunUI
 
 [![npm](https://img.shields.io/npm/v/@yuhuanowo/yunui.svg)](https://www.npmjs.com/package/@yuhuanowo/yunui)
-[![showcase & docs](https://img.shields.io/badge/展示与文档-ui.yuhuanstudio.com-111)](https://ui.yuhuanstudio.com)
+[![showcase & docs](https://img.shields.io/badge/showcase%20%26%20docs-ui.yuhuanstudio.com-111)](https://ui.yuhuanstudio.com)
 
 [English](./README.md) · **简体中文** · [繁體中文](./README.zh-TW.md)
 
-一套不喧哗的 React 19 + Tailwind v4 设计系统 —— 每个细节都被好好想过。
+为有 AI 的产品而做的 React 19 与 Tailwind v4 设计系统：从一颗按钮，到一整段和智能体的对话。安静的好看，安静的扎实。
 
-🔗 **在线展示与文档 → [ui.yuhuanstudio.com](https://ui.yuhuanstudio.com)**
-
-<p align="center">
-  <a href="https://ui.yuhuanstudio.com"><img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-light.png" alt="YunUI — 安静的好看，安静的扎实" width="100%"></a>
-</p>
+**[看所有组件](https://ui.yuhuanstudio.com/showcase)** · **[文档](https://ui.yuhuanstudio.com/docs)** · **[更新日志](https://ui.yuhuanstudio.com/changelog)**
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/showcase-light.png" alt="所有 YunUI 组件，尽在一页" width="49%">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-dark.png" alt="YunUI 纯黑主题" width="49%">
+  <a href="https://ui.yuhuanstudio.com"><img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/hero-light.png" alt="YunUI 首页" width="100%"></a>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/theming.png" alt="即时主题 — 12 套多色预设、24 套 OKLCH 色盘、令牌驱动特效" width="100%">
+  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/showcase-light.png" alt="展示页：所有组件都在同一页实际运行" width="49%">
+  <img src="https://raw.githubusercontent.com/YuhuanStudio/YunUI/main/assets/chat-dark.png" alt="深色主题的 AgentChat：智能体列计划、改文件、跑测试" width="49%">
 </p>
 
-改 YunUI 一处 → 发版 → 各项目升级版本号即可同步获得统一的 **设计 token、动画、组件**。已在 Yunxin 生产环境使用。
+## 有什么
 
-## 谁在使用
+- **一个组件就是一整段对话。** `AgentChat` 会画出思考、工具、提问、批准、来源、文件、版本与输入框；数据和模型留在你的应用里。
+- **智能体需要的零件**：计划、执行过程、变更对照、记忆、用量、带版本的产出、模型选择器，以及 900 多个 AI 供应商、模型与应用的图标。
+- **应用的其他部分也有**：从按钮到对话框、日期选择、树形列表、可选取与就地编辑的数据表、图表、媒体、应用外壳。
+- **一种样貌，颜色由你决定。** 没选之前是黑白，可换成 24 组配色；浅色、深色、纯黑。全部都是 CSS 变量。
+- **没有换不掉的东西**：每段文字都能用属性或你的翻译函数替换；链接、图片、路由由适配层接入。不绑 i18n 库，不发请求，不存数据。
+- **有称过。** 每次发版都会检查每个组件的体积上限，并在 Chromium 与 WebKit 上测试键盘操作与无障碍。
 
-YunUI 不是演示项目——它驱动着真实产品：
+所有组件都在[同一页](https://ui.yuhuanstudio.com/showcase)实际运行，也各有自己的[文档](https://ui.yuhuanstudio.com/docs)，提供英文、简体与繁体中文。
 
-- **[Yunxin](https://api.yuhuanstudio.com)** —— 统一的 LLM API 网关，一把密钥聚合 24+ 家供应商。YunUI 正是从中提取而来，每一个界面都跑在这些组件上。
-- **[Yunshu](https://github.com/YuhuanStudio/Yunshu)** —— 开源的、面向 Apple Silicon 的快速本地多模态推理引擎（原生语音对语音，全部在设备上运行）。其 web UI 基于 YunUI 构建。
-
-在用 YunUI 构建产品？欢迎提 PR 加到这里。
-
----
-
-## 安装
+## 开始
 
 ```bash
-npm i @yuhuanowo/yunui      # 或 pnpm add / yarn add
+npm i @yuhuanowo/yunui
 ```
 
-要求消费方使用 **React 19** 与 **Tailwind CSS v4**(peerDependencies)。
-
-如果导入 `@yuhuanowo/yunui/content`，还需在应用中安装该入口静态导入的渲染 peer：
-`react-markdown`、`remark-gfm`、`remark-math`、`rehype-raw`、
-`rehype-slug`、`katex` 和 `shiki`。`mermaid` 按需加载，只有渲染 Mermaid 图表时才需要。
-`yunui doctor` 会检查 content 样式接入，但不会检查这些渲染 peer 能否由宿主应用解析；
-请通过宿主项目构建验证。
-
-> 想让 import 保持短名 `yunui`?用包别名:
-> ```jsonc
-> // package.json
-> "dependencies": { "yunui": "npm:@yuhuanowo/yunui@^0.3.0" }
-> ```
-> 之后可用 `import { Button } from "yunui"`。别名安装时 CSS 也要用
-> `yunui/css`，扫描路径为 `node_modules/yunui/dist`；不会同时安装 scoped 路径。
-> 下方接入示例使用 canonical 包名。
-
-## Agent 接入
-
-此 checkout 已包含未发布的 agent 接入工具。安装提供 CLI 的版本后，通过项目包管理器执行 `yunui init --css src/app/globals.css`，再运行 `yunui doctor --strict` 和 `yunui audit --strict`。目前可用 `node scripts/yunui-cli.mjs` 测试。初始化保留现有 AGENTS.md／CLAUDE.md，加入 Codex／Claude 项目 skills，并计算正确的别名与 CSS 相对扫描路径。
-
-用 `yunui find`／`yunui info` 查询实际导出、props 和 installed declarations；`agent/recipes/` 提供直接 import 的 landing、dashboard、chat 组合。Doctor 检查接入，audit 检查控件来源和疑似重写 UI；仍需 host build、人工来源审查和渲染验证。
-
-## 接入(3 步)
-
-### 1. 引入设计系统样式
-
-在全局 CSS(如 `app/globals.css`):
+需要 **React 19** 与 **Tailwind CSS v4**。
 
 ```css
+/* app/globals.css */
 @import "tailwindcss";
 @import "@yuhuanowo/yunui/css";
-
-/* 关键:让 Tailwind v4 扫描 YunUI 产物里的内联工具类,否则组件会"没样式" */
-@source "../node_modules/@yuhuanowo/yunui/dist";
+@source "../node_modules/@yuhuanowo/yunui/dist"; /* 让 Tailwind 看得到样式；路径相对于这个文件 */
 ```
-
-> `@source` 路径以该 CSS 文件为基准,按你的项目结构调整。字体(Geist / JetBrains Mono)不打包,由消费方自行加载。
-
-### 2. 用组件
 
 ```tsx
-import { Button, Card, Dialog, DialogContent } from "@yuhuanowo/yunui";
+import { Button, Dialog, Picker } from "@yuhuanowo/yunui";
+import { DataTable, Sidebar } from "@yuhuanowo/yunui/patterns";
+import { AgentChat } from "@yuhuanowo/yunui/ai";
 
-export function Demo() {
-  return (
-    <Card hover className="p-6">
-      <Button variant="primary">Hello YunUI</Button>
-    </Card>
-  );
-}
+<AgentChat
+  messages={messages}                 {/* 你自己的状态 */}
+  composer={{ value, onChange: setValue, onSend: send, loading, onStop: stop }}
+/>
 ```
 
-### 3.(可选)注入框架适配器
-
-部分组件需要路由 / 图片 / i18n。在根布局用 `YunUIProvider` 注入你框架的实现:
+不用 Next.js 也一样。要接上你的框架，在最外层设置一次：
 
 ```tsx
 import { YunUIProvider } from "@yuhuanowo/yunui/adapters";
@@ -105,93 +63,113 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-<YunUIProvider
-  adapters={{
-    Link,
-    Image,
-    useRouter,
-    useT: (ns) => useTranslations(ns),
-  }}
->
-  {children}
-</YunUIProvider>;
+<YunUIProvider adapters={{ Link, Image, useRouter, useT: useTranslations }}>{children}</YunUIProvider>
 ```
 
-不注入时,YunUI 使用零依赖默认实现(`<a>` / `<img>` / identity 翻译)。
+没有设置时，会使用普通的 `<a>`、`<img>` 和英文。字体不包含在内。
 
----
+<details>
+<summary>Markdown、代码与图表（<code>yunui/content</code>）</summary>
+
+另外安装它用来渲染的包：`react-markdown remark-gfm remark-math rehype-raw rehype-slug katex shiki`；要画图表再加 `mermaid`（有图时才加载）。并引入 `@yuhuanowo/yunui/content.css` 与 `katex/dist/katex.min.css`。Markdown 里的 HTML 会经过清理，不安全的元素、属性和网址都会移除。
+</details>
+
+<details>
+<summary>想用短一点的名称</summary>
+
+在 `package.json` 写 `"yunui": "npm:@yuhuanowo/yunui@^0.3.0"`，就能用 `import { Button } from "yunui"`。样式改为 `yunui/css`，扫描的文件夹改为 `node_modules/yunui/dist`。
+</details>
 
 ## 入口
 
 | 入口 | 内容 |
 | --- | --- |
-| `@yuhuanowo/yunui` | 原子组件:Button / IconButton / Input / Textarea / Card / Badge / Dialog / Select / Slider / Progress / Tabs / Avatar / Tooltip / DropdownMenu / Skeleton / Spinner / PageLoader / EmptyState / Label,布局原语 Flex / Grid / Row / Column / Stack,数据展示 Table / Breadcrumb / Pagination,交互组件 Accordion / RadioGroup / Switch / Checkbox / Picker / Segmented / StateMessage / Combobox / CustomSelect / SegmentedSelect / NavTabs / Collapsible / Popover / Modal / Sheet / ConfirmModal / ThemeToggle,以及 ShinyButton / Marquee / BentoGrid / AnimatedNumber 与 MotionDiv·fadeIn·stagger 等动画预设 |
-| `@yuhuanowo/yunui/css` | 设计系统样式(token 变量、`@theme` 映射、`.btn`/`.card`/`.glass` 等全局类、动画 keyframes) |
-| `@yuhuanowo/yunui/adapters` | `YunUIProvider` / `useYunUI` 与适配器接口 |
-| `@yuhuanowo/yunui/patterns` | 页面级组件:FAQ、StatCard(`tone`/`inline`/`valueFirst` 变体)、BlogCard、CodeBlock、Sidebar、PageHeader、BackgroundEffects 等 |
-| `@yuhuanowo/yunui/content` | 内容渲染组件：`MarkdownRenderer`（GFM + KaTeX + Shiki + Mermaid + 提示框 + 惰性缩放图片）、`CodeBlock` / `InlineCode`、`CalloutBlock`、`MathRenderer`、`MermaidDiagram`、`ContentImage`、`ImageLightbox`。需安装上文列出的静态渲染 peer；Mermaid 按需加载。未知代码语言会回退为转义后的纯文本。 |
-| `@yuhuanowo/yunui/chat` | 插槽式聊天 UI：`ChatMessage`、`ChatMessageList`、`ChatComposer`、`ChatHeader`、`StreamingText`、`ContextCards` |
-| `@yuhuanowo/yunui/ai` | AI 产品域组件(prop 驱动,无 API 直连):ProviderIcon / ModelIcon / ModelTypeIcon、ModelCard、CapabilitySelector、Navbar、Footer、LanguageSwitcher、ThinkingBlock / AgentTimeline / ToolCall / ApprovalQuestion / ConnectRequest / CredentialSetup / UsageDialog、SelectionActions、DiffTable、IDBadge … |
+| `yunui` | 按钮、输入框、选择器、菜单、对话框、表格、树形列表、通知、版面、主题 hook |
+| `yunui/patterns` | 页面区块：数据表、侧栏、设置、记录、媒体、卡片 |
+| `yunui/ai` | 智能体：对话、时间轴、工具、批准、产出、模型、用量 |
+| `yunui/chat` | 消息、输入框、来源、流式文字、建议 |
+| `yunui/content` | Markdown、代码、公式、图表、看图 |
+| `yunui/voice` *（在 `main`，下一版推出）* | `AgentOrb`、实时通话、字幕 |
+| `yunui/workflow` | 有分支与运行状态的步骤画布 |
+| `yunui/charts` | 时间序列、柱状、环形、热力图 |
+| `yunui/conversations` | 对话列表的数据存放 |
+| `yunui/adapters` | `YunUIProvider` 与 `missingMessages` |
 
-**工具 / hooks**(从 `@yuhuanowo/yunui` 导出):`cn`、`toast` / `Toaster`(基于 sonner)、`MotionDiv` / `MotionSpan` / `fadeIn` / `staggerContainer` / `staggerItem`、`useEscapeKey` / `useBodyScrollLock` / `useModalBehavior`。
+只要其中一样时，还有更小的入口：`/pickers`、`/model`、`/model-card`、`/language`、`/code`、`/motion`、`/theme`。
 
-> **`yunui/ai` 图标素材随 npm 包发布在 `icons/`，但不在 JavaScript bundle 中；默认通过 jsDelivr 提供。** `ProviderIcon` / `ModelIcon` / `ModelAvatar` / `ModelCard` 从 `iconBasePath` 下的 `/providers/*.png`、`/models/*.png` 加载图标，默认使用 `https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.3/icons`。消费方也可自行托管包内的 `icons/` 并配置 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。单个自定义图标 URL 通过组件 `iconUrl` prop 传入,原样使用。
->
-> 同样,`./_deferred/ai-search`(文档 AI 搜索)**未导出** —— 它绑定 `@ai-sdk/react` + 聊天栈,是产品功能而非通用组件,导出会给库强加 ai-sdk peer 依赖。
+### 一个组件多重
 
----
+以下是每个组件的上限，压缩后（gzip），包含它引入的一切，不含 React。菜单、查看器等不常用的部分需要时才加载，不计在内。
 
-Markdown 渲染器会清理原始 HTML，同时保留受支持的 GFM 功能；危险元素和属性会被移除，改写后的 URL 也会经过安全协议过滤。这是输入清理措施，不代表任意内容都绝对安全。另外，Markdown 渲染器可选接收 `linkOrigin`，让 SSR 与浏览器以相同 origin 判断绝对链接是否站内。不传时，绝对 HTTP(S) 与协议相对链接视为外链，相对链接仍视为站内。`ImageLightbox` 可用 `label` 设置无障碍名称（默认取图片 alt 或内容翻译）；它会限制焦点、声明模态对话框并锁定背景滚动。
+| 组件 | 最多 |
+| --- | --- |
+| `Button` | 12 KB |
+| `Input` | 13.25 KB |
+| `Dialog` | 4 KB |
+| `Sidebar` | 17.75 KB |
+| `DataTable` | 30.5 KB |
+| `ChatComposer` | 64.5 KB |
+| `AgentChat` | 95 KB |
+| `MarkdownRenderer` | 113 KB |
+
+它们大部分是共用的，同时用两个不会是相加的重量。
 
 ## 主题
 
-三套主题,通过根元素 class 切换(配合 `next-themes`):`light`(默认 `:root`)、`.dark`、`.true-black`(OLED)。
+在 `<html>` 加上 `dark` 或 `true-black`（`next-themes` 会处理）。换颜色只要一行：
 
-## 同步流程(改一处,各项目同步)
+```tsx
+import { applyTheme } from "@yuhuanowo/yunui/theme";
 
-```bash
-# 在 YunUI:改代码 → 升 package.json 版本号 → 提交
-git tag v0.3.0 && git push origin v0.3.0
-# ↑ 推 tag 触发 GitHub Actions，它只负责发布：请先在本机跑 `pnpm check:release`
-#   (tokenless OIDC trusted publishing + provenance,无需本地发布/OTP)
-
-# 在消费项目:
-pnpm up @yuhuanowo/yunui
+applyTheme({ accentSource: "brand", brand: "violet" });
 ```
 
-> 发布走 GitHub Actions(`.github/workflows/release.yml`)。一次性设置:在
-> npmjs.com 的包 Settings → Trusted Publisher 里添加 GitHub Actions
-> (repo `YuhuanStudio/YunUI`,workflow `release.yml`)。**不需要任何 npm token。**
+配色、预设组合与变量请看[主题](https://ui.yuhuanstudio.com/docs/theming)。
 
-## 开发
+## 文字
+
+每段文字没有翻译时显示英文。`missingMessages` 和 `yunui messages` 会告诉你还缺哪些。请看[工具](https://ui.yuhuanstudio.com/docs/utilities)。
+
+## 模型与供应商图标
+
+默认从 jsDelivr 加载，不必设置。要离线使用时，用 `yunui icons` 复制一份，并在 provider 设置 `iconBasePath: "/icons"`。不认识的名称会画出字母，不会出现破图。
+
+## 给写代码的智能体
+
+包里自带一份导出目录与属性，还有能查询它的命令。智能体可以先查有什么，不必用猜的，也不会重造一次。
+
+```bash
+npx yunui init --css app/globals.css   # 在你的项目加入 Codex 与 Claude 的规则
+npx yunui find composer                # 有哪些
+npx yunui info ./chat/ChatComposer     # 怎么引入、确切的属性
+npx yunui doctor --strict              # 接得对不对
+npx yunui audit                        # 哪些其实库里已经有
+npx yunui messages messages/zh.json    # 哪些文字还没翻译
+npx yunui icons public/icons           # 图标，供自行托管
+```
+
+## 谁在用
+
+- **[Yunxin](https://api.yuhuanstudio.com)**：一组 API，接上二十多家模型供应商。YunUI 就是从它抽出来的。
+- **[Yunshu](https://github.com/YuhuanStudio/Yunshu)**：Apple 芯片上的本地多模态推理引擎，开源。
+
+你也在用？欢迎开 pull request。
+
+## 版本
+
+0.3 每天都在实际使用。新东西以 0.3 的修订版推出，改了什么、为什么改都写在[更新日志](CHANGELOG.md)。`main` 可能比 npm 新。
+
+## 参与开发
 
 ```bash
 pnpm install
-pnpm dev        # tsup watch(配合 site/ 实时预览)
-pnpm build      # 产出 dist/
-pnpm typecheck
-pnpm test
+pnpm dev              # 库与网站，实时更新，端口 3000
+pnpm test             # 单元测试
+pnpm check:release    # 发版需要的所有检查，在本机运行（Node 22）
 ```
 
-展示站在 `site/`(Next 16 + Tailwind v4):`pnpm --filter yunui-site dev`。
+`src/` 与 `styles/` 是库，`dist/` 是已提交的构建结果，`site/` 是文档与展示，`agent/` 是目录与指引。[ARCHITECTURE.md](ARCHITECTURE.md) 说明分层与适配层，[CONTRIBUTING.md](CONTRIBUTING.md) 说明怎么新增组件。
 
-## 贡献 / 加新组件
-
-完整规范见 **[CONTRIBUTING.md](./CONTRIBUTING.md)**。最容易踩的一条:**组件不内置文案 / 不绑定 i18n 库**。需要显示文字的组件必须走 adapter,不要 import next-intl,也不要硬写字符串:
-
-```tsx
-import { useYunUI } from "../adapters/context";
-
-export function Thing() {
-  const t = useYunUI().useT("thing");   // 命名空间
-  return <button>{t("submit")}</button>; // key,不是字面量
-}
-```
-
-- 不注入 provider 时 `useT` 直接返回 key(组件照样渲染,展示站也是这样跑的)。
-- 真正的翻译文案加到**消费方**(如 Yunxin `messages/{en,zh-CN,zh-TW}.json`),不放 YunUI。
-- 同理:路由/图片走 `useYunUI().Link/Image/useRouter`(别用 `next/*`);业务数据走 **props**(别在组件里 `useBranding`/`fetch`/`localStorage`)。
-
-## License
+## 许可
 
 Apache-2.0 © YuhuanStudio

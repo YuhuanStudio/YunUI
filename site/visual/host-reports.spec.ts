@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -178,7 +178,7 @@ test("initials and the +N chip can be read in every theme", async ({ page }) => 
 test("a press in the sidebar chooses a row; it closes a drawer and never a sidebar that stands beside the page", async ({ page }) => {
     for (const [width, collapses] of [[1440, false], [390, true]] as const) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto("/showcase");
+        await page.goto("/showcase#sidebar-with-collapse");
         // by address, not by role: a shut drawer is out of the accessibility tree
         const link = page.locator('a.nav-item[href="#playground"]');
         const bar = page.locator("aside, nav").filter({ has: link }).last();

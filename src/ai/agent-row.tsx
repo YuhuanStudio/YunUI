@@ -146,12 +146,12 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
  * What a row opens: it follows its content's height, and closed content leaves the tab order. The content is not
  * built until the first opening (a transcript held every collapsed thought, output and diff), and stays after.
  */
-export function AgentDisclosure({ id, open, children }: { id?: string; open: boolean; children: ReactNode }) {
+export function AgentDisclosure({ id, open, keep, children }: { id?: string; open: boolean; /** Build the content while closed too. */ keep?: boolean; children: ReactNode }) {
     const [opened, setOpened] = useState(open);
     if (open && !opened) setOpened(true);
     return (
         <div id={id} data-open={open} aria-hidden={!open} inert={!open} className="yunui-disclosure min-w-0">
-            <div className="min-h-0 overflow-hidden">{open || opened ? children : null}</div>
+            <div className="min-h-0 overflow-hidden">{open || opened || keep ? children : null}</div>
         </div>
     );
 }
