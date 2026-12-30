@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { StateMessage } from "./state-message";
+import { StateMessage, type StateMessageProps } from "./state-message";
 
-interface EmptyStateProps {
+interface EmptyStateProps extends Pick<StateMessageProps, "details" | "detailsLabels"> {
     /** Icon shown in a tile above the title. */
     icon?: ReactNode;
     /** Heading text. In the `inline` size this is the message itself. */
@@ -23,7 +23,7 @@ interface EmptyStateProps {
 }
 
 /** `StateMessage` for "nothing here". */
-export function EmptyState({ icon, title, description, action, size = "default", className }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, size = "default", className, details, detailsLabels }: EmptyStateProps) {
     const compact = size === "compact";
     return (
         <StateMessage
@@ -33,6 +33,8 @@ export function EmptyState({ icon, title, description, action, size = "default",
             title={title}
             description={description}
             action={action}
+            details={details}
+            detailsLabels={detailsLabels}
             className={cn(compact && "mx-0 max-w-none items-start justify-start gap-2 p-0 text-left", size === "inline" && "[--state-width:28rem]", size === "line" && "min-h-7 justify-start px-0 py-1 text-start [--state-width:100%]", className)}
         />
     );

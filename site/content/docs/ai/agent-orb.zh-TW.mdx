@@ -1,0 +1,81 @@
+沒有文字可看的時候，這就是智能體本身：一片圓形的小方格，光在上面移動。它是平的，沒有臉，也不會重複自己。
+
+## 匯入
+
+```tsx
+import { AgentOrb } from "@yuhuanowo/yunui/voice";
+```
+
+## 狀態
+
+<ComponentPreview title="AgentOrb">
+  <AgentOrbDemo />
+</ComponentPreview>
+
+`state` 是它正在做的事。每個狀態有好幾種動作，大約七秒換一種（`hold`）；有人說話時只在停頓才換。用 ref 播放 `moment`，也就是發生一次就過去的反應：`insight`、`done`、`noticed`、`interrupted`、`refused`、`arrived`。
+
+`callState({ connection, muted, userSpeaking, agentSpeaking, busy, waiting })` 會從同時成立的多件事裡，給出該顯示的那一個狀態。
+
+## 聲音
+
+`level` 可以是每個畫面都會被詢問的函式（0 到 1），也可以是要聽的對象：`MediaStream`、播放中的 `<audio>`、`AnalyserNode`。只有 `hearing` 和 `speaking` 時才會聽；`level={{ hearing: microphone, speaking: player }}` 讓兩邊各用各的。`audioLevel(source)` 是同一個讀取器，可以自己用。
+
+<ComponentPreview title="你的麥克風">
+  <AgentOrbMicrophoneDemo />
+</ComponentPreview>
+
+## 是誰的
+
+紋路像晶體一樣長出來，怎麼長由 `seed` 決定。給一個名字，例如模型 id，它在任何地方都長得一樣。
+
+<ComponentPreview title="種子">
+  <AgentOrbSeedsDemo />
+</ComponentPreview>
+
+## 每一個方格
+
+用 ref 可以讀寫單一方格：`grid()`、`cellAt(column, row)`、`cellFrom(clientX, clientY)`、`lights()`、`set(column, row, light | { light, color } | null)`、`paint(fn)`、`show(picture, options)`、`clear()`。圖案可以是幾行文字（一個字元一格）、圖片、canvas，或加上 `live` 的影片。`paint` 和 `show` 會柔和地出現與離開，並回傳收回的方法。`across` 固定格數。
+
+<ComponentPreview title="方格">
+  <AgentOrbPixelsDemo />
+</ComponentPreview>
+
+```tsx
+const orb = useRef<AgentOrbHandle>(null);
+orb.current.set(12, 4, { light: 1, color: "tomato" });
+orb.current.show(["#.#", ".#."], { seconds: 3 });
+orb.current.paint((cell, frame, under) => (cell.row > 20 ? 0.8 : undefined));
+```
+
+## 自己的動作
+
+動作是一個函式：給它一個方格和一個時刻，回傳亮度。內建動作由 `crystal`、`water`、`weather`、`bell`、`ridge`、`lit`、`smooth` 組成；`orbMoves` 依名稱收錄它們。
+
+<ComponentPreview title="自己的動作">
+  <AgentOrbCustomDemo />
+</ComponentPreview>
+
+```tsx
+const pulse: OrbMove = (cell, frame) => 0.9 * bell(cell.d - (frame.t * 0.35) % 1.2, 0.12) * lit(crystal(cell, frame, 9, 0.4), 1.6);
+<AgentOrb state="working" moves={{ working: [pulse, "crystal"] }} />
+```
+
+## 所有動作
+
+<ComponentPreview title="動作">
+  <AgentOrbMovesDemo />
+</ComponentPreview>
+
+## 尺寸與顏色
+
+<ComponentPreview title="尺寸">
+  <AgentOrbSizesDemo />
+</ComponentPreview>
+
+`tone="prism"` 透出一點顏色（`--orb-1` 到 `--orb-8`），`ink` 用文字的墨色，`brand` 用品牌色；也可以給一組自己的 CSS 顏色。
+
+離開畫面時它會休息。開啟減少動態效果時，紋路靜止，只有亮度回應聲音。不用 React 時，`createOrb(canvas, read)` 畫的是同一個。
+
+## 屬性
+
+<PropsTable name="AgentOrb" />

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { onScreen, ticker } from "../live/ticker";
+import { audioLevel } from "../lib/audio-level";
 import { cn } from "../lib/cn";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 
@@ -53,28 +54,6 @@ function barPath(peaks: readonly number[], count: number, offset = 0): string {
     return d;
 }
 
-/** How loud a stream is right now, for `live`. */
-function meter(stream: MediaStream): { read: () => number; stop: () => void } {
-    if (typeof AudioContext === "undefined") return { read: () => 0, stop: () => {} };
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 1024;
-    context.createMediaStreamSource(stream).connect(analyser);
-    const samples = new Uint8Array(analyser.fftSize);
-    return {
-        read: () => {
-            // a context made without a press starts suspended
-            if (context.state === "suspended") void context.resume();
-            analyser.getByteTimeDomainData(samples);
-            let sum = 0;
-            for (const sample of samples) sum += ((sample - 128) / 128) ** 2;
-            // speech sits low in the range: the root makes it visible without clipping a shout
-            return Math.min(1, Math.sqrt(Math.sqrt(sum / samples.length)) * 1.4 - 0.1);
-        },
-        stop: () => void context.close(),
-    };
-}
-
 export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, step = 0.05, className }: WaveformProps) {
     const box = useRef<HTMLDivElement>(null);
     const rest = useRef<SVGPathElement>(null);
@@ -117,7 +96,7 @@ export function Waveform({ peaks, progress = 0, onSeek, live, label, valueText, 
     const stream = typeof live === "function" ? null : live;
     useEffect(() => {
         if (!recording) return;
-        const metered = stream ? meter(stream) : null;
+        const metered = stream ? audioLevel(stream) : null;
         const levels: number[] = [];
         let last = -Infinity;
         let seen = true;

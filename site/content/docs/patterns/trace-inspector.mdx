@@ -1,0 +1,41 @@
+import { TraceInspector } from "yunui/patterns";
+
+**TraceInspector** is the details of one request: its state and name, one plain sentence, its figures, a timeline of where the time went, and sections that open. It draws no surface and lays itself out by its own width, so it is the same in a side panel, a `Sheet` and a page. It is built from `Figure`, `TraceTimeline` and `IDBadge`; rows of names and values go into a section as a [`DetailList`](/docs/patterns/detail-row).
+
+## Import
+
+```tsx
+import { TraceInspector } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+`loading` and `error` keep the head, so stepping with `onPrevious` and `onNext` does not jump. A section with the same `key` stays open from one request to the next.
+
+<ComponentPreview title="TraceInspector">
+  <TraceInspector
+    className="w-full max-w-xl"
+    status={{ label: "Completed", tone: "success" }}
+    title="Chat completion"
+    id="req_8f2c91a0d4e74b21"
+    summary="Most of the time went to decoding the answer."
+    figures={[
+      { label: "Total", value: "4.2", unit: "s" },
+      { label: "First token", value: "1.8", unit: "s" },
+      { label: "Decode", value: "42", unit: "tok/s" },
+    ]}
+    spans={[
+      { id: "q", track: "Queue", start: 0, end: 200, label: "queued", tone: "neutral" },
+      { id: "p", track: "GPU", start: 200, end: 1800, label: "prefill", tone: "info" },
+      { id: "d", track: "GPU", start: 1800, end: 4200, label: "decode", tone: "success" },
+    ]}
+    sections={[
+      { key: "prompt", title: "Prompt", content: "Say hello.", defaultOpen: true },
+      { key: "reply", title: "Response", content: "Hello." },
+    ]}
+  />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="TraceInspector" />

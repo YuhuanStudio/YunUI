@@ -1,0 +1,41 @@
+import { TraceInspector } from "yunui/patterns";
+
+**TraceInspector** 是單一請求的詳情：狀態與名稱、一句直白的說明、幾個數值、時間花在哪裡的時間軸，以及可展開的分區。它不畫自己的底框，依自身寬度排版，所以在側欄、`Sheet` 和整頁裡都一樣。它由 `Figure`、`TraceTimeline` 和 `IDBadge` 組成；名稱與值的清單以 [`DetailList`](/docs/patterns/detail-row) 放進某個分區。
+
+## 匯入
+
+```tsx
+import { TraceInspector } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+`loading` 和 `error` 時標題區保留，因此用 `onPrevious`、`onNext` 切換時不會跳動。`key` 相同的分區在切換請求後仍保持展開。
+
+<ComponentPreview title="TraceInspector">
+  <TraceInspector
+    className="w-full max-w-xl"
+    status={{ label: "Completed", tone: "success" }}
+    title="Chat completion"
+    id="req_8f2c91a0d4e74b21"
+    summary="Most of the time went to decoding the answer."
+    figures={[
+      { label: "Total", value: "4.2", unit: "s" },
+      { label: "First token", value: "1.8", unit: "s" },
+      { label: "Decode", value: "42", unit: "tok/s" },
+    ]}
+    spans={[
+      { id: "q", track: "Queue", start: 0, end: 200, label: "queued", tone: "neutral" },
+      { id: "p", track: "GPU", start: 200, end: 1800, label: "prefill", tone: "info" },
+      { id: "d", track: "GPU", start: 1800, end: 4200, label: "decode", tone: "success" },
+    ]}
+    sections={[
+      { key: "prompt", title: "Prompt", content: "Say hello.", defaultOpen: true },
+      { key: "reply", title: "Response", content: "Hello." },
+    ]}
+  />
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="TraceInspector" />

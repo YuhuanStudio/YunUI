@@ -38,6 +38,14 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
 
 A picture with a `url` is fetched by the browser as it nears the view. Where the address itself has to be asked for, `loadSrc(item)` is called only when the tile nears the view, and its room is held meanwhile. `viewToggle={false}` removes the grid and list switch.
 
+## Written results
+
+`kind: "text"` is a transcript or a reading: a row with `prompt` as its title, the first lines of `text`, and copy. With `onPreview` a press reopens it, and `activeId` puts the short line beside the open one.
+
+<ComponentPreview title="Text results">
+  <GalleryTextDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="MediaGallery" />

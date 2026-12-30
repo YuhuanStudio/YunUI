@@ -11,6 +11,7 @@ import { NavStateIndicator } from "./nav-state-indicator";
 import { cn } from "../lib/cn";
 import { nameWhenCut } from "../lib/name-when-cut";
 import { useSlidingPill } from "../lib/use-sliding-pill";
+import type { SidebarSection } from "./sidebar-section";
 
 export interface SidebarNavItem {
     /** Link text. */
@@ -30,14 +31,7 @@ export interface SidebarNavItem {
     defaultOpen?: boolean;
 }
 
-export interface SidebarSection {
-    /** Optional section heading. */
-    title?: string;
-    /** Nav items in this section. */
-    items: SidebarNavItem[];
-    /** A button beside the heading ("New project"). A 24px icon button keeps the heading's height. */
-    action?: ReactNode;
-}
+export type { SidebarSection };
 
 export interface SidebarProps {
     /** Brand name shown next to the logo. */
@@ -101,6 +95,12 @@ export interface SidebarProps {
     header?: ReactNode;
     /** Replaces generated sections with custom dynamic Sidebar content. */
     children?: ReactNode;
+    /**
+     * A page's own list (`SidebarSection` and rows), under the navigation and scrolling with it. Hidden in the rail.
+     */
+    content?: ReactNode;
+    /** `replace` puts `content` in the navigation's place; the rail still shows the navigation. @defaultValue "below" */
+    contentPlacement?: "below" | "replace";
     /** Additional shell classes. */
     className?: string;
     /** Landmark role for custom application layouts. */
@@ -162,6 +162,8 @@ export function Sidebar({
     layout = "fixed",
     header,
     children,
+    content: own,
+    contentPlacement = "below",
     className,
     role = "navigation",
     ariaLabel = "Main navigation",
@@ -437,7 +439,7 @@ export function Sidebar({
                             ))}
                         </div>
                     ) : (
-                    sections.map((section, i) => (
+                    (own != null && contentPlacement === "replace" && !narrowed ? [] : sections).map((section, i) => (
                         <div key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-2")}>
                             {/* the heading starts where the rows' text does */}
                             {section.action != null ? (
@@ -450,6 +452,9 @@ export function Sidebar({
                             {section.items.map((item) => renderItem(item))}
                         </div>
                     )))}
+                    {own != null && !loading && (
+                        <div data-yunui="sidebar-content" className={cn("yunui-rail-full relative", contentPlacement === "below" && "mt-2")}>{own}</div>
+                    )}
                 </Inner>}
 
                 {/* Footer slot */}

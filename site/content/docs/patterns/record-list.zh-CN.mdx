@@ -1,0 +1,51 @@
+import { RecordList, RecordRow } from "yunui/patterns";
+import { StatusIndicator } from "yunui";
+import { KeyRound, Server } from "lucide-react";
+
+**RecordList** 和 **RecordRow** 用来列出密钥、设备、任务这类记录。每一行说明这条记录是什么，可以带自己的按钮，也能原地展开。可按的是标题（`href` 时是链接，`onSelect` 时是按钮，只有 `detail` 时是展开开关），它的点击区盖住整行标题部分，所以其他按钮在它旁边，不会嵌在里面。
+
+## 导入
+
+```tsx
+import { RecordList, RecordRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+`selected` 和 `running` 在左侧画出短线。列表窄时 `meta` 排到标题下面，操作仍与标题同行。`actionsReveal="hover"` 让操作在指向或聚焦前隐藏；触控屏上始终显示。
+
+<ComponentPreview title="RecordList">
+  <RecordList surface="card" className="w-full max-w-xl" aria-label="Keys">
+    <RecordRow
+      icon={<KeyRound />}
+      title="Continuous integration"
+      badges={<StatusIndicator status="online">Active</StatusIndicator>}
+      meta="2 min ago"
+      description="sk-9f2…a81c"
+      detail="Limit 60 requests a minute."
+      selected
+    />
+    <RecordRow icon={<Server />} title="Nightly batch" meta="4 min" running />
+    <RecordRow icon={<Server />} title="Retired laptop" meta="last March" href="#" disabled />
+  </RecordList>
+</ComponentPreview>
+
+## 该用哪一种行
+
+- 有自己按钮或详情的记录：`RecordRow`。
+- 只是通往某处：[`LinkRow`](/docs/patterns/link-row)。
+- 从列表里挑一个结果：`ListItem`。
+- 标签配一个控件：[`SettingRow`](/docs/patterns/setting-row)。
+- 已绑定的登录方式：[`ConnectedAccountRow`](/docs/patterns/connected-account-row)。
+
+放进卡片时保持默认（`surface="plain"`）；单独使用时用 `surface="card"`。
+
+## 属性
+
+### RecordList
+
+<PropsTable name="RecordList" />
+
+### RecordRow
+
+<PropsTable name="RecordRow" />

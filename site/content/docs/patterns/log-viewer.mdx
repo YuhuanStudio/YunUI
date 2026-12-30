@@ -1,0 +1,35 @@
+import { LogViewer } from "yunui/patterns";
+
+**LogViewer** shows the lines of a running thing. Levels are filters with counts, search marks matches and steps between them, the view follows the newest line until the reader scrolls up, and pause holds the view while lines keep arriving. Only the blocks near the view are in the page, so it holds tens of thousands of lines.
+
+## Import
+
+```tsx
+import { LogViewer } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+Give a new array when the lines change and keep each `id` stable. ANSI colours are drawn. A line with `data` opens it underneath. `time` may be text you have written, or a `Date` or milliseconds, written by `formatTime`. Every word has a replacement in `labels`.
+
+<ComponentPreview title="LogViewer">
+  <LogViewer
+    className="w-full"
+    heightClass="h-56"
+    lines={[
+      { id: 1, time: "12:00:00.104", level: "info", source: "http", text: "listening on 8000" },
+      { id: 2, time: "12:00:00.982", level: "debug", source: "engine", text: "warming the cache" },
+      { id: 3, time: "12:00:02.310", level: "warn", source: "engine", text: "memory is \u001b[33m82%\u001b[0m used" },
+      { id: 4, time: "12:00:03.551", level: "error", source: "http", text: "request failed", data: { status: 503, request: "req_8f2c" } },
+      { id: 5, time: "12:00:04.020", level: "info", source: "http", text: "retry succeeded" },
+    ]}
+  />
+</ComponentPreview>
+
+## Keeping it short
+
+The host owns the lines. For a stream that never ends, keep a ring of the newest ones (`lines.slice(-50000)`). `following`, `paused`, `wrap`, `query` and `levelFilter` can each be held by the host. `toolbar` takes its own controls, such as a download.
+
+## Props
+
+<PropsTable name="LogViewer" />

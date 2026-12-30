@@ -1,0 +1,19 @@
+生成任务的页面：`controls` 在开头一侧，`stage` 在旁边，`history` 在结果下方，`primaryAction` 始终够得着。它依自身宽度排版：窄于 48rem 时结果在前、设置可收起、主要按钮固定在底部安全区之上。收起时设置仍保留在页面中。`resizable` 在两栏之间加上拖动手柄。
+
+## 引入
+
+```tsx
+import { GenerationWorkspace, ResultStage } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="GenerationWorkspace">
+  <GenerationWorkspaceDemo />
+</ComponentPreview>
+
+窄屏上结果在前只是视觉摆放：在页面结构和键盘顺序中，设置仍在前。
+
+## 属性
+
+<PropsTable name="GenerationWorkspace" />

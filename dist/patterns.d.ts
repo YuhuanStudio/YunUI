@@ -1,10 +1,10 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes, Ref, MouseEvent, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, Ref, MouseEvent, RefObject, CSSProperties, ButtonHTMLAttributes, LiHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-CPEYKppD.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
+import { S as StateMessageProps, E as ErrorDetailsLabels, W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-CapV9upz.js';
+export { I as IconTile, b as IconTileProps } from './pager-CapV9upz.js';
 import { M as MediaAction } from './media-action-DorqQds0.js';
-import { W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-DNLbDZ01.js';
-export { I as IconTile, b as IconTileProps } from './pager-DNLbDZ01.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
@@ -197,6 +197,132 @@ interface CategoryFilterProps {
 /** One row of `Chip`s: every category, and "all" first. */
 declare function CategoryFilter({ categories, selectedCategory, onSelect, allLabel }: CategoryFilterProps): React$1.JSX.Element;
 
+type ActionBarTone = "neutral" | "warning" | "error";
+/** What is chosen, for a bar that acts on it: the count, "Select all" and "Clear" stand before the actions. */
+interface ActionBarSelection {
+    count: number;
+    /** How many could be chosen. "Select all" goes once all of them are. */
+    total?: number;
+    /** Without it there is no "Select all". */
+    onSelectAll?: () => void;
+    onClear: () => void;
+    /** The same words and keys as `DataTable`'s labels, so one object can serve both. */
+    labels?: {
+        selected?: (count: number) => string;
+        selectAll?: string;
+        clear?: string;
+    };
+}
+interface ActionBarProps {
+    /** Shown, or away with its room kept. @defaultValue true, or `selection.count > 0` with `selection` */
+    open?: boolean;
+    /**
+     * The bar of a selection, e.g. for a `DataTable` with `bulkBar="none"`. The count is read out unless
+     * `announcement` says something else.
+     */
+    selection?: ActionBarSelection;
+    /** What the bar says. */
+    children?: ReactNode;
+    /** Buttons at the end. */
+    actions?: ReactNode;
+    /** Colour of the dot before the words; no dot without it. */
+    tone?: ActionBarTone;
+    /** What is read out, politely, when it changes. */
+    announcement?: string;
+    /** Name of the group. @defaultValue "Actions" */
+    ariaLabel?: string;
+    className?: string;
+}
+declare function ActionBar({ open: asked, selection, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps): React$1.JSX.Element;
+interface UnsavedBarLabels {
+    unsaved?: (count: number) => string;
+    /** When no count is given. */
+    unsavedChanges?: string;
+    save?: string;
+    discard?: string;
+    saving?: string;
+    saved?: string;
+    retry?: string;
+    /** Name of the group. */
+    bar?: string;
+}
+interface UnsavedBarProps {
+    /** There is something unsaved. @defaultValue `count > 0` or a non-empty `changes` */
+    open?: boolean;
+    /** How many things are unsaved. @defaultValue `changes.length` */
+    count?: number;
+    /** Names of what is unsaved, listed after the count. */
+    changes?: string[];
+    onSave: () => void;
+    onDiscard: () => void;
+    saving?: boolean;
+    /** Why the last save failed; the save button offers to try again. */
+    error?: ReactNode;
+    /** More buttons, between Discard and Save: a preview of what would change, say. Use `size="sm"`. */
+    actions?: ReactNode;
+    /** Save is off, e.g. while a field is wrong. */
+    saveDisabled?: boolean;
+    /** Ask the browser to confirm leaving the page while something is unsaved. */
+    guard?: boolean;
+    labels?: UnsavedBarLabels;
+    className?: string;
+}
+/** Says what is unsaved, with Save and Discard, at the foot of a form. */
+declare function UnsavedBar({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, actions, labels, className }: UnsavedBarProps): React$1.JSX.Element;
+
+interface SidebarSectionProps {
+    /** The heading. */
+    title: React$1.ReactNode;
+    /** A button beside the heading. A 24px icon button keeps the heading's height. */
+    action?: React$1.ReactNode;
+    /** Said in small quiet words when there are no rows. */
+    empty?: React$1.ReactNode;
+    /** The rows. */
+    children?: React$1.ReactNode;
+    /** The heading folds and unfolds the rows. @defaultValue false */
+    collapsible?: boolean;
+    /** Unfolded, when the host holds it. */
+    open?: boolean;
+    /** @defaultValue true */
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** While given, it stands where the heading was: a `SidebarSelectBar`. The rows stay unfolded. */
+    selectBar?: React$1.ReactNode;
+    className?: string;
+}
+/** A group of the Sidebar's `sections`. The component of the same name draws such a group around rows of your own. */
+interface SidebarSection {
+    /** Optional section heading. */
+    title?: string;
+    /** Nav items in this section. */
+    items: SidebarNavItem[];
+    /** A button beside the heading ("New project"). A 24px icon button keeps the heading's height. */
+    action?: React$1.ReactNode;
+}
+declare function SidebarSection({ title, action, empty, children, collapsible, open: asked, defaultOpen, onOpenChange, selectBar, className }: SidebarSectionProps): React$1.JSX.Element;
+interface SidebarSelectBarProps {
+    /** How many are chosen. */
+    count: number;
+    /** How many could be. "Select all" goes once all of them are. */
+    total?: number;
+    /** Without it there is no "Select all". */
+    onSelectAll?: () => void;
+    /** Choosing is over; Escape in the section does the same. */
+    onDone: () => void;
+    /** A delete button, off while nothing is chosen. */
+    onDelete?: () => void;
+    /** More actions on the chosen rows, before delete: `IconButton size="sm"` or the like. */
+    actions?: React$1.ReactNode;
+    /** `selected` and `selectAll` as in `ActionBar`'s selection, so one object serves both. `bar` names the group. */
+    labels?: ActionBarSelection["labels"] & {
+        done?: string;
+        delete?: string;
+        bar?: string;
+    };
+    className?: string;
+}
+declare function SidebarSelectBar({ count, total, onSelectAll, onDone, onDelete, actions, labels, className }: SidebarSelectBarProps): React$1.JSX.Element;
+
 interface SidebarNavItem {
     /** Link text. */
     label: string;
@@ -214,14 +340,7 @@ interface SidebarNavItem {
     /** A folder that starts open. One that holds the current page does already. */
     defaultOpen?: boolean;
 }
-interface SidebarSection {
-    /** Optional section heading. */
-    title?: string;
-    /** Nav items in this section. */
-    items: SidebarNavItem[];
-    /** A button beside the heading ("New project"). A 24px icon button keeps the heading's height. */
-    action?: ReactNode;
-}
+
 interface SidebarProps {
     /** Brand name shown next to the logo. */
     appName: string;
@@ -284,6 +403,12 @@ interface SidebarProps {
     header?: ReactNode;
     /** Replaces generated sections with custom dynamic Sidebar content. */
     children?: ReactNode;
+    /**
+     * A page's own list (`SidebarSection` and rows), under the navigation and scrolling with it. Hidden in the rail.
+     */
+    content?: ReactNode;
+    /** `replace` puts `content` in the navigation's place; the rail still shows the navigation. @defaultValue "below" */
+    contentPlacement?: "below" | "replace";
     /** Additional shell classes. */
     className?: string;
     /** Landmark role for custom application layouts. */
@@ -292,7 +417,7 @@ interface SidebarProps {
     ariaLabel?: string;
 }
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
-declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, openItems, onOpenItemsChange, foldStorageKey, hiddenLabel, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
+declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, openItems, onOpenItemsChange, foldStorageKey, hiddenLabel, layout, header, children, content: own, contentPlacement, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
 
 /** One action of a `PageHeader` whose `actions` is a list. */
 interface PageHeaderAction {
@@ -364,7 +489,7 @@ interface PageLoadingStateProps {
 }
 /** `StateMessage` for a page or panel that is loading. */
 declare function PageLoadingState({ message, compact }: PageLoadingStateProps): React$1.JSX.Element;
-interface PageErrorStateProps {
+interface PageErrorStateProps extends Pick<StateMessageProps, "details" | "detailsLabels"> {
     /** Error message to display. */
     message: string;
     /** When provided, shows a retry button that calls this. */
@@ -375,7 +500,7 @@ interface PageErrorStateProps {
     compact?: boolean;
 }
 /** `StateMessage` for a page or panel that failed, with an optional retry. */
-declare function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps): React$1.JSX.Element;
+declare function PageErrorState({ message, onRetry, retryLabel, compact, details, detailsLabels }: PageErrorStateProps): React$1.JSX.Element;
 interface PageEmptyStateProps {
     /** Optional icon component shown above the title. */
     icon?: ElementType;
@@ -777,8 +902,13 @@ interface MediaResult {
     id: string;
     /** Source URL of the finished media (may be a signed URL that can expire). With `loadSrc` it may be "". */
     url: string;
-    /** How to render the media. Defaults to `"image"`. */
-    kind?: "image" | "video" | "audio";
+    /**
+     * How to render the media. Defaults to `"image"`. `"text"` is a written result (a transcript, a reading): a row
+     * across the gallery with `prompt` as its title, the first lines of `text`, and copy. Its `url` is "".
+     */
+    kind?: "image" | "video" | "audio" | "text";
+    /** The written result of a `"text"` item: its first lines are shown, all of it is copied. */
+    text?: string;
     /** Prompt / caption shown under the media (clamped to 2 lines). */
     prompt?: ReactNode;
     /** Model id — the last path segment is shown in the meta row. */
@@ -814,6 +944,10 @@ interface MediaGalleryLabels {
     retry?: string;
     favorite?: string;
     unfavorite?: string;
+    /** The copy button of a text item. */
+    copy?: string;
+    copied?: string;
+    copyFailed?: string;
     /** Name of a picture's checkbox. */
     select?: string;
     selected?: (count: number) => string;
@@ -837,12 +971,14 @@ interface MediaGalleryProps {
     onDelete?: (item: MediaResult) => void;
     /** Show a retry control on a failed or expired item. */
     onRetry?: (item: MediaResult) => void;
-    /** Make completed items clickable (e.g. open a lightbox). */
+    /** Make completed items clickable (e.g. open a lightbox). A `"text"` item is clickable only with this. */
     onPreview?: (item: MediaResult) => void;
     /** The host's own buttons for a picture, beside download and delete. They stand on the dark in the grid: `<IconAction tone="onDark" size="md">`. */
     itemActions?: (item: MediaResult, view: "grid" | "list") => ReactNode;
     /** Show a favourite button per completed item; the host flips `item.favorite`. */
     onToggleFavorite?: (item: MediaResult) => void;
+    /** The text item that is open now: it carries the short line at its left. */
+    activeId?: string | null;
     /** Ids of the selected items (controlled). Giving this, `defaultSelectedIds` or `onSelectionChange` turns selecting on. */
     selectedIds?: readonly string[];
     defaultSelectedIds?: readonly string[];
@@ -871,7 +1007,7 @@ interface MediaGalleryProps {
  * status, progress, expiry handling, and download/delete/preview controls.
  * Shared across generation pages so every modality renders results identically.
  */
-declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, itemActions, onToggleFavorite, selectedIds, defaultSelectedIds, onSelectionChange, selectionActions, groupByDate, loadSrc, viewToggle, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
+declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, itemActions, onToggleFavorite, activeId, selectedIds, defaultSelectedIds, onSelectionChange, selectionActions, groupByDate, loadSrc, viewToggle, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
 
 type BannerTone = "info" | "warning" | "critical" | "success" | "neutral";
 interface BannerProps {
@@ -896,6 +1032,10 @@ interface BannerProps {
     kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";
+    /** The raw error, under the message behind "Details"; see `Alert`. */
+    details?: string | ReactNode;
+    /** Words of the details and their copy button. */
+    detailsLabels?: ErrorDetailsLabels;
     className?: string;
 }
 declare function Banner({ tone, title, description, dismissible, onDismiss, role, ...rest }: BannerProps): React$1.JSX.Element;
@@ -2081,6 +2221,233 @@ interface QuotaRowProps {
 /** One person's quota line: who they are, their limits (blank = the default) and a pause / resume button. */
 declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, resumeLabel, resumeText, pausedText, className }: QuotaRowProps): React$1.JSX.Element;
 
+interface SectionCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+    /** A glyph before the title, drawn bare at 16px. */
+    icon?: ReactNode;
+    /** The heading. Keep it free of links and buttons when the card is `collapsible`: it is inside the toggle. */
+    title: ReactNode;
+    /** One or two quiet lines under the title. */
+    description?: ReactNode;
+    /** A button, a select or a status at the far end of the head. It wraps under the title when it cannot fit. */
+    action?: ReactNode;
+    /** Under the body, for the buttons that belong to the whole card. It folds away with the body. */
+    footer?: ReactNode;
+    /** `none` lets a table or a list reach the card's edges; the head keeps its own room. @defaultValue "default" */
+    padding?: "default" | "none";
+    /** The head opens and shuts the body. @defaultValue false */
+    collapsible?: boolean;
+    /** Whether a collapsible card starts open, when `open` is left out. @defaultValue true */
+    defaultOpen?: boolean;
+    /** Open state of a collapsible card, held by the host. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** The element of the card. A `section` is named by its title. @defaultValue "section" */
+    as?: "section" | "div" | "article" | "aside";
+    /** Level of the title's heading. @defaultValue 2 */
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+}
+/** A card with a titled head, optionally foldable. The body is `children`. */
+declare const SectionCard: React$1.ForwardRefExoticComponent<SectionCardProps & React$1.RefAttributes<HTMLElement>>;
+
+interface RecordListProps extends HTMLAttributes<HTMLUListElement> {
+    /** `card` draws the list's own surface; leave `plain` inside a card. @defaultValue "plain" */
+    surface?: "plain" | "card";
+}
+/** A list of `RecordRow`s. */
+declare const RecordList: React$1.ForwardRefExoticComponent<RecordListProps & React$1.RefAttributes<HTMLUListElement>>;
+interface RecordRowLabels {
+    /** Name of the chevron that opens the detail. @defaultValue "Show details" */
+    showDetail?: string;
+    /** @defaultValue "Hide details" */
+    hideDetail?: string;
+    /** Said of a running row. @defaultValue "Running" */
+    running?: string;
+}
+interface RecordRowProps extends Omit<LiHTMLAttributes<HTMLLIElement>, "title" | "onSelect"> {
+    /** A glyph before the title, drawn bare at 16px. */
+    icon?: ReactNode;
+    /** What the record is. With `href`, `onSelect` or only a `detail`, this is what is pressed: keep it free of buttons. */
+    title: ReactNode;
+    /** Small marks on the title's line: a `StatusIndicator`, a `Badge`. */
+    badges?: ReactNode;
+    /** Times, sizes, counts. At the end of the title's line; under it in a narrow list. */
+    meta?: ReactNode;
+    /** Up to two quiet lines under the title. */
+    description?: ReactNode;
+    /** Buttons and switches of this record, at the far end. */
+    actions?: ReactNode;
+    /** `hover` keeps the actions out of sight until the row is pointed at or holds the focus; a finger always sees them. @defaultValue "always" */
+    actionsReveal?: "always" | "hover";
+    /** More about the record, opened under the row by its chevron. */
+    detail?: ReactNode;
+    /** Makes the title a link. */
+    href?: string;
+    /** Open `href` in a new tab through a plain anchor. @defaultValue false */
+    external?: boolean;
+    /** Makes the title a button. */
+    onSelect?: () => void;
+    /** The chosen record: the line at its left, and `aria-current`. */
+    selected?: boolean;
+    /** Something is happening to it: the line breathes. */
+    running?: boolean;
+    /** The title cannot be pressed and the row reads fainter. The actions are the host's to disable. */
+    disabled?: boolean;
+    /** Whether the detail starts open, when `open` is left out. */
+    defaultOpen?: boolean;
+    /** Open state of the detail, held by the host. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    labels?: RecordRowLabels;
+}
+/** One record of a `RecordList`. */
+declare const RecordRow: React$1.ForwardRefExoticComponent<RecordRowProps & React$1.RefAttributes<HTMLLIElement>>;
+
+interface LogLine {
+    /** Unique among the lines, and the same for the same line from one render to the next. */
+    id: string | number;
+    /** A time the host has already written, or a `Date` / milliseconds for `formatTime`. */
+    time?: string | number | Date;
+    /** `error`, `fatal`, `warn` and `info` have a colour; any other word is shown quiet. */
+    level?: string;
+    /** Who said it: a logger, a service. */
+    source?: string;
+    /** The line itself. ANSI colours are drawn, other escape sequences dropped. */
+    text: string;
+    /** Anything more, opened under the line: an object is shown as JSON. */
+    data?: unknown;
+}
+interface LogViewerLabels {
+    /** Name of the scrolling region. @defaultValue "Log" */
+    region?: string;
+    /** Name of the level filters. @defaultValue "Levels" */
+    levels?: string;
+    /** The word shown for a level. @defaultValue the level itself */
+    level?: (level: string) => string;
+    search?: string;
+    clearSearch?: string;
+    previous?: string;
+    next?: string;
+    /** @defaultValue "3 of 12" */
+    matches?: (at: number, total: number) => string;
+    noMatches?: string;
+    pause?: string;
+    resume?: string;
+    /** Said while paused. @defaultValue "12 waiting" */
+    waiting?: (count: number) => string;
+    wrap?: string;
+    copyShown?: string;
+    copyLine?: string;
+    copied?: string;
+    copyFailed?: string;
+    showData?: string;
+    hideData?: string;
+    jump?: string;
+    newLines?: (count: number) => string;
+    loading?: string;
+    empty?: string;
+    /** When the level filters leave nothing. */
+    filtered?: string;
+}
+interface LogViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    /** Oldest first. */
+    lines: readonly LogLine[];
+    /** How a `Date` or a number is written. @defaultValue `HH:mm:ss.SSS` in the reader's zone */
+    formatTime?: (time: number | Date) => string;
+    /** The levels shown, held by the host. Empty shows every level. */
+    levelFilter?: string[];
+    defaultLevelFilter?: string[];
+    onLevelFilterChange?: (levels: string[]) => void;
+    /** The search words, held by the host. */
+    query?: string;
+    defaultQuery?: string;
+    onQueryChange?: (query: string) => void;
+    /** Whether the view stays on the newest line. Scrolling up lets go and says so. */
+    following?: boolean;
+    /** @defaultValue true */
+    defaultFollowing?: boolean;
+    onFollowingChange?: (following: boolean) => void;
+    /** Holds the lines shown still; those that arrive are counted and wait. */
+    paused?: boolean;
+    defaultPaused?: boolean;
+    onPausedChange?: (paused: boolean) => void;
+    wrap?: boolean;
+    /** @defaultValue true */
+    defaultWrap?: boolean;
+    onWrapChange?: (wrap: boolean) => void;
+    /** The first lines are on their way. */
+    loading?: boolean;
+    /** What stands where there are no lines. */
+    empty?: ReactNode;
+    /** The host's own controls, at the end of the toolbar: a time range, a download. */
+    toolbar?: ReactNode;
+    /** A height class for the scrolling part. @defaultValue "h-96" */
+    heightClass?: string;
+    labels?: LogViewerLabels;
+}
+/** A log of many lines: filtered, searched, followed. */
+declare function LogViewer({ lines, formatTime, levelFilter, defaultLevelFilter, onLevelFilterChange, query: givenQuery, defaultQuery, onQueryChange, following: givenFollowing, defaultFollowing, onFollowingChange, paused: givenPaused, defaultPaused, onPausedChange, wrap: givenWrap, defaultWrap, onWrapChange, loading, empty, toolbar, heightClass, labels, className, ...props }: LogViewerProps): React$1.JSX.Element;
+
+interface TraceSection {
+    /** Stable for the same kind of section from one request to the next: what the reader opened stays open. */
+    key: string;
+    title: ReactNode;
+    content: ReactNode;
+    defaultOpen?: boolean;
+}
+interface TraceStatus {
+    /** The state in words. */
+    label: ReactNode;
+    /** Colour of the dot beside them. @defaultValue "neutral" */
+    tone?: "neutral" | "success" | "warning" | "error" | "info";
+}
+interface TraceInspectorLabels {
+    previous?: string;
+    next?: string;
+    loading?: string;
+    retry?: string;
+    /** Name of the timeline. @defaultValue "Timeline" */
+    timeline?: string;
+    /** Words of the timeline itself. */
+    spans?: TraceTimelineLabels;
+}
+interface TraceInspectorProps extends Omit<HTMLAttributes<HTMLElement>, "title" | "id"> {
+    status?: TraceStatus;
+    title: ReactNode;
+    /** The request's id, shown as an `IDBadge`. */
+    id?: string;
+    /** One plain sentence: what happened, or why it took so long. */
+    summary?: ReactNode;
+    /** The numbers, in a grid. */
+    figures?: FigureProps[];
+    /** Where the time went, as a `TraceTimeline`. */
+    spans?: TraceSpan[];
+    /** Rows of the timeline. @defaultValue one for each `track` the spans name, named by it */
+    tracks?: TraceTrack[];
+    markers?: TraceMarker[];
+    /** Length of the time axis. */
+    duration?: number;
+    /** How a time on the axis is written. */
+    formatTime?: (t: number) => string;
+    /** Parts that open: a prompt, a response, the settings. */
+    sections?: TraceSection[];
+    /** Buttons for this request. */
+    actions?: ReactNode;
+    /** The details are on their way: the head stays, the rest waits. */
+    loading?: boolean;
+    /** Why there are none, in place of the body. */
+    error?: ReactNode;
+    /** Adds a retry button to `error`. */
+    onRetry?: () => void;
+    /** With either of these, both arrows show; the one left out is disabled. */
+    onPrevious?: () => void;
+    onNext?: () => void;
+    /** Level of the title's heading. @defaultValue 2 */
+    headingLevel?: 2 | 3 | 4;
+    labels?: TraceInspectorLabels;
+}
+/** The details of one request. */
+declare const TraceInspector: React$1.ForwardRefExoticComponent<TraceInspectorProps & React$1.RefAttributes<HTMLElement>>;
+
 type DataTableSort = {
     column: string;
     direction: "asc" | "desc";
@@ -2471,79 +2838,6 @@ type InspectorRowProps = Omit<FieldProps, "layout"> & {
 /** A label and, at the far end, its control, which gives way first where the two do not fit. It is a `Field`, so they are tied. */
 declare function InspectorRow({ className, controlClassName, children, ...props }: InspectorRowProps): React$1.JSX.Element;
 
-type ActionBarTone = "neutral" | "warning" | "error";
-/** What is chosen, for a bar that acts on it: the count, "Select all" and "Clear" stand before the actions. */
-interface ActionBarSelection {
-    count: number;
-    /** How many could be chosen. "Select all" goes once all of them are. */
-    total?: number;
-    /** Without it there is no "Select all". */
-    onSelectAll?: () => void;
-    onClear: () => void;
-    /** The same words and keys as `DataTable`'s labels, so one object can serve both. */
-    labels?: {
-        selected?: (count: number) => string;
-        selectAll?: string;
-        clear?: string;
-    };
-}
-interface ActionBarProps {
-    /** Shown, or away with its room kept. @defaultValue true, or `selection.count > 0` with `selection` */
-    open?: boolean;
-    /**
-     * The bar of a selection, e.g. for a `DataTable` with `bulkBar="none"`. The count is read out unless
-     * `announcement` says something else.
-     */
-    selection?: ActionBarSelection;
-    /** What the bar says. */
-    children?: ReactNode;
-    /** Buttons at the end. */
-    actions?: ReactNode;
-    /** Colour of the dot before the words; no dot without it. */
-    tone?: ActionBarTone;
-    /** What is read out, politely, when it changes. */
-    announcement?: string;
-    /** Name of the group. @defaultValue "Actions" */
-    ariaLabel?: string;
-    className?: string;
-}
-declare function ActionBar({ open: asked, selection, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps): React$1.JSX.Element;
-interface UnsavedBarLabels {
-    unsaved?: (count: number) => string;
-    /** When no count is given. */
-    unsavedChanges?: string;
-    save?: string;
-    discard?: string;
-    saving?: string;
-    saved?: string;
-    retry?: string;
-    /** Name of the group. */
-    bar?: string;
-}
-interface UnsavedBarProps {
-    /** There is something unsaved. @defaultValue `count > 0` or a non-empty `changes` */
-    open?: boolean;
-    /** How many things are unsaved. @defaultValue `changes.length` */
-    count?: number;
-    /** Names of what is unsaved, listed after the count. */
-    changes?: string[];
-    onSave: () => void;
-    onDiscard: () => void;
-    saving?: boolean;
-    /** Why the last save failed; the save button offers to try again. */
-    error?: ReactNode;
-    /** More buttons, between Discard and Save: a preview of what would change, say. Use `size="sm"`. */
-    actions?: ReactNode;
-    /** Save is off, e.g. while a field is wrong. */
-    saveDisabled?: boolean;
-    /** Ask the browser to confirm leaving the page while something is unsaved. */
-    guard?: boolean;
-    labels?: UnsavedBarLabels;
-    className?: string;
-}
-/** Says what is unsaved, with Save and Discard, at the foot of a form. */
-declare function UnsavedBar({ open, count, changes, onSave, onDiscard, saving, error, saveDisabled, guard, actions, labels, className }: UnsavedBarProps): React$1.JSX.Element;
-
 interface WaveformProps {
     /** Loudness 0..1 along the sound, any number of them (`audioPeaks` makes them from a file). */
     peaks?: readonly number[];
@@ -2574,4 +2868,239 @@ declare function peaksOf(samples: Float32Array | readonly number[], bars: number
  */
 declare function audioPeaks(source: string | Blob | ArrayBuffer, bars?: number): Promise<number[]>;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableAction, type DataTableCellState, type DataTableColumn, type DataTableEdit, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableRowHeight, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, ImagePreview, type ImagePreviewProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaAction, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, type PageHeaderAction, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };
+type NoticeTone = "neutral" | "info" | "success" | "warning" | "error";
+interface Notice {
+    /** The same state keeps the same id. */
+    id: string;
+    /** The dot before the title; `error` is also read out at once, and stands on top. @defaultValue "neutral" */
+    tone?: NoticeTone;
+    /** What is so. Read out once, when the notice arrives or its tone changes. */
+    title: string;
+    /** A second, quiet line. */
+    detail?: React$1.ReactNode;
+    /** Percent done, 0 to 100. Its changes are not read out. */
+    progress?: number;
+    /** What can be done about it: a small button or link. */
+    action?: React$1.ReactNode;
+    /** Shows a dismiss button. The host then stops passing the notice. */
+    onDismiss?: () => void;
+}
+interface NoticeStackLabels {
+    /** Name of the group. */
+    region?: string;
+    dismiss?: string;
+    /** On the button that opens the stack. */
+    more?: (count: number) => string;
+    /** On the button that closes it again. */
+    less?: string;
+}
+interface NoticeStackProps {
+    notices: Notice[];
+    /** All of them in sight, when the host holds it. */
+    open?: boolean;
+    /** @defaultValue false */
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    labels?: NoticeStackLabels;
+    className?: string;
+}
+declare function NoticeStack({ notices, open: asked, defaultOpen, onOpenChange, labels, className }: NoticeStackProps): React$1.JSX.Element;
+
+/** What the shell hands to a sidebar given as a function: spread it on `Sidebar`. */
+interface AppShellDrawer {
+    isOpen: boolean;
+    onClose: () => void;
+    collapsed: boolean;
+    collapseMode: "offcanvas" | "rail";
+    onToggleCollapse: () => void;
+    /** Keeps the sidebar clear of notches and the home indicator. */
+    className: string;
+}
+interface AppShellProps {
+    /** A `Sidebar` with its fixed layout, best as `(drawer) => <Sidebar {...drawer} … />`. */
+    sidebar?: React$1.ReactNode | ((drawer: AppShellDrawer) => React$1.ReactNode);
+    /** The start of the top bar: a breadcrumb, a title, a state. Each child is a capsule of its own and truncates. */
+    topStart?: React$1.ReactNode;
+    /**
+     * The end of the top bar: the children of a capsule `Toolbar`. `ToolbarItem`s move into "More" when there is no
+     * room; other elements stay.
+     */
+    topEnd?: React$1.ReactNode;
+    /** Floats at the foot; a `StatusPillBar` is common. Hidden while the on-screen keyboard is up. */
+    statusBar?: React$1.ReactNode;
+    /** Stacked above the status bar: a `NoticeStack`. */
+    notices?: React$1.ReactNode;
+    children?: React$1.ReactNode;
+    /** The widest the content gets, centred. @defaultValue "72rem" */
+    contentMaxWidth?: number | string;
+    /** `div` where the shell stands inside a page that has a `main` of its own. @defaultValue "main" */
+    mainAs?: "main" | "div";
+    /** Room at the sides and under the content. @defaultValue "1rem", "1.5rem" from 1024px */
+    contentPadding?: number | string;
+    /** The drawer of a phone, when the host holds it. */
+    drawerOpen?: boolean;
+    onDrawerOpenChange?: (open: boolean) => void;
+    /** The sidebar put away on a wide screen, when the host holds it. */
+    collapsed?: boolean;
+    /** @defaultValue false */
+    defaultCollapsed?: boolean;
+    onCollapsedChange?: (collapsed: boolean) => void;
+    /** As on `Sidebar`. @defaultValue "offcanvas" */
+    collapseMode?: "offcanvas" | "rail";
+    /** A dot or a count on the menu button. */
+    menuBadge?: boolean | number;
+    menuBadgeLabel?: string;
+    /** @defaultValue "Open menu" */
+    menuLabel?: string;
+    /** On the button that brings a put-away sidebar back. @defaultValue "Show sidebar" */
+    expandLabel?: string;
+    /** Name of the tools at the end of the top bar. @defaultValue "Tools" */
+    toolsLabel?: string;
+    /** @defaultValue "More" */
+    moreLabel?: string;
+    /** As `SkipLink`'s words. */
+    skipLabel?: string;
+    /** The id of the main part, for the skip link. @defaultValue "main-content" */
+    mainId?: string;
+    className?: string;
+}
+declare function AppShell({ sidebar, topStart, topEnd, statusBar, notices, children, mainAs: Main, contentMaxWidth, contentPadding, drawerOpen: askedDrawer, onDrawerOpenChange, collapsed: askedCollapsed, defaultCollapsed, onCollapsedChange, collapseMode, menuBadge, menuBadgeLabel, menuLabel, expandLabel, toolsLabel, moreLabel, skipLabel, mainId, className, }: AppShellProps): React$1.JSX.Element;
+
+type ResultStageState = "empty" | "running" | "waiting" | "failed" | "cancelled" | "done";
+interface ResultStageProgress {
+    /** 0 to 100. Left out (and without `step` and `steps`), the line slides: the amount is unknown. */
+    value?: number;
+    /** The step it is on, counted from 1. */
+    step?: number;
+    /** How many steps there are. */
+    steps?: number;
+    /** A few words beside the step: what is being done, how long is left. */
+    label?: ReactNode;
+}
+interface Words {
+    title?: ReactNode;
+    description?: ReactNode;
+}
+interface ResultStageLabels extends Omit<ErrorDetailsLabels, "failed"> {
+    /** The copy button when copying failed. @defaultValue "Copy failed" */
+    copyFailed?: string;
+    /** @defaultValue title "Nothing here yet" */
+    empty?: Words;
+    /** @defaultValue title "Working…" */
+    running?: Words;
+    /** @defaultValue title "Waiting" */
+    waiting?: Words;
+    /** `description` stands in when there is no `error`. @defaultValue title "Something went wrong" */
+    failed?: Words;
+    /** @defaultValue title "Cancelled" */
+    cancelled?: Words;
+    /** Only read aloud. @defaultValue title "Done" */
+    done?: Words;
+    /** @defaultValue "Cancel" */
+    cancel?: string;
+    /** @defaultValue "Retry" */
+    retry?: string;
+    /** @defaultValue "Step 3 of 20" */
+    step?: (step: number, steps: number) => string;
+    /** Name of the progress line. @defaultValue "Progress" */
+    progress?: string;
+}
+interface ResultStageProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    /** What there is to show. */
+    state: ResultStageState;
+    /** The result; drawn when `state` is `done`. */
+    children?: ReactNode;
+    /** How far a `running` job is. */
+    progress?: ResultStageProgress;
+    /** What there is so far (a waveform, a rough picture), under the progress of a `running` or `waiting` job. */
+    preview?: ReactNode;
+    /** A Cancel button while `running` or `waiting`. */
+    onCancel?: () => void;
+    /** A Retry button when `failed` or `cancelled`. */
+    onRetry?: () => void;
+    /** One sentence about the failure. */
+    error?: ReactNode;
+    /** The raw error, behind "Details". A string can be copied. */
+    details?: string | ReactNode;
+    /** Buttons under a `done` result. */
+    actions?: ReactNode;
+    /** Glyph of the `empty` state. */
+    icon?: ReactNode;
+    /** The least height, kept in every state. A number is px. Not used with `ratio`. @defaultValue "16rem" */
+    minHeight?: number | string;
+    /** Width to height, as CSS writes it (`1`, `"16 / 9"`): the room is kept from the width. A taller result grows it. */
+    ratio?: number | string;
+    labels?: ResultStageLabels;
+}
+/** The room where a generated result appears: empty, running, waiting, failed, cancelled or done. */
+declare function ResultStage({ state, children, progress, preview, onCancel, onRetry, error, details, actions, icon, minHeight, ratio, labels, className, style, ...props }: ResultStageProps): React$1.JSX.Element;
+
+interface GenerationWorkspaceProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "children"> {
+    /** The fields of the job: model, prompt, sizes. */
+    controls: React$1.ReactNode;
+    /** Where the result appears, usually a `ResultStage`. */
+    stage: React$1.ReactNode;
+    /** What was made before, under the stage: a `MediaGallery`, or a list. */
+    history?: React$1.ReactNode;
+    /** Words over the history. */
+    historyTitle?: React$1.ReactNode;
+    /** Buttons beside them ("Clear"). */
+    historyActions?: React$1.ReactNode;
+    /**
+     * The button that starts the job. It stands at the foot of the controls and stays in reach: stuck to the bottom of
+     * the window when the controls are longer than it, and on a phone always, above the safe area.
+     */
+    primaryAction?: React$1.ReactNode;
+    /** Whether the controls are unfolded where the room is narrow. Where it is wide they always show. */
+    controlsOpen?: boolean;
+    /** @defaultValue true */
+    defaultControlsOpen?: boolean;
+    onControlsOpenChange?: (open: boolean) => void;
+    /** A handle between the controls and the stage, where they are side by side. */
+    resizable?: boolean;
+    /** Width of the controls in px, where side by side. */
+    controlsWidth?: number;
+    /** @defaultValue 320 */
+    defaultControlsWidth?: number;
+    onControlsWidthChange?: (width: number) => void;
+    /** @defaultValue controls: "Settings", resize: "Resize settings" */
+    labels?: {
+        controls?: string;
+        resize?: string;
+    };
+}
+/** The page of a generation job: controls, the result, its history and one action that stays in reach. */
+declare function GenerationWorkspace({ controls, stage, history, historyTitle, historyActions, primaryAction, controlsOpen, defaultControlsOpen, onControlsOpenChange, resizable, controlsWidth, defaultControlsWidth, onControlsWidthChange, labels, className, ...props }: GenerationWorkspaceProps): React$1.JSX.Element;
+
+interface PageTurnLink {
+    href: string;
+    /** The page's title; up to two lines. */
+    title: ReactNode;
+}
+interface PageTurnProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+    /** The page before, in reading order. Left out on the first page. */
+    previous?: PageTurnLink | null;
+    /** The page after. Left out on the last. */
+    next?: PageTurnLink | null;
+    /** @defaultValue previous: "Previous", next: "Next", nav: "Previous and next page" */
+    labels?: {
+        previous?: string;
+        next?: string;
+        nav?: string;
+    };
+}
+/** Links to the previous and next page. One alone keeps its side. With neither it draws nothing. */
+declare function PageTurn({ previous, next, labels, className, ...props }: PageTurnProps): React$1.JSX.Element | null;
+
+interface FigureGridProps extends HTMLAttributes<HTMLDivElement> {
+    /** The narrowest a column gets, in px. Two columns stay even where they are narrower than this. @defaultValue 144 */
+    min?: number;
+    /** The most columns, from 2 to 6. @defaultValue 6 */
+    max?: 2 | 3 | 4 | 5 | 6;
+    /** A hairline between columns, with no boxes. @defaultValue false */
+    dividers?: boolean;
+}
+/** `Figure`s in an even grid. Put only `Figure`s in it. */
+declare function FigureGrid({ min, max, dividers, className, style, children, ...props }: FigureGridProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, ActiveBadge, AppShell, type AppShellDrawer, type AppShellProps, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableAction, type DataTableCellState, type DataTableColumn, type DataTableEdit, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableRowHeight, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, FigureGrid, type FigureGridProps, type FigureProps, GenerationWorkspace, type GenerationWorkspaceProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, ImagePreview, type ImagePreviewProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, type LogLine, LogViewer, type LogViewerLabels, type LogViewerProps, MarketingHero, type MarketingHeroProps, MediaAction, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, type Notice, NoticeStack, type NoticeStackLabels, type NoticeStackProps, type NoticeTone, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, type PageHeaderAction, PageLayout, type PageLayoutProps, PageLoadingState, PageTurn, type PageTurnLink, type PageTurnProps, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RecordList, type RecordListProps, RecordRow, type RecordRowLabels, type RecordRowProps, ResultStage, type ResultStageLabels, type ResultStageProgress, type ResultStageProps, type ResultStageState, RowList, type RowListProps, SectionCard, type SectionCardProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, SidebarSection, type SidebarSectionProps, SidebarSelectBar, type SidebarSelectBarProps, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, TraceInspector, type TraceInspectorLabels, type TraceInspectorProps, type TraceMarker, type TraceSection, type TraceSpan, type TraceStatus, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };

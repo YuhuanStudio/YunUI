@@ -1,0 +1,35 @@
+import { Figure, FigureGrid } from "yunui/patterns";
+
+`Figure`s in an even grid, two to six across by the width of the grid. Values stand on one line even where a caption wraps, and a row keeps room for a hint when any of its figures has one. `min` is the narrowest column in px, `max` the most columns, `dividers` draws a hairline between columns.
+
+## Import
+
+```tsx
+import { Figure, FigureGrid } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="FigureGrid">
+  <FigureGrid className="w-full max-w-2xl text-start">
+    <Figure label="Requests" value="12,408" hint="last 24 h" />
+    <Figure label="Median time to first token" value="212" unit="ms" />
+    <Figure label="Errors" value="0.3" unit="%" />
+    <Figure label="Cache hits" value="81" unit="%" />
+  </FigureGrid>
+</ComponentPreview>
+
+## With dividers
+
+<ComponentPreview title="Dividers">
+  <FigureGrid dividers className="w-full max-w-2xl text-start">
+    <Figure label="Requests" value="12,408" hint="last 24 h" />
+    <Figure label="Median time to first token" value="212" unit="ms" />
+    <Figure label="Errors" value="0.3" unit="%" />
+    <Figure label="Cache hits" value="81" unit="%" />
+  </FigureGrid>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="FigureGrid" />

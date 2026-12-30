@@ -31,6 +31,14 @@ import { Toolbar, ToolbarItem } from "@yuhuanowo/yunui";
   <ToolbarCapsulesDemo lang="zh-TW" />
 </ComponentPreview>
 
+## 空間不夠時
+
+`truncate` 允許項目的文字用「…」截斷（圖示與狀態保留，完整文字放在 title）。`priority` 讓項目讓位，數字小的先讓：先截斷文字，再收成圖示，最後移進末尾的「更多」選單（`moreLabel`）。兩者都沒有的項目永遠留在列上。工具列的父元素需要限定寬度。
+
+<ComponentPreview title="Fit">
+  <ToolbarFitDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 ### Toolbar

@@ -27,9 +27,10 @@ export { Navbar, type NavLink } from "../ai/navbar";
 export {
   Sidebar,
   type SidebarProps,
-  type SidebarSection,
   type SidebarNavItem,
 } from "./sidebar";
+// The component, and by the same name the type of a group of `sections`.
+export { SidebarSection, SidebarSelectBar, type SidebarSectionProps, type SidebarSelectBarProps } from "./sidebar-section";
 export { PageHeader, type PageHeaderAction } from "./page-header";
 export { PageLayout, type PageLayoutProps } from "./page-layout";
 // Footer also lives in yunui/ai, but it's a page-level chrome pattern consumers
@@ -234,6 +235,18 @@ export { RankedList, type RankedListProps, type RankedListItem } from "./ranked-
 export { QuotaRow, type QuotaRowProps, type QuotaLimit } from "./quota-row";
 export type { CodeLine } from "./code-block";
 
+// A card with a titled head, records with their own buttons and detail, a log, and one request in full.
+export { SectionCard, type SectionCardProps } from "./section-card";
+export { RecordList, RecordRow, type RecordListProps, type RecordRowProps, type RecordRowLabels } from "./record-list";
+export { LogViewer, type LogViewerProps, type LogViewerLabels, type LogLine } from "./log-viewer";
+export {
+  TraceInspector,
+  type TraceInspectorProps,
+  type TraceInspectorLabels,
+  type TraceSection,
+  type TraceStatus,
+} from "./trace-inspector";
+
 // Data table
 export {
   DataTable,
@@ -259,3 +272,16 @@ export { Inspector, InspectorSection, InspectorRow, type InspectorProps, type In
 export { ActionBar, UnsavedBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, type UnsavedBarProps, type UnsavedBarLabels } from "./action-bar";
 export { Waveform, type WaveformProps } from "./waveform";
 export { audioPeaks, peaksOf } from "../lib/audio-peaks";
+
+// States that are still so, stacked above the status bar.
+export { NoticeStack, type NoticeStackProps, type Notice, type NoticeTone, type NoticeStackLabels } from "./notice-stack";
+
+// The shell of an app: sidebar, floating top bar, one scroller, notices and a status bar.
+export { AppShell, type AppShellProps, type AppShellDrawer } from "./app-shell";
+// Making things
+export { ResultStage, type ResultStageProps, type ResultStageState, type ResultStageProgress, type ResultStageLabels } from "./result-stage";
+export { GenerationWorkspace, type GenerationWorkspaceProps } from "./generation-workspace";
+
+// Reading things
+export { PageTurn, type PageTurnProps, type PageTurnLink } from "./page-turn";
+export { FigureGrid, type FigureGridProps } from "./figure-grid";

@@ -43,6 +43,16 @@ import { Alert } from "@yuhuanowo/yunui";
   <AlertActionsDemo title="有新版本" body="1.4 版已发布。" meta="2 小时前" action="查看" dismissLabel="关闭" resetLabel="再次显示" />
 </ComponentPreview>
 
+## 错误详情
+
+`details` 把原始错误收在句子下方的“Details”里。字符串以等宽字体显示、可选取、可复制，超过几行则滚动。文字用 `detailsLabels` 替换。
+
+<ComponentPreview title="Details">
+  <div className="w-full max-w-lg">
+    <Alert variant="error" title="The run stopped" details={"RuntimeError: out of memory\n  requested 6.2 GB, 2.1 GB free"}>The model needs more memory than is free.</Alert>
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 `Alert` 也会转发任何 `<div>` HTML 属性。

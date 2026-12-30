@@ -1,0 +1,19 @@
+The page of a generation job: `controls` at the start, `stage` beside them, `history` under the stage, and a `primaryAction` that stays in reach. It follows its own width: narrower than 48rem the stage comes first, the controls fold, and the action sticks to the bottom above the safe area. The controls stay in the page when folded. `resizable` adds a handle between the two columns.
+
+## Import
+
+```tsx
+import { GenerationWorkspace, ResultStage } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="GenerationWorkspace">
+  <GenerationWorkspaceDemo />
+</ComponentPreview>
+
+The stage comes first on a narrow screen by placement only: in the page, and for the keyboard, the controls come first.
+
+## Props
+
+<PropsTable name="GenerationWorkspace" />

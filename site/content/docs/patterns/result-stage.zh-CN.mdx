@@ -1,0 +1,33 @@
+生成结果出现的地方：空白、等待、进行中、失败、已取消或完成。各状态都保留同样的空间（`ratio`，或默认 16rem 的 `minHeight`），新状态淡入，并由唯一的实时区域播报变化。
+
+## 引入
+
+```tsx
+import { ResultStage } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="ResultStage">
+  <ResultStageDemo />
+</ComponentPreview>
+
+`progress` 接受 `value`，或 `step` 与 `steps`；都不给时进度线来回滑动。`preview` 在其下方显示目前已有的内容。`onCancel` 在等待或进行中时加上取消，`onRetry` 在失败或取消后加上重试，`details` 把原始错误收在“Details”后面。所有文字都在 `labels` 里。
+
+```tsx
+<ResultStage
+  state={state}
+  ratio="16 / 9"
+  progress={{ step, steps }}
+  onCancel={stop}
+  onRetry={run}
+  error="The model ran out of memory."
+  details={rawError}
+>
+  <img src={url} alt={prompt} />
+</ResultStage>
+```
+
+## 属性
+
+<PropsTable name="ResultStage" />

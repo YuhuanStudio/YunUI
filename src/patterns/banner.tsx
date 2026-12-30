@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import type { ErrorDetailsLabels } from "../primitives/error-details";
 import { Alert } from "../primitives/alert";
 
 // =====================================================
@@ -35,6 +36,10 @@ export interface BannerProps {
     kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";
+    /** The raw error, under the message behind "Details"; see `Alert`. */
+    details?: string | ReactNode;
+    /** Words of the details and their copy button. */
+    detailsLabels?: ErrorDetailsLabels;
     className?: string;
 }
 

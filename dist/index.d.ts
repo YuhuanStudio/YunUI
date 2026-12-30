@@ -1,8 +1,8 @@
 import * as React$1 from 'react';
 import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, TimeHTMLAttributes, TextareaHTMLAttributes, ReactElement, RefObject, ComponentProps } from 'react';
 import { ClassValue } from 'clsx';
-import { W as WeekStart, C as CopyButtonLabels } from './pager-DNLbDZ01.js';
-export { c as CopyButton, d as CopyButtonProps, e as Field, f as FieldControlProps, g as FieldLabels, F as FieldProps, I as IconTile, b as IconTileProps, h as Pager, a as PagerLabels, P as PagerProps } from './pager-DNLbDZ01.js';
+import { E as ErrorDetailsLabels, S as StateMessageProps, W as WeekStart, C as CopyButtonLabels } from './pager-CapV9upz.js';
+export { c as CopyButton, d as CopyButtonProps, e as Field, f as FieldControlProps, g as FieldLabels, F as FieldProps, I as IconTile, b as IconTileProps, h as Pager, a as PagerLabels, P as PagerProps, i as StateMessage } from './pager-CapV9upz.js';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import * as SliderPrimitive from '@radix-ui/react-slider';
@@ -456,9 +456,13 @@ interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title
      * Left out, it comes from the host's `useT("common.status")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`.
      */
     kindLabel?: string;
+    /** The raw error, under the message behind "Details". A string is set in mono, selectable, with a copy button. */
+    details?: string | React$1.ReactNode;
+    /** Words of the details and their copy button. */
+    detailsLabels?: ErrorDetailsLabels;
 }
 /** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
-declare function Alert({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, kindLabel, children, ...props }: AlertProps): React$1.JSX.Element;
+declare function Alert({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, kindLabel, details, detailsLabels, children, ...props }: AlertProps): React$1.JSX.Element;
 
 interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     /** Show a remove (×) button and call this when it's pressed. */
@@ -752,7 +756,7 @@ interface PageLoaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> 
 /** `StateMessage` for a whole screen that is loading. */
 declare function PageLoader({ title, subtitle, ...props }: PageLoaderProps): React$1.JSX.Element;
 
-interface EmptyStateProps {
+interface EmptyStateProps extends Pick<StateMessageProps, "details" | "detailsLabels"> {
     /** Icon shown in a tile above the title. */
     icon?: ReactNode;
     /** Heading text. In the `inline` size this is the message itself. */
@@ -770,7 +774,7 @@ interface EmptyStateProps {
     className?: string;
 }
 /** `StateMessage` for "nothing here". */
-declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
+declare function EmptyState({ icon, title, description, action, size, className, details, detailsLabels }: EmptyStateProps): React$1.JSX.Element;
 
 declare const fadeIn: {
     initial: {
@@ -1870,6 +1874,8 @@ interface ToolbarProps extends React$1.HTMLAttributes<HTMLDivElement> {
     surface?: "bar" | "capsules";
     /** Layout direction. Arrow keys follow it. */
     orientation?: "horizontal" | "vertical";
+    /** Name of the menu that holds the items with a `priority` that found no room. @defaultValue "More" */
+    moreLabel?: string;
 }
 /**
  * A row (or column) of related controls — usually `IconButton`s — with the
@@ -1894,6 +1900,15 @@ interface ToolbarItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElemen
     emphasis?: boolean;
     /** Tooltip side for icon-only items. */
     tooltipSide?: "top" | "bottom" | "left" | "right";
+    /**
+     * The words may be cut with "…" when the toolbar has no room; icon and state stay, and the whole text is the title.
+     */
+    truncate?: boolean;
+    /**
+     * Lets the item give way when the toolbar has no room, lowest number first: it drops to its icon (if it has one and
+     * shows words), then moves into a "More" menu at the end. Items without it never leave the bar.
+     */
+    priority?: number;
 }
 /**
  * The control that lives inside a `Toolbar`: a 28px full-round item (36 for fingers) — icon-only
@@ -1942,36 +1957,6 @@ interface PaletteSwatchesProps {
  * move and select, the chosen swatch takes the foreground ring.
  */
 declare function PaletteSwatches({ value, onChange, palettes, label, names, size, className }: PaletteSwatchesProps): React$1.JSX.Element;
-
-interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-    /** Why there is no content: nothing here, on its way, or it failed. @defaultValue "empty" */
-    status?: "empty" | "loading" | "error";
-    /** What happened, in a few words. */
-    title?: ReactNode;
-    description?: ReactNode;
-    /** Glyph for the tile. `loading` shows the spinner and `error` a warning mark without one. */
-    icon?: ReactNode;
-    /** A button under the text. */
-    action?: ReactNode;
-    /** Adds a retry button. */
-    onRetry?: () => void;
-    /** @defaultValue "Retry" */
-    retryLabel?: ReactNode;
-    /** Whether the retry is running: its button is disabled. */
-    retrying?: boolean;
-    /**
-     * The room it stands in: one `line` in a table or a field, a `panel` or card, a `section` of a page,
-     * or the whole `screen`. @defaultValue "section"
-     */
-    size?: "line" | "panel" | "section" | "screen";
-    /** Element for the title. @defaultValue "div" */
-    as?: "div" | "p" | "h1" | "h2" | "h3";
-}
-/**
- * What stands where content would be: empty, loading or failed, from one table line to the whole screen. Every
- * such place in the library is this component, so the three states share one mark, one text size and one spacing.
- */
-declare function StateMessage({ status, title, description, icon, action, onRetry, retryLabel, retrying, size, as: Title, className, children, ...props }: StateMessageProps): React$1.JSX.Element;
 
 type SegmentedTrayOption<T extends string = string> = SegmentedItem<T>;
 interface SegmentedTrayProps<T extends string = string> {
@@ -3575,4 +3560,4 @@ interface SortableListProps<T> extends Omit<React$1.HTMLAttributes<HTMLUListElem
  */
 declare function SortableList<T>({ items: itemsProp, defaultItems, onReorder, getKey, getName, canMove, renderItem, variant, disabled, labels, className, ...props }: SortableListProps<T>): React$1.JSX.Element;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmHost, ConfirmModal, type ConfirmModalVariant, type ConfirmOptions, ContextMenu, type ContextMenuProps, CopyButtonLabels, CopyField, type CopyFieldLabels, type CopyFieldProps, type CopyState, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, type DateRange, type DateRangePickerProps, type DateRangePreset, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, type DropdownMenuSearchProps, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, type FieldControlOptions, FileDropzone, type FileDropzoneLabels, type FileDropzoneProps, type FileRefusal, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HoverCard, HoverCardContent, type HoverCardProps, HoverCardTrigger, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, type JsonErrorCode, JsonInput, type JsonInputLabels, type JsonInputProps, type JsonIssue, type JsonPath, type JsonState, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, type NumberInputProps, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, type RefusedFile, RegenerateConfirmModal, RelativeTime, type RelativeTimeProps, ReorderLabels, ReorderMove, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, SkipLink, type SkipLinkProps, Slider, SortableList, type SortableListLabels, type SortableListProps, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, Tree, type TreeLabels, type TreeMove, type TreeNode, type TreeProps, UnitValue, type UnitValueProps, type UploadItem, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, confirm, copyToClipboard, fadeIn, formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate, hasMoreBelow, mayAnimate, meterPosition, moveTreeNodes, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useCopy, useDismissOnOutside, useEscapeKey, useFieldControl, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSkipOffscreen, useSlidingPill, useViewTransition };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmHost, ConfirmModal, type ConfirmModalVariant, type ConfirmOptions, ContextMenu, type ContextMenuProps, CopyButtonLabels, CopyField, type CopyFieldLabels, type CopyFieldProps, type CopyState, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, type DateRange, type DateRangePickerProps, type DateRangePreset, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, type DropdownMenuSearchProps, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, ErrorDetailsLabels, type FieldControlOptions, FileDropzone, type FileDropzoneLabels, type FileDropzoneProps, type FileRefusal, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HoverCard, HoverCardContent, type HoverCardProps, HoverCardTrigger, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, type JsonErrorCode, JsonInput, type JsonInputLabels, type JsonInputProps, type JsonIssue, type JsonPath, type JsonState, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, type NumberInputProps, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, type RefusedFile, RegenerateConfirmModal, RelativeTime, type RelativeTimeProps, ReorderLabels, ReorderMove, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, SkipLink, type SkipLinkProps, Slider, SortableList, type SortableListLabels, type SortableListProps, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, Tree, type TreeLabels, type TreeMove, type TreeNode, type TreeProps, UnitValue, type UnitValueProps, type UploadItem, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, confirm, copyToClipboard, fadeIn, formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate, hasMoreBelow, mayAnimate, meterPosition, moveTreeNodes, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useCopy, useDismissOnOutside, useEscapeKey, useFieldControl, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSkipOffscreen, useSlidingPill, useViewTransition };

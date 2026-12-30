@@ -75,6 +75,22 @@ import { Sidebar } from "@yuhuanowo/yunui/patterns";
   <SidebarNestedDemo />
 </ComponentPreview>
 
+## 自己的列表
+
+`content` 把页面自己的列表放在导航下方（`contentPlacement="replace"` 则取代导航）。它随导航一起滚动，窄栏中隐藏。`SidebarSection` 提供与导航相同的分组标题，支持 `action`、`empty` 空状态文字和 `collapsible`。选择多行时把 `SidebarSelectBar` 传给 `selectBar`：它取代标题，按 Escape 结束。
+
+<ComponentPreview title="Own list">
+  <SidebarContentDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="Sidebar" />
+
+### SidebarSection
+
+<PropsTable name="SidebarSection" />
+
+### SidebarSelectBar
+
+<PropsTable name="SidebarSelectBar" />

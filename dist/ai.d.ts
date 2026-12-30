@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
-import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-NZXMNwzv.js';
+import { $ as StreamingSource, F as ChatSourcesLabels, L as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, w as ChatMarkerProps, n as ChatComposerProps, A as ChatMessageListProps, y as ChatMessageListHandle } from './chat-sources-D7HoeDNk.js';
 import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';

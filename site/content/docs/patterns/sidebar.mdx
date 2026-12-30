@@ -76,6 +76,22 @@ An item with `items` folds. Shut, the page you are on stays in sight under it. A
   <SidebarNestedDemo />
 </ComponentPreview>
 
+## Your own list
+
+`content` puts a page's own list under the navigation (`contentPlacement="replace"`: in its place). It scrolls with it and is hidden in the rail. `SidebarSection` gives it the navigation's headings, with an `action`, an `empty` line and `collapsible`. While rows are being chosen, pass `SidebarSelectBar` as `selectBar`: it stands where the heading was, and Escape ends it.
+
+<ComponentPreview title="Own list">
+  <SidebarContentDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="Sidebar" />
+
+### SidebarSection
+
+<PropsTable name="SidebarSection" />
+
+### SidebarSelectBar
+
+<PropsTable name="SidebarSelectBar" />

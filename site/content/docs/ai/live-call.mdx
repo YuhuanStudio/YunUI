@@ -1,0 +1,43 @@
+A live conversation, laid out: the agent in the middle, what is said under it, the buttons at the foot.
+
+## Import
+
+```tsx
+import { AgentOrb, LiveCallShell, LiveCaptions, CallControls, CameraPreview } from "@yuhuanowo/yunui/voice";
+```
+
+## Example
+
+<ComponentPreview title="LiveCallShell">
+  <LiveCallDemo />
+</ComponentPreview>
+
+Press the orb to interrupt. `variant="screen"` covers the window and keeps clear of notches and home bars, `panel` fills its box. Held sideways the words stand beside the agent; with a `picture` the agent grows small, so `orb` may be a function that is told so. The shell holds no state: connection, sound and text are the host's.
+
+## Beside other work
+
+<ComponentPreview title="Pill">
+  <LivePillDemo />
+</ComponentPreview>
+
+`variant="pill"` is a small capsule, to go on talking while something else is on the screen.
+
+## From the composer
+
+<ComponentPreview title="ChatComposer">
+  <ComposerCallDemo />
+</ComponentPreview>
+
+With `onCall`, the round button of `ChatComposer` begins a conversation while there is nothing to send.
+
+## Parts
+
+`LiveCaptions` keeps the last two captions, reads each out once it is whole, and marks where one was interrupted. `CallControls` draws only the switches it is given; `disabledReason` says why one cannot be used. `CameraPreview` shows a stream the host opened, mirrored or not, large or in a corner.
+
+<PropsTable name="LiveCallShell" />
+
+<PropsTable name="LiveCaptions" />
+
+<PropsTable name="CallControls" />
+
+<PropsTable name="CameraPreview" />

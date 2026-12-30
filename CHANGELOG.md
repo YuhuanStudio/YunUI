@@ -31,6 +31,19 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- **A live conversation** (new entry `@yuhuanowo/yunui/voice`). `AgentOrb` is the agent where there is no text: light over small
+  squares, with 13 states that each have several moves, six moments that happen once, a voice from a stream, a player or a
+  function, and a `seed` that makes it one agent's own. Every square can be read, lit, coloured and painted; it shows text rows,
+  pictures and videos; moves can be your own; `createOrb` draws it without React. `LiveCallShell`, `LiveCaptions`,
+  `CallControls` and `CameraPreview` make the screen, the panel or the small capsule round it. `callState` and `audioLevel` help.
+- `ChatComposer`: `onCall` makes the round button begin a live conversation while there is nothing to send.
+- **`AppShell`**: sidebar, floating bar, one scroller, notices and a status bar. `NoticeStack` for states that are still so.
+- `Toolbar`: items that give way by `priority`, `truncate`, and a "More" menu for what does not fit.
+- `Sidebar`: `content` and `contentPlacement` for a list of your own, `SidebarSection`, `SidebarSelectBar`.
+- **`SectionCard`**, **`RecordList`** and `RecordRow`, **`LogViewer`**, **`TraceInspector`**.
+- **`GenerationWorkspace`** and **`ResultStage`** for pages that make something; `MediaGallery`: results that are text, `activeId`.
+- **`PageTurn`**, **`FigureGrid`**. `Alert`, `StateMessage`, `EmptyState`, `PageErrorState` and `Banner`: `details` for the raw
+  error, folded away and with a copy button.
 - **Messages to translate.** A string a host has not translated shows in English without a word. `missingMessages(messages)` and `yunuiMessages` from `@yuhuanowo/yunui/adapters` find them in a test, `npx yunui messages zh-TW.json --strict` on the command line; `npx yunui messages` prints all of them.
 - `PageHeader`: `actions` may be a list (`PageHeaderAction`): buttons where there is room, the `primary` ones and a "More" menu where there is not.
 - `Button` and `IconButton`: `disabledReason` keeps a button that is off in the Tab order and says why. `IconButton`: `badge`, `badgeLabel`.

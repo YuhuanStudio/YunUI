@@ -1,0 +1,27 @@
+What is still so: the connection is gone, a download runs, a key is wanted. Not a toast: a notice stays until you stop passing it.
+
+## Import
+
+```tsx
+import { NoticeStack } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="NoticeStack">
+  <NoticeStackDemo />
+</ComponentPreview>
+
+The worst is on top (`error`, then `warning`, then the newest); the others show as edges behind it with their number, open in place and close with Escape. Each title is read out once, `error` at once; progress is not. It fits AppShell's `notices` slot and stands alone.
+
+## Usage
+
+```tsx
+<NoticeStack
+  notices={[{ id: "net", tone: "error", title: "Connection lost" }]}
+/>
+```
+
+## Props
+
+<PropsTable name="NoticeStack" />

@@ -1,0 +1,35 @@
+import { LogViewer } from "yunui/patterns";
+
+**LogViewer** 顯示執行中事物的日誌行。層級是帶計數的篩選項，搜尋會標出相符處並可前後跳轉，畫面跟隨最新一行直到讀者向上捲動，暫停時畫面停住而日誌照常接收。頁面裡只有視野附近的區塊，幾萬行也能承載。
+
+## 匯入
+
+```tsx
+import { LogViewer } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+日誌變化時傳一個新陣列，並保持每行的 `id` 不變。ANSI 顏色會照樣畫出。帶 `data` 的行可在下方展開。`time` 可以是寫好的文字，也可以是 `Date` 或毫秒數，由 `formatTime` 書寫。所有文字都能用 `labels` 替換。
+
+<ComponentPreview title="LogViewer">
+  <LogViewer
+    className="w-full"
+    heightClass="h-56"
+    lines={[
+      { id: 1, time: "12:00:00.104", level: "info", source: "http", text: "listening on 8000" },
+      { id: 2, time: "12:00:00.982", level: "debug", source: "engine", text: "warming the cache" },
+      { id: 3, time: "12:00:02.310", level: "warn", source: "engine", text: "memory is \u001b[33m82%\u001b[0m used" },
+      { id: 4, time: "12:00:03.551", level: "error", source: "http", text: "request failed", data: { status: 503, request: "req_8f2c" } },
+      { id: 5, time: "12:00:04.020", level: "info", source: "http", text: "retry succeeded" },
+    ]}
+  />
+</ComponentPreview>
+
+## 控制長度
+
+日誌由宿主持有。對不會結束的串流，只保留最新的一段（`lines.slice(-50000)`）。`following`、`paused`、`wrap`、`query`、`levelFilter` 都可以由宿主控制。`toolbar` 放宿主自己的控制項，例如下載。
+
+## 屬性
+
+<PropsTable name="LogViewer" />

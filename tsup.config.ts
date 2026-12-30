@@ -28,6 +28,8 @@ const PUBLIC = {
   charts: "src/charts.ts",
   // The workflow canvas: only an editor or a run view draws one.
   workflow: "src/workflow.ts",
+  // The agent as light on squares, and a live call round it: only a voice screen has them.
+  voice: "src/voice.ts",
 };
 
 /**

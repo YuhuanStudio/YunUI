@@ -116,6 +116,11 @@
       "webpack": "./dist/workflow.webpack.js",
       "import": "./dist/workflow.js"
     },
+    "./voice": {
+      "types": "./dist/voice.d.ts",
+      "webpack": "./dist/voice.webpack.js",
+      "import": "./dist/voice.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "webpack": "./dist/chat.webpack.js",

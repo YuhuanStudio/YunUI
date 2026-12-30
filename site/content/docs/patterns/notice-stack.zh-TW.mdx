@@ -1,0 +1,27 @@
+仍在持續的狀態：連線中斷、正在下載、需要金鑰。它不是 toast：只有當你不再傳入時，提示才會消失。
+
+## 匯入
+
+```tsx
+import { NoticeStack } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="NoticeStack">
+  <NoticeStackDemo lang="zh-TW" />
+</ComponentPreview>
+
+最嚴重的在最上面（`error`、`warning`，其次是最新的）；其餘以後方的邊緣加數量表示，點按原地展開，按 Escape 收起。每個標題只朗讀一次，`error` 立即朗讀；進度不朗讀。可放進 AppShell 的 `notices` 插槽，也可單獨使用。
+
+## 用法
+
+```tsx
+<NoticeStack
+  notices={[{ id: "net", tone: "error", title: "Connection lost" }]}
+/>
+```
+
+## 屬性
+
+<PropsTable name="NoticeStack" />

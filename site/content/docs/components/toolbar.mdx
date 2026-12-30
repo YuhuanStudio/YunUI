@@ -31,6 +31,14 @@ import { Toolbar, ToolbarItem } from "@yuhuanowo/yunui";
   <ToolbarCapsulesDemo />
 </ComponentPreview>
 
+## When there is no room
+
+`truncate` lets an item's words be cut with "…" (the icon and state stay, the whole text is its title). `priority` lets an item give way, lowest number first: cut words go first, then items drop to their icon, then move into a "More" menu at the end (`moreLabel`). Items with neither never leave. The bar needs a place that bounds its width.
+
+<ComponentPreview title="Fit">
+  <ToolbarFitDemo />
+</ComponentPreview>
+
 ## Props
 
 ### Toolbar

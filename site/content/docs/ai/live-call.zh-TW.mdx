@@ -1,0 +1,43 @@
+一整個即時對話的版面：智能體在中間，說的話在下面，按鈕在最下方。
+
+## 匯入
+
+```tsx
+import { AgentOrb, LiveCallShell, LiveCaptions, CallControls, CameraPreview } from "@yuhuanowo/yunui/voice";
+```
+
+## 範例
+
+<ComponentPreview title="LiveCallShell">
+  <LiveCallDemo />
+</ComponentPreview>
+
+按下智能體就是打斷。`variant="screen"` 蓋滿視窗並避開瀏海與橫條，`panel` 填滿所在的框。橫放時文字在智能體旁邊；有 `picture` 時智能體會變小，所以 `orb` 可以是會被告知這件事的函式。外殼不保存狀態：連線、聲音和文字都由宿主提供。
+
+## 邊做別的事
+
+<ComponentPreview title="Pill">
+  <LivePillDemo />
+</ComponentPreview>
+
+`variant="pill"` 是一顆小膠囊，畫面上做別的事時也能繼續說話。
+
+## 從輸入框開始
+
+<ComponentPreview title="ChatComposer">
+  <ComposerCallDemo />
+</ComponentPreview>
+
+給了 `onCall`，`ChatComposer` 在沒有內容可送時，圓形按鈕就用來開始對話。
+
+## 零件
+
+`LiveCaptions` 保留最後兩句，說完整才朗讀，並標出被打斷的位置。`CallControls` 只畫你給的開關；`disabledReason` 說明為什麼不能用。`CameraPreview` 顯示宿主開啟的畫面，可以鏡像，可以放大或縮在角落。
+
+<PropsTable name="LiveCallShell" />
+
+<PropsTable name="LiveCaptions" />
+
+<PropsTable name="CallControls" />
+
+<PropsTable name="CameraPreview" />

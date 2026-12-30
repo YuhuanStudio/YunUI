@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useClientWidth } from "../lib/hooks";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, AtSign, Brain, Mic, Paperclip, Plug, Plus, Square, SquareSlash, X } from "lucide-react";
+import { ArrowUp, AtSign, AudioLines, Brain, Mic, Paperclip, Plug, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { fitHeight, sizesItself } from "../lib/fit-textarea";
 import { mergeLabels } from "../lib/merge-labels";
@@ -186,6 +186,8 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposer
   tools?: string;
   /** Beside the moving bars while recording. @defaultValue "Listening" */
   recording?: string;
+  /** The send button while it starts a live conversation. @defaultValue "Start a live conversation" */
+  call?: string;
   /** Microphone button; its pressed state says whether it is recording. @defaultValue "Voice input" */
   voice?: string;
 }
@@ -236,6 +238,8 @@ export interface ChatComposerProps {
   meter?: React.ReactNode;
   /** Draws a microphone button. */
   onVoice?: () => void;
+  /** Starts a live conversation. While there is nothing to send, the send button is the button for it. */
+  onCall?: () => void;
   recording?: boolean;
   /** Reasoning effort, beside the model. Leave it out for a model that has none. */
   effort?: ChatComposerEffort;
@@ -423,6 +427,7 @@ export function ChatComposer({
   addItems,
   meter,
   onVoice,
+  onCall,
   recording = false,
   effort,
   connectors,
@@ -522,6 +527,9 @@ export function ChatComposer({
   const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0 || pastes.length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
+  // nothing written yet: the button that would send begins a live conversation
+  const calls = !!onCall && !loading && !canSend && !disabled && value.trim().length === 0;
+  const buttonLabel = loading ? stopButtonLabel : calls ? (labels?.call ?? "Start a live conversation") : sendButtonLabel;
 
   // Where the browser sizes a textarea to its text (`field-sizing: content`) nothing is measured at all. Elsewhere:
   // one write, one read, with the line height read once.
@@ -1073,22 +1081,23 @@ export function ChatComposer({
           ) : null}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
               spring, and an optional ring around it fills with the reply's progress. */}
-          <span className="relative shrink-0 rounded-full">
+          <span className="relative shrink-0 rounded-full" data-calls={calls || undefined}>
             {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
             <button
               ref={sendButton}
               type="button"
-              data-state={loading ? "stop" : "send"}
-              disabled={loading ? !onStop || disabled : !canSend}
-              onClick={loading ? onStop : () => canSend && onSend()}
-              aria-label={loading ? stopButtonLabel : sendButtonLabel}
+              data-state={loading ? "stop" : calls ? "call" : "send"}
+              disabled={loading ? !onStop || disabled : !canSend && !calls}
+              onClick={loading ? onStop : calls ? onCall : () => canSend && onSend()}
+              aria-label={buttonLabel}
               className={cn(
                 "flex size-7 items-center justify-center rounded-full focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
-                loading || canSend ? "bg-primary text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
+                loading || canSend || calls ? "bg-primary text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
               )}
             >
               <span aria-hidden className="relative grid h-4 w-4 place-items-center">
-                <ArrowUp className={cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0")} />
+                <ArrowUp className={cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", (loading || calls) && "-translate-y-1.5 scale-50 opacity-0")} />
+                {onCall && <AudioLines className={cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !calls && "scale-50 opacity-0")} />}
                 <Square className={cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0")} />
               </span>
             </button>
@@ -1099,8 +1108,8 @@ export function ChatComposer({
                   open={false}
                   content={(
                     <span className="flex items-center gap-2">
-                      {loading ? stopButtonLabel : sendButtonLabel}
-                      {(loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵") ? <kbd className="font-sans text-2xs opacity-70">{loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵"}</kbd> : null}
+                      {buttonLabel}
+                      {!calls && (loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵") ? <kbd className="font-sans text-2xs opacity-70">{loading ? labels?.stopShortcut : labels?.sendShortcut ?? "↵"}</kbd> : null}
                     </span>
                   )}
                 />

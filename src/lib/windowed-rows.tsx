@@ -61,6 +61,8 @@ export function RowBlock({
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
+        // without an observer nothing is ever out of sight
+        if (typeof IntersectionObserver === "undefined") return setNear(true);
         const observer = new IntersectionObserver(
             (entries) => {
                 const isNear = entries[entries.length - 1].isIntersecting;

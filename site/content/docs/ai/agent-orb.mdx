@@ -1,0 +1,81 @@
+The agent where there is no text to look at: a round of small squares over which light moves. It is flat, has no face, and does not repeat itself.
+
+## Import
+
+```tsx
+import { AgentOrb } from "@yuhuanowo/yunui/voice";
+```
+
+## States
+
+<ComponentPreview title="AgentOrb">
+  <AgentOrbDemo />
+</ComponentPreview>
+
+`state` is what the agent does. Every state has several moves and takes them in turn, a new one about every seven seconds (`hold`); while a voice runs, only in a pause. A ref plays a `moment`, something that happens once over whatever is going on: `insight`, `done`, `noticed`, `interrupted`, `refused`, `arrived`.
+
+`callState({ connection, muted, userSpeaking, agentSpeaking, busy, waiting })` gives the one state to show for all that is so at once.
+
+## The voice
+
+`level` is a function asked in every frame for a number from 0 to 1, or something to listen to: a `MediaStream`, a playing `<audio>`, an `AnalyserNode`. It is heard only while the state is `hearing` or `speaking`; `level={{ hearing: microphone, speaking: player }}` gives each side its own. `audioLevel(source)` is the same reader for your own use.
+
+<ComponentPreview title="Your microphone">
+  <AgentOrbMicrophoneDemo />
+</ComponentPreview>
+
+## Whose it is
+
+The figures grow as those of a crystal do, and `seed` decides how. A name, such as a model's id, has the same ones everywhere.
+
+<ComponentPreview title="Seeds">
+  <AgentOrbSeedsDemo />
+</ComponentPreview>
+
+## Every square
+
+A ref reads and writes single squares: `grid()`, `cellAt(column, row)`, `cellFrom(clientX, clientY)`, `lights()`, `set(column, row, light | { light, color } | null)`, `paint(fn)`, `show(picture, options)` and `clear()`. A picture is rows of text (one sign a square), an image, a canvas, or a video with `live`. `paint` and `show` come and go softly and return how to take them away. `across` fixes the grid.
+
+<ComponentPreview title="Squares">
+  <AgentOrbPixelsDemo />
+</ComponentPreview>
+
+```tsx
+const orb = useRef<AgentOrbHandle>(null);
+orb.current.set(12, 4, { light: 1, color: "tomato" });
+orb.current.show(["#.#", ".#."], { seconds: 3 });
+orb.current.paint((cell, frame, under) => (cell.row > 20 ? 0.8 : undefined));
+```
+
+## Moves of your own
+
+A move is a function of a square and a moment that gives light. `crystal`, `water`, `weather`, `bell`, `ridge`, `lit` and `smooth` are what the built-in ones are made of; `orbMoves` has them by name.
+
+<ComponentPreview title="A move of your own">
+  <AgentOrbCustomDemo />
+</ComponentPreview>
+
+```tsx
+const pulse: OrbMove = (cell, frame) => 0.9 * bell(cell.d - (frame.t * 0.35) % 1.2, 0.12) * lit(crystal(cell, frame, 9, 0.4), 1.6);
+<AgentOrb state="working" moves={{ working: [pulse, "crystal"] }} />
+```
+
+## All moves
+
+<ComponentPreview title="Moves">
+  <AgentOrbMovesDemo />
+</ComponentPreview>
+
+## Sizes and colour
+
+<ComponentPreview title="Sizes">
+  <AgentOrbSizesDemo />
+</ComponentPreview>
+
+`tone="prism"` lets a little colour through (`--orb-1` to `--orb-8`), `ink` is the ink of the text, `brand` the brand's; a list of CSS colours is your own.
+
+It rests while it is out of sight. With less motion asked for, the figures stand still and only their light answers a voice. Without React, `createOrb(canvas, read)` draws the same.
+
+## Props
+
+<PropsTable name="AgentOrb" />

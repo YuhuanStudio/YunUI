@@ -1,0 +1,52 @@
+import { SectionCard } from "yunui/patterns";
+import { RecordList, RecordRow } from "yunui/patterns";
+import { KeyRound } from "lucide-react";
+
+**SectionCard** is a card with a head: a bare icon, a title with a line under it, and one thing to do at the far end, level with the title. When the action cannot stand beside the title it takes the line under it.
+
+## Import
+
+```tsx
+import { SectionCard } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="SectionCard">
+  <SectionCard
+    className="w-full max-w-xl"
+    icon={<KeyRound />}
+    title="Access keys"
+    description="Who may call this server"
+    action={<a className="text-xs font-medium" href="#">Add key</a>}
+  >
+    <p className="m-0 text-ui text-muted-foreground">Three keys are active.</p>
+  </SectionCard>
+</ComponentPreview>
+
+## Collapsible
+
+With `collapsible` the whole head opens and shuts the body. The action stands beside that toggle, never inside it; keep links and buttons out of `title`. `footer` folds away with the body. It starts open unless `defaultOpen={false}`; `open` and `onOpenChange` hand the state to the host.
+
+<ComponentPreview title="Collapsible">
+  <SectionCard className="w-full max-w-xl" collapsible title="Sampling defaults" description="Used when a request names none">
+    <p className="m-0 text-ui text-muted-foreground">Temperature 0.7, top p 0.9.</p>
+  </SectionCard>
+</ComponentPreview>
+
+## Edge to edge
+
+`padding="none"` lets a table or a list reach the card's edges while the head keeps its own room.
+
+<ComponentPreview title='padding="none"'>
+  <SectionCard className="w-full max-w-xl" padding="none" title="Recent jobs">
+    <RecordList className="px-1 pb-1">
+      <RecordRow title="Nightly batch" meta="4 min" />
+      <RecordRow title="Index rebuild" meta="1 h" />
+    </RecordList>
+  </SectionCard>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="SectionCard" />

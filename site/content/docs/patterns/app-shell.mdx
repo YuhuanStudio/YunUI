@@ -1,0 +1,33 @@
+The shell of an app. The sidebar, a top bar of capsules that floats over the page (no bar behind them: the page fades out under it), one scroller, and at the foot the notices above a status bar. It fills `100dvh`, keeps clear of notches and the home indicator (set `viewport-fit=cover`), and starts with a skip link to its `main`.
+
+## Import
+
+```tsx
+import { AppShell } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="AppShell">
+  <AppShellDemo />
+</ComponentPreview>
+
+Give `sidebar` as a function and spread what it gets on `Sidebar`: under 1024px it is the drawer, with a menu button in the top bar (`menuBadge`). `topStart` truncates; `ToolbarItem`s in `topEnd` move into "More" when there is no room. The status bar hides while the on-screen keyboard is up. Inside the page, `--app-top` and `--app-bottom` say what is covered, for your own sticky things; a `DataTable`'s sticky bar already uses it.
+
+## Usage
+
+```tsx
+<AppShell
+  sidebar={(drawer) => <Sidebar {...drawer} appName="App" sections={sections} />}
+  topStart={breadcrumb}
+  topEnd={<ToolbarItem label="Search" icon={<Search />} />}
+  notices={<NoticeStack notices={notices} />}
+  statusBar={<StatusPillBar>…</StatusPillBar>}
+>
+  {page}
+</AppShell>
+```
+
+## Props
+
+<PropsTable name="AppShell" />

@@ -1,0 +1,33 @@
+Where a generated result appears: empty, waiting, running, failed, cancelled or done. It keeps its room through all of them (`ratio`, or `minHeight`, 16rem by default), fades each new one in, and reads the change aloud from one live region.
+
+## Import
+
+```tsx
+import { ResultStage } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="ResultStage">
+  <ResultStageDemo />
+</ComponentPreview>
+
+`progress` takes `value`, or `step` and `steps`; with neither, the line slides. `preview` shows what there is so far under it. `onCancel` adds Cancel while waiting or running, `onRetry` adds Retry after a failure or a cancel, and `details` keeps the raw error behind "Details". Every word is in `labels`.
+
+```tsx
+<ResultStage
+  state={state}
+  ratio="16 / 9"
+  progress={{ step, steps }}
+  onCancel={stop}
+  onRetry={run}
+  error="The model ran out of memory."
+  details={rawError}
+>
+  <img src={url} alt={prompt} />
+</ResultStage>
+```
+
+## Props
+
+<PropsTable name="ResultStage" />

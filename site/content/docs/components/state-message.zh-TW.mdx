@@ -1,3 +1,5 @@
+import { StateMessage } from "yunui";
+
 內容本該出現的位置上顯示的東西：這裡沒有內容、正在載入，或載入失敗。三種狀態用同一個元件，所以標記、字級和間距一致。
 
 ## 匯入
@@ -50,6 +52,14 @@ import { StateMessage } from "@yuhuanowo/yunui";
 ## 建立在它之上的元件
 
 [EmptyState](/docs/components/empty-state)、[PageLoadingState、PageErrorState、PageEmptyState](/docs/patterns/page-state)、[PageLoader](/docs/components/page-loader) 和 `TableState` 都使用它。
+
+## 錯誤詳情
+
+`details` 把原始錯誤收在句子下方的「Details」裡。字串以等寬字體顯示、可選取、可複製，超過幾行則捲動。文字用 `detailsLabels` 替換。
+
+<ComponentPreview title="Details">
+  <StateMessage status="error" title="Could not load the list" details="GET /models 503: service unavailable" />
+</ComponentPreview>
 
 ## 屬性
 

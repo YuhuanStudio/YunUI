@@ -109,6 +109,8 @@ export function useSlotted(child: React.ReactElement<Props> | null, props: Props
     );
     if (!child) return null;
     const merged: Props = { ...props, ...child.props };
+    // `props.children` is the child itself: an element with none of its own must not be handed itself
+    if (!("children" in child.props)) delete merged.children;
     for (const name in child.props) {
         const theirs = props[name];
         const mine = child.props[name];

@@ -3375,6 +3375,12 @@ html body[data-scroll-locked][data-yunui-still-body] {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
 }
+/* AppShell's one scroller: what passes under the floating top bar and the foot fades out, with no bar behind them. */
+.yunui-app-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--app-top, 0px) * 0.6), #000 var(--app-top, 0px), #000 calc(100% - var(--app-bottom, 0px)), transparent calc(100% - var(--app-bottom, 0px) * 0.35));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--app-top, 0px) * 0.6), #000 var(--app-top, 0px), #000 calc(100% - var(--app-bottom, 0px)), transparent calc(100% - var(--app-bottom, 0px) * 0.35));
+  scroll-padding-block: var(--app-top, 0px) var(--app-bottom, 0px);
+}
 .scroll-fade[data-more="true"] {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
@@ -4531,6 +4537,34 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   padding-block-start: 6px;
 }
 
+/* The "Details" line over a raw error (ErrorDetails). Here, not in classes: it is in every chart and table. */
+.yunui-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-2xs);
+  line-height: 1rem;
+  color: var(--color-muted-foreground);
+}
+@media (hover: hover) {
+  .yunui-details:hover {
+    color: var(--text-primary);
+  }
+}
+.yunui-details::-webkit-details-marker {
+  display: none;
+}
+@media (pointer: coarse) {
+  .yunui-details {
+    min-height: 2.75rem;
+  }
+}
+
 /* The handle between two areas (lib/split-handle): the short line, standing in the gap. */
 .yunui-split-handle {
   position: relative;
@@ -4991,4 +5025,85 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 }
 @media (prefers-reduced-motion: reduce) {
   .yunui-step-line-fill { transition: none; }
+}
+
+/* =====================================================
+   AgentOrb and the live call (entry `voice`)
+   ===================================================== */
+
+/* The little colour of the orb, from its lower left to its upper right: the hues of our wing, quiet. A host sets its own. */
+.yunui-orb {
+  --orb-1: oklch(0.5 0.115 222);
+  --orb-2: oklch(0.49 0.12 240);
+  --orb-3: oklch(0.47 0.125 258);
+  --orb-4: oklch(0.46 0.13 276);
+  --orb-5: oklch(0.47 0.135 294);
+  --orb-6: oklch(0.49 0.14 312);
+  --orb-7: oklch(0.51 0.14 332);
+  --orb-8: oklch(0.53 0.14 352);
+}
+.dark .yunui-orb,
+.true-black .yunui-orb,
+[data-theme="dark"] .yunui-orb,
+[data-theme="true-black"] .yunui-orb {
+  --orb-1: oklch(0.87 0.075 218);
+  --orb-2: oklch(0.86 0.08 236);
+  --orb-3: oklch(0.85 0.082 256);
+  --orb-4: oklch(0.85 0.085 276);
+  --orb-5: oklch(0.86 0.085 296);
+  --orb-6: oklch(0.87 0.085 316);
+  --orb-7: oklch(0.88 0.08 336);
+  --orb-8: oklch(0.89 0.075 354);
+}
+/* The stage of a call goes by its own shape, not the window's: a panel at the side of a page is upright on a wide screen. */
+.yunui-live-call {
+  container: yunui-live / size;
+}
+.yunui-live-stage {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.yunui-live-agent {
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  max-width: 100%;
+}
+.yunui-live-words {
+  display: flex;
+  justify-content: center;
+  width: min(28rem, 100%);
+}
+.yunui-live-picture {
+  flex: 1 1 0;
+  width: min(48rem, 100%);
+}
+.yunui-live-stage[data-picture] > .yunui-live-agent {
+  flex-direction: row;
+  width: min(48rem, 100%);
+  gap: 1.25rem;
+}
+.yunui-live-stage[data-picture] [data-yunui="live-captions"] {
+  min-height: 5.5rem;
+  max-width: none;
+  text-align: start;
+}
+@container yunui-live (min-aspect-ratio: 5/4) and (max-height: 32rem) {
+  .yunui-live-agent {
+    flex-direction: row;
+    gap: 2rem;
+  }
+  .yunui-live-agent [data-yunui="live-captions"] {
+    text-align: start;
+  }
+  .yunui-live-stage[data-picture] {
+    flex-direction: row;
+  }
+  .yunui-live-stage[data-picture] > .yunui-live-picture,
+  .yunui-live-stage[data-picture] > .yunui-live-agent {
+    flex: 1 1 0;
+    height: 100%;
+  }
 }

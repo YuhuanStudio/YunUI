@@ -14,6 +14,7 @@ import { formatDate } from "../lib/format-date";
 import { sameNode } from "../lib/unchanged";
 import { Button } from "../primitives/button";
 import { Checkbox } from "../primitives/checkbox";
+import { CopyButton } from "../primitives/copy-button";
 import { IconAction, TextAction } from "../primitives/parts";
 import { Spinner } from "../primitives/spinner";
 import { Progress } from "../primitives/progress";
@@ -41,8 +42,13 @@ export interface MediaResult {
   id: string;
   /** Source URL of the finished media (may be a signed URL that can expire). With `loadSrc` it may be "". */
   url: string;
-  /** How to render the media. Defaults to `"image"`. */
-  kind?: "image" | "video" | "audio";
+  /**
+   * How to render the media. Defaults to `"image"`. `"text"` is a written result (a transcript, a reading): a row
+   * across the gallery with `prompt` as its title, the first lines of `text`, and copy. Its `url` is "".
+   */
+  kind?: "image" | "video" | "audio" | "text";
+  /** The written result of a `"text"` item: its first lines are shown, all of it is copied. */
+  text?: string;
   /** Prompt / caption shown under the media (clamped to 2 lines). */
   prompt?: ReactNode;
   /** Model id — the last path segment is shown in the meta row. */
@@ -79,6 +85,10 @@ export interface MediaGalleryLabels {
   retry?: string;
   favorite?: string;
   unfavorite?: string;
+  /** The copy button of a text item. */
+  copy?: string;
+  copied?: string;
+  copyFailed?: string;
   /** Name of a picture's checkbox. */
   select?: string;
   selected?: (count: number) => string;
@@ -103,12 +113,14 @@ export interface MediaGalleryProps {
   onDelete?: (item: MediaResult) => void;
   /** Show a retry control on a failed or expired item. */
   onRetry?: (item: MediaResult) => void;
-  /** Make completed items clickable (e.g. open a lightbox). */
+  /** Make completed items clickable (e.g. open a lightbox). A `"text"` item is clickable only with this. */
   onPreview?: (item: MediaResult) => void;
   /** The host's own buttons for a picture, beside download and delete. They stand on the dark in the grid: `<IconAction tone="onDark" size="md">`. */
   itemActions?: (item: MediaResult, view: "grid" | "list") => ReactNode;
   /** Show a favourite button per completed item; the host flips `item.favorite`. */
   onToggleFavorite?: (item: MediaResult) => void;
+  /** The text item that is open now: it carries the short line at its left. */
+  activeId?: string | null;
   /** Ids of the selected items (controlled). Giving this, `defaultSelectedIds` or `onSelectionChange` turns selecting on. */
   selectedIds?: readonly string[];
   defaultSelectedIds?: readonly string[];
@@ -145,6 +157,9 @@ const DEFAULT_LABELS: Required<MediaGalleryLabels> = {
   gridView: "Grid view",
   listView: "List view",
   preview: "Preview",
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Copy failed",
   retry: "Retry",
   favorite: "Add to favorites",
   unfavorite: "Remove from favorites",
@@ -340,8 +355,10 @@ interface MediaCardProps {
   index: number;
   view: "grid" | "list";
   api: CardApi;
-  can: { download: boolean; remove: boolean; retry: boolean; favorite: boolean };
+  can: { download: boolean; remove: boolean; retry: boolean; favorite: boolean; preview: boolean };
   loadSrc?: MediaGalleryProps["loadSrc"];
+  /** A text item is open: the gallery's `activeId`. */
+  active?: boolean;
   /** The host's buttons for this item. */
   own?: ReactNode;
   /** Undefined without selecting. */
@@ -352,7 +369,9 @@ interface MediaCardProps {
 }
 
 // selecting one of a thousand redraws one card: `api`, `can` and `labels` stay as they are
-const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, own, selected, selecting, labels, loadSrc }: MediaCardProps) {
+const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, active, own, selected, selecting, labels, loadSrc: ask }: MediaCardProps) {
+  // words have no address to ask for
+  const loadSrc = given.kind === "text" ? undefined : ask;
   const late = useLateSrc(given, loadSrc);
   const item = loadSrc ? { ...given, url: late.url ?? "" } : given;
   const waiting = !!loadSrc && !late.url && !late.refused && (given.status ?? "completed") === "completed";
@@ -466,6 +485,41 @@ const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, 
   // In the grid the actions sit on the picture, on their own dark chip so they read over any photo. A pointer
   // that can hover brings them in; on touch they are simply there.
   const reveal = "transition-opacity duration-(--dur-fast) motion-reduce:transition-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:has-[[aria-expanded=true]]:opacity-100";
+
+  if (kind === "text") {
+    const press = selecting && selectable ? (range: boolean) => api.select(item.id, range) : can.preview && isDone ? () => api.preview(item) : undefined;
+    const words = (
+      <>
+        {item.prompt !== undefined && <span className="line-clamp-1 break-words text-ui font-medium text-foreground">{item.prompt}</span>}
+        {isDone && item.text && <span className="mt-0.5 line-clamp-2 whitespace-pre-line break-words text-xs text-muted-foreground">{item.text}</span>}
+      </>
+    );
+    return (
+      // the line at the left marks the open one, so both ends keep its room
+      <div data-yunui="media-item" data-active={active || undefined} data-selected={selected || undefined} className="relative col-span-full flex min-w-0 items-start gap-2 rounded-xl px-(--row-x) py-2 transition-colors duration-(--dur-fast) hover:bg-hover">
+        {active && <span aria-hidden className="nav-state-indicator rtl:left-auto! rtl:right-(--line-x)!" data-active="true" />}
+        {box && <span className="flex h-5 items-center">{box}</span>}
+        <div className="min-w-0 flex-1">
+          {press ? (
+            <button type="button" aria-current={active || undefined} className="block min-h-7 w-full rounded-md text-start focus-ring-inset" onClick={(e) => press(e.shiftKey)}>{words}</button>
+          ) : (
+            <div aria-current={active || undefined}>{words}</div>
+          )}
+          {isProcessing && <StateMessage status="loading" size="line" title={status === "pending" ? labels.starting : labels.processing} className="justify-start px-0 text-start" />}
+          {failure && <StateMessage status="error" size="line" title={item.error ? `${failure}: ${item.error}` : failure} action={retry || undefined} className="justify-start px-0 text-start" />}
+          {(modelShort || item.meta) && <div className="mt-0.5 flex min-w-0 flex-wrap gap-x-2 text-2xs text-muted-foreground">
+            {modelShort && <span className="min-w-0 truncate" title={item.model}>{modelShort}</span>}
+            {item.meta && <span className="min-w-0">{item.meta}</span>}
+          </div>}
+        </div>
+        <div className="-my-0.5 flex shrink-0 items-center gap-1">
+          {heart(false)}
+          {isDone && item.text && <CopyButton iconOnly size="md" value={item.text} labels={{ copy: labels.copy, copied: labels.copied, failed: labels.copyFailed }} />}
+          {buttons(false)}
+        </div>
+      </div>
+    );
+  }
 
   // Audio has no visual thumbnail — always render as a full-width player row
   // (a small thumbnail box would squish the AudioPlayer), in both grid and list.
@@ -591,6 +645,7 @@ export function MediaGallery({
   onPreview,
   itemActions,
   onToggleFavorite,
+  activeId,
   selectedIds,
   defaultSelectedIds,
   onSelectionChange,
@@ -654,8 +709,8 @@ export function MediaGallery({
     },
   }));
   const can = useMemo(
-    () => ({ download: !!onDownload, remove: !!onDelete, retry: !!onRetry, favorite: !!onToggleFavorite }),
-    [!!onDownload, !!onDelete, !!onRetry, !!onToggleFavorite],
+    () => ({ download: !!onDownload, remove: !!onDelete, retry: !!onRetry, favorite: !!onToggleFavorite, preview: !!onPreview }),
+    [!!onDownload, !!onDelete, !!onRetry, !!onToggleFavorite, !!onPreview],
   );
   // "Today" is the reader's day: the headings are written once the page is in the browser
   const [inBrowser, setInBrowser] = useState(false);
@@ -722,6 +777,7 @@ export function MediaGallery({
                   api={api}
                   can={can}
                   own={itemActions?.(item, view)}
+                  active={activeId === item.id}
                   selected={selectable ? chosenSet.has(item.id) : undefined}
                   selecting={chosen.length > 0}
                   labels={cardWords}

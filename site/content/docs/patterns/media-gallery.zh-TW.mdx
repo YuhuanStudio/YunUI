@@ -38,6 +38,14 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
 
 帶 `url` 的圖片由瀏覽器在接近可視範圍時下載。需要另外取得網址時，`loadSrc(item)` 只在圖塊接近可視範圍時呼叫，期間保留位置。`viewToggle={false}` 移除格狀與清單切換。
 
+## 文字結果
+
+`kind: "text"` 表示轉錄或辨識結果：一列顯示作為標題的 `prompt`、`text` 的前幾行和複製按鈕。提供 `onPreview` 時按下可重新開啟，`activeId` 在開啟的那一項旁畫短線。
+
+<ComponentPreview title="Text results">
+  <GalleryTextDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="MediaGallery" />

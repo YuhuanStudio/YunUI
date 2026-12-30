@@ -34,6 +34,7 @@ export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 export { Badge } from "./badge";
 export { Separator } from "./separator";
 export { Alert } from "./alert";
+export type { ErrorDetailsLabels } from "./error-details";
 export { Tag } from "./tag";
 export { Chip, StatusIndicator } from "./chip";
 export { type InlineStatusKind, InlineStatus } from "./inline-status";

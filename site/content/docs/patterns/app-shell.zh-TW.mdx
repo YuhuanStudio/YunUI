@@ -1,0 +1,33 @@
+應用的外殼：側邊欄、浮在頁面上的膠囊頂列（背後沒有整條底欄，頁面在其下淡出）、單一捲動區，以及底部位於狀態列上方的狀態提示。高度為 `100dvh`，避開瀏海與主畫面指示條（需設定 `viewport-fit=cover`），並以跳到 `main` 的連結開頭。
+
+## 匯入
+
+```tsx
+import { AppShell } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="AppShell">
+  <AppShellDemo lang="zh-TW" />
+</ComponentPreview>
+
+把 `sidebar` 寫成函式，將參數展開到 `Sidebar`：1024px 以下它是抽屜，頂列保留選單按鈕（`menuBadge`）。`topStart` 會截斷；`topEnd` 裡的 `ToolbarItem` 在放不下時移進「更多」。螢幕鍵盤出現時狀態列隱藏。頁面內可用 `--app-top` 與 `--app-bottom` 得知被遮住的高度，用於自己的黏附元素；`DataTable` 的黏附列已經使用它。
+
+## 用法
+
+```tsx
+<AppShell
+  sidebar={(drawer) => <Sidebar {...drawer} appName="App" sections={sections} />}
+  topStart={breadcrumb}
+  topEnd={<ToolbarItem label="Search" icon={<Search />} />}
+  notices={<NoticeStack notices={notices} />}
+  statusBar={<StatusPillBar>…</StatusPillBar>}
+>
+  {page}
+</AppShell>
+```
+
+## 屬性
+
+<PropsTable name="AppShell" />

@@ -5,6 +5,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
 import { useYunUI } from "../adapters/context";
 import { withEnglish } from "../adapters/default-messages";
 import { cn } from "../lib/cn";
+import { ErrorDetails, type ErrorDetailsLabels } from "./error-details";
 import { IconAction } from "./parts";
 
 interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -28,6 +29,10 @@ interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">
      * Left out, it comes from the host's `useT("common.status")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`.
      */
     kindLabel?: string;
+    /** The raw error, under the message behind "Details". A string is set in mono, selectable, with a copy button. */
+    details?: string | React.ReactNode;
+    /** Words of the details and their copy button. */
+    detailsLabels?: ErrorDetailsLabels;
 }
 
 // The one tone table (`Banner` draws with it too): one quiet ground for every kind, and only the glyph carries the
@@ -42,7 +47,7 @@ const TONES = {
 };
 
 /** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
-export function Alert({ className, variant = "info", title, icon, meta, actions, onDismiss, dismissLabel, titleInline = false, kindLabel, children, ...props }: AlertProps) {
+export function Alert({ className, variant = "info", title, icon, meta, actions, onDismiss, dismissLabel, titleInline = false, kindLabel, details, detailsLabels, children, ...props }: AlertProps) {
     const { box, ink, Icon } = TONES[variant];
     const t = withEnglish(useYunUI().useT("common.status"), "common.status");
     const resolvedIcon = icon === undefined ? <Icon className="size-4" /> : icon;
@@ -63,6 +68,7 @@ export function Alert({ className, variant = "info", title, icon, meta, actions,
             {children && <div className={cn(title && "mt-0.5")}>{children}</div>}
         </>
     );
+    const more = <ErrorDetails details={details} labels={detailsLabels} className="mt-1 [&>summary]:-ms-2" />;
     return (
         <div
             {...props}
@@ -77,14 +83,14 @@ export function Alert({ className, variant = "info", title, icon, meta, actions,
             )}
             {row ? (
                 <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-2">
-                    <div className="min-w-[10rem] flex-1 break-words">{text}</div>
+                    <div className="min-w-[10rem] flex-1 break-words">{text}{more}</div>
                     {meta != null && <span className="shrink-0 text-2xs text-muted-foreground">{meta}</span>}
                     {/* Pulled into the line, so a button does not make the box taller than its text. */}
                     {/* a banner's action is a word: on a phone it stays beside the time instead of taking a line of its own */}
                     {actions && <div className={cn("flex flex-wrap items-center gap-2 sm:-my-1 sm:shrink-0", !titleInline && "max-sm:w-full")}>{actions}</div>}
                 </div>
             ) : (
-                <div className="min-w-0 flex-1 break-words">{text}</div>
+                <div className="min-w-0 flex-1 break-words">{text}{more}</div>
             )}
             {onDismiss && (
                 <IconAction label={dismissLabel ?? t("dismiss")} onClick={onDismiss} className="-my-0.5">

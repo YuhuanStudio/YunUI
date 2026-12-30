@@ -1,0 +1,19 @@
+import { PageTurn } from "yunui/patterns";
+
+按閱讀順序連到上一頁與下一頁，放在文件末尾。只有一個時仍在它那一側；欄位窄時上下排列。連結使用轉接器的 `Link`。清單的數字分頁請用 `Pagination`。
+
+## 引入
+
+```tsx
+import { PageTurn } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="PageTurn">
+  <PageTurn className="max-w-xl" previous={{ href: "#install", title: "Installation" }} next={{ href: "#theming", title: "Theming and colour palettes" }} />
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="PageTurn" />

@@ -4976,6 +4976,13 @@
       "description": "How much the assistant may do unasked: a button that names the choice."
     },
     {
+      "name": "onCall",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Starts a live conversation. While there is nothing to send, the send button is the button for it."
+    },
+    {
       "name": "onChange",
       "type": "(value: string) => void",
       "required": true,
@@ -8440,6 +8447,169 @@
       "description": ""
     }
   ],
+  "AppShell": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The sidebar put away on a wide screen, when the host holds it."
+    },
+    {
+      "name": "collapseMode",
+      "type": "\"offcanvas\" | \"rail\"",
+      "required": false,
+      "defaultValue": "offcanvas",
+      "description": "As on `Sidebar`."
+    },
+    {
+      "name": "contentMaxWidth",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": "72rem",
+      "description": "The widest the content gets, centred."
+    },
+    {
+      "name": "contentPadding",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Room at the sides and under the content."
+    },
+    {
+      "name": "defaultCollapsed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "drawerOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The drawer of a phone, when the host holds it."
+    },
+    {
+      "name": "expandLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Show sidebar",
+      "description": "On the button that brings a put-away sidebar back."
+    },
+    {
+      "name": "mainAs",
+      "type": "\"main\" | \"div\"",
+      "required": false,
+      "defaultValue": "main",
+      "description": "`div` where the shell stands inside a page that has a `main` of its own."
+    },
+    {
+      "name": "mainId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "main-content",
+      "description": "The id of the main part, for the skip link."
+    },
+    {
+      "name": "menuBadge",
+      "type": "number | boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A dot or a count on the menu button."
+    },
+    {
+      "name": "menuBadgeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "menuLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Open menu",
+      "description": ""
+    },
+    {
+      "name": "moreLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "notices",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Stacked above the status bar: a `NoticeStack`."
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "((collapsed: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDrawerOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "sidebar",
+      "type": "ReactNode | ((drawer: AppShellDrawer) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A `Sidebar` with its fixed layout, best as `(drawer) => <Sidebar {...drawer} … />`."
+    },
+    {
+      "name": "skipLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "As `SkipLink`'s words."
+    },
+    {
+      "name": "statusBar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Floats at the foot; a `StatusPillBar` is common. Hidden while the on-screen keyboard is up."
+    },
+    {
+      "name": "toolsLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Tools",
+      "description": "Name of the tools at the end of the top bar."
+    },
+    {
+      "name": "topEnd",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The end of the top bar: the children of a capsule `Toolbar`. `ToolbarItem`s move into \"More\" when there is no\nroom; other elements stay."
+    },
+    {
+      "name": "topStart",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The start of the top bar: a breadcrumb, a title, a state. Each child is a capsule of its own and truncates."
+    }
+  ],
   "ArchiveCalendar": [
     {
       "name": "className",
@@ -8831,6 +9001,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Secondary text after the title; under it on a phone."
+    },
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, under the message behind \"Details\"; see `Alert`."
+    },
+    {
+      "name": "detailsLabels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words of the details and their copy button."
     },
     {
       "name": "dismissible",
@@ -10631,6 +10815,129 @@
       "description": ""
     }
   ],
+  "FigureGrid": [
+    {
+      "name": "dividers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "A hairline between columns, with no boxes."
+    },
+    {
+      "name": "max",
+      "type": "2 | 3 | 4 | 5 | 6",
+      "required": false,
+      "defaultValue": "6",
+      "description": "The most columns, from 2 to 6."
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": "144",
+      "description": "The narrowest a column gets, in px. Two columns stay even where they are narrower than this."
+    }
+  ],
+  "GenerationWorkspace": [
+    {
+      "name": "controls",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The fields of the job: model, prompt, sizes."
+    },
+    {
+      "name": "controlsOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whether the controls are unfolded where the room is narrow. Where it is wide they always show."
+    },
+    {
+      "name": "controlsWidth",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Width of the controls in px, where side by side."
+    },
+    {
+      "name": "defaultControlsOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    },
+    {
+      "name": "defaultControlsWidth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "320",
+      "description": ""
+    },
+    {
+      "name": "history",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What was made before, under the stage: a `MediaGallery`, or a list."
+    },
+    {
+      "name": "historyActions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Buttons beside them (\"Clear\")."
+    },
+    {
+      "name": "historyTitle",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words over the history."
+    },
+    {
+      "name": "labels",
+      "type": "{ controls?: string; resize?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onControlsOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onControlsWidthChange",
+      "type": "((width: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "primaryAction",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The button that starts the job. It stands at the foot of the controls and stays in reach: stuck to the bottom of\nthe window when the controls are longer than it, and on a phone always, above the safe area."
+    },
+    {
+      "name": "resizable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "A handle between the controls and the stage, where they are side by side."
+    },
+    {
+      "name": "stage",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Where the result appears, usually a `ResultStage`."
+    }
+  ],
   "ImagePreview": [
     {
       "name": "alt",
@@ -10944,6 +11251,162 @@
       "description": ""
     }
   ],
+  "LogViewer": [
+    {
+      "name": "defaultFollowing",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    },
+    {
+      "name": "defaultLevelFilter",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultPaused",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "defaultQuery",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": ""
+    },
+    {
+      "name": "defaultWrap",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What stands where there are no lines."
+    },
+    {
+      "name": "following",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whether the view stays on the newest line. Scrolling up lets go and says so."
+    },
+    {
+      "name": "formatTime",
+      "type": "((time: number | Date) => string)",
+      "required": false,
+      "defaultValue": "(time: number | Date) => {\n    const d = new Date(time);\n    return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, \"0\")}`;\n}",
+      "description": "How a `Date` or a number is written."
+    },
+    {
+      "name": "heightClass",
+      "type": "string",
+      "required": false,
+      "defaultValue": "h-96",
+      "description": "A height class for the scrolling part."
+    },
+    {
+      "name": "labels",
+      "type": "LogViewerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "levelFilter",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The levels shown, held by the host. Empty shows every level."
+    },
+    {
+      "name": "lines",
+      "type": "readonly LogLine[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Oldest first."
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The first lines are on their way."
+    },
+    {
+      "name": "onFollowingChange",
+      "type": "((following: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onLevelFilterChange",
+      "type": "((levels: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPausedChange",
+      "type": "((paused: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onQueryChange",
+      "type": "((query: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onWrapChange",
+      "type": "((wrap: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Holds the lines shown still; those that arrive are counted and wait."
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The search words, held by the host."
+    },
+    {
+      "name": "toolbar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own controls, at the end of the toolbar: a time range, a download."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "MarketingHero": [
     {
       "name": "actions",
@@ -11003,6 +11466,13 @@
     }
   ],
   "MediaGallery": [
+    {
+      "name": "activeId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The text item that is open now: it carries the short line at its left."
+    },
     {
       "name": "className",
       "type": "string",
@@ -11078,7 +11548,7 @@
       "type": "((item: MediaResult) => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Make completed items clickable (e.g. open a lightbox)."
+      "description": "Make completed items clickable (e.g. open a lightbox). A `\"text\"` item is clickable only with this."
     },
     {
       "name": "onRetry",
@@ -11424,6 +11894,50 @@
       "required": false,
       "defaultValue": null,
       "description": "Animates the same indicator without changing its geometry."
+    }
+  ],
+  "NoticeStack": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "NoticeStackLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "notices",
+      "type": "Notice[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "All of them in sight, when the host holds it."
     }
   ],
   "NotificationBell": [
@@ -11829,6 +12343,20 @@
       "description": "Less vertical room, for an error inside a panel or settings group."
     },
     {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, under the message behind \"Details\". A string is set in mono, selectable, with a copy button."
+    },
+    {
+      "name": "detailsLabels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words of the details and their copy button."
+    },
+    {
       "name": "message",
       "type": "string",
       "required": true,
@@ -11885,6 +12413,29 @@
       "required": true,
       "defaultValue": null,
       "description": "Heading text."
+    }
+  ],
+  "PageTurn": [
+    {
+      "name": "labels",
+      "type": "{ previous?: string; next?: string; nav?: string | undefined; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "next",
+      "type": "PageTurnLink | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The page after. Left out on the last."
+    },
+    {
+      "name": "previous",
+      "type": "PageTurnLink | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The page before, in reading order. Left out on the first page."
     }
   ],
   "ProseArticle": [
@@ -12095,6 +12646,236 @@
       "description": "Scroll distance, in px, before the control appears."
     }
   ],
+  "RecordList": [
+    {
+      "name": "surface",
+      "type": "\"plain\" | \"card\"",
+      "required": false,
+      "defaultValue": "plain",
+      "description": "`card` draws the list's own surface; leave `plain` inside a card."
+    }
+  ],
+  "RecordRow": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Buttons and switches of this record, at the far end."
+    },
+    {
+      "name": "actionsReveal",
+      "type": "\"always\" | \"hover\"",
+      "required": false,
+      "defaultValue": "always",
+      "description": "`hover` keeps the actions out of sight until the row is pointed at or holds the focus; a finger always sees them."
+    },
+    {
+      "name": "badges",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Small marks on the title's line: a `StatusIndicator`, a `Badge`."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whether the detail starts open, when `open` is left out."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Up to two quiet lines under the title."
+    },
+    {
+      "name": "detail",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More about the record, opened under the row by its chevron."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The title cannot be pressed and the row reads fainter. The actions are the host's to disable."
+    },
+    {
+      "name": "external",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Open `href` in a new tab through a plain anchor."
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Makes the title a link."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A glyph before the title, drawn bare at 16px."
+    },
+    {
+      "name": "labels",
+      "type": "RecordRowLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Times, sizes, counts. At the end of the title's line; under it in a narrow list."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Makes the title a button."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Open state of the detail, held by the host."
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Something is happening to it: the line breathes."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The chosen record: the line at its left, and `aria-current`."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the record is. With `href`, `onSelect` or only a `detail`, this is what is pressed: keep it free of buttons."
+    }
+  ],
+  "ResultStage": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Buttons under a `done` result."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The result; drawn when `state` is `done`."
+    },
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, behind \"Details\". A string can be copied."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One sentence about the failure."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Glyph of the `empty` state."
+    },
+    {
+      "name": "labels",
+      "type": "ResultStageLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "minHeight",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": "16rem",
+      "description": "The least height, kept in every state. A number is px. Not used with `ratio`."
+    },
+    {
+      "name": "onCancel",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A Cancel button while `running` or `waiting`."
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A Retry button when `failed` or `cancelled`."
+    },
+    {
+      "name": "preview",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What there is so far (a waveform, a rough picture), under the progress of a `running` or `waiting` job."
+    },
+    {
+      "name": "progress",
+      "type": "ResultStageProgress",
+      "required": false,
+      "defaultValue": null,
+      "description": "How far a `running` job is."
+    },
+    {
+      "name": "ratio",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Width to height, as CSS writes it (`1`, `\"16 / 9\"`): the room is kept from the width. A taller result grows it."
+    },
+    {
+      "name": "state",
+      "type": "\"empty\" | \"running\" | \"waiting\" | \"failed\" | \"cancelled\" | \"done\"",
+      "required": true,
+      "defaultValue": null,
+      "description": "What there is to show."
+    }
+  ],
   "RowList": [
     {
       "name": "aria-label",
@@ -12116,6 +12897,92 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    }
+  ],
+  "SectionCard": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A button, a select or a status at the far end of the head. It wraps under the title when it cannot fit."
+    },
+    {
+      "name": "as",
+      "type": "\"section\" | \"div\" | \"article\" | \"aside\"",
+      "required": false,
+      "defaultValue": "section",
+      "description": "The element of the card. A `section` is named by its title."
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The head opens and shuts the body."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Whether a collapsible card starts open, when `open` is left out."
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One or two quiet lines under the title."
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Under the body, for the buttons that belong to the whole card. It folds away with the body."
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4 | 5 | 6",
+      "required": false,
+      "defaultValue": "2",
+      "description": "Level of the title's heading."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A glyph before the title, drawn bare at 16px."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Open state of a collapsible card, held by the host."
+    },
+    {
+      "name": "padding",
+      "type": "\"default\" | \"none\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`none` lets a table or a list reach the card's edges; the head keeps its own room."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The heading. Keep it free of links and buttons when the card is `collapsible`: it is inside the toggle."
     }
   ],
   "Eyebrow": [
@@ -12589,6 +13456,136 @@
       "description": ""
     }
   ],
+  "SidebarSection": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A button beside the heading. A 24px icon button keeps the heading's height."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The rows."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The heading folds and unfolds the rows."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Said in small quiet words when there are no rows."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unfolded, when the host holds it."
+    },
+    {
+      "name": "selectBar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "While given, it stands where the heading was: a `SidebarSelectBar`. The rows stay unfolded."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The heading."
+    }
+  ],
+  "SidebarSelectBar": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More actions on the chosen rows, before delete: `IconButton size=\"sm\"` or the like."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "How many are chosen."
+    },
+    {
+      "name": "labels",
+      "type": "({ selected?: ((count: number) => string); selectAll?: string; clear?: string | undefined; } & { done?: string | undefined; delete?: string | undefined; bar?: string | undefined; }) | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "`selected` and `selectAll` as in `ActionBar`'s selection, so one object serves both. `bar` names the group."
+    },
+    {
+      "name": "onDelete",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A delete button, off while nothing is chosen."
+    },
+    {
+      "name": "onDone",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Choosing is over; Escape in the section does the same."
+    },
+    {
+      "name": "onSelectAll",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Without it there is no \"Select all\"."
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "How many could be. \"Select all\" goes once all of them are."
+    }
+  ],
   "Sidebar": [
     {
       "name": "appName",
@@ -12645,6 +13642,20 @@
       "required": false,
       "defaultValue": "offcanvas",
       "description": "`offcanvas` slides the collapsed sidebar away. `rail` narrows it to its icons on a wide screen (the drawer of a\nphone stays whole): names become tooltips, section headings a gap."
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A page's own list (`SidebarSection` and rows), under the navigation and scrolling with it. Hidden in the rail."
+    },
+    {
+      "name": "contentPlacement",
+      "type": "\"below\" | \"replace\"",
+      "required": false,
+      "defaultValue": "below",
+      "description": "`replace` puts `content` in the navigation's place; the rail still shows the navigation."
     },
     {
       "name": "currentPath",
@@ -13466,6 +14477,141 @@
       "description": ""
     }
   ],
+  "TraceInspector": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Buttons for this request."
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Length of the time axis."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why there are none, in place of the body."
+    },
+    {
+      "name": "figures",
+      "type": "FigureProps[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The numbers, in a grid."
+    },
+    {
+      "name": "formatTime",
+      "type": "((t: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "How a time on the axis is written."
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4",
+      "required": false,
+      "defaultValue": "2",
+      "description": "Level of the title's heading."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The request's id, shown as an `IDBadge`."
+    },
+    {
+      "name": "labels",
+      "type": "TraceInspectorLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The details are on their way: the head stays, the rest waits."
+    },
+    {
+      "name": "markers",
+      "type": "TraceMarker[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onNext",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPrevious",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "With either of these, both arrows show; the one left out is disabled."
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Adds a retry button to `error`."
+    },
+    {
+      "name": "sections",
+      "type": "TraceSection[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Parts that open: a prompt, a response, the settings."
+    },
+    {
+      "name": "spans",
+      "type": "TraceSpan[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Where the time went, as a `TraceTimeline`."
+    },
+    {
+      "name": "status",
+      "type": "TraceStatus",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One plain sentence: what happened, or why it took so long."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tracks",
+      "type": "TraceTrack[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows of the timeline."
+    }
+  ],
   "TraceTimeline": [
     {
       "name": "className",
@@ -13791,6 +14937,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Links or buttons at the end; their own line on a phone."
+    },
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, under the message behind \"Details\". A string is set in mono, selectable, with a copy button."
+    },
+    {
+      "name": "detailsLabels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words of the details and their copy button."
     },
     {
       "name": "dismissLabel",
@@ -16205,6 +17365,20 @@
       "description": "Supporting text below the title."
     },
     {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, under the message behind \"Details\". A string is set in mono, selectable, with a copy button."
+    },
+    {
+      "name": "detailsLabels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words of the details and their copy button."
+    },
+    {
       "name": "icon",
       "type": "ReactNode",
       "required": false,
@@ -16240,6 +17414,45 @@
       "required": false,
       "defaultValue": null,
       "description": "Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string."
+    }
+  ],
+  "ErrorDetailsBody": [
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ErrorDetails": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "Field": [
@@ -20451,6 +21664,20 @@
       "description": ""
     },
     {
+      "name": "details",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The raw error, under the message behind \"Details\". A string is set in mono, selectable, with a copy button."
+    },
+    {
+      "name": "detailsLabels",
+      "type": "ErrorDetailsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words of the details and their copy button."
+    },
+    {
       "name": "icon",
       "type": "ReactNode",
       "required": false,
@@ -21119,6 +22346,13 @@
       "description": "Toggle / current state — the held hover surface, plus `aria-pressed`."
     },
     {
+      "name": "priority",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Lets the item give way when the toolbar has no room, lowest number first: it drops to its icon (if it has one and\nshows words), then moves into a \"More\" menu at the end. Items without it never leave the bar."
+    },
+    {
       "name": "showLabel",
       "type": "boolean",
       "required": false,
@@ -21131,6 +22365,36 @@
       "required": false,
       "defaultValue": "top",
       "description": "Tooltip side for icon-only items."
+    },
+    {
+      "name": "truncate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The words may be cut with \"…\" when the toolbar has no room; icon and state stay, and the whole text is the title."
+    }
+  ],
+  "ToolbarMoreMenu": [
+    {
+      "name": "bar",
+      "type": "RefObject<HTMLDivElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"bottom\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "Toolbar": [
@@ -21140,6 +22404,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Accessible name for the group of controls (required: a toolbar is a landmark-like group)."
+    },
+    {
+      "name": "moreLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "More",
+      "description": "Name of the menu that holds the items with a `priority` that found no room."
     },
     {
       "name": "orientation",
@@ -21177,6 +22448,380 @@
       "required": true,
       "defaultValue": null,
       "description": "The figure, already formatted by the host (\"3.3\", \"1,204\")."
+    }
+  ],
+  "AgentOrb": [
+    {
+      "name": "across",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "How many squares across, 5 to 81, when something is drawn for a grid. Left out, by the size."
+    },
+    {
+      "name": "aware",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The figures lean towards the pointer."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Over the middle of the orb."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "hold",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Seconds a move is kept before the next."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What it is to a screen reader."
+    },
+    {
+      "name": "labels",
+      "type": "Partial<Record<OrbState, string>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words of the states."
+    },
+    {
+      "name": "level",
+      "type": "AgentOrbLevel | { hearing?: AgentOrbLevel | null; speaking?: AgentOrbLevel | null; } | null | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "The voice, while `hearing` or `speaking`: a function asked in every frame for how loud it is (0 to 1), or something\nto listen to: a `MediaStream`, a playing `<audio>`, an `AnalyserNode`. Give both sides with `{ hearing, speaking }`."
+    },
+    {
+      "name": "move",
+      "type": "OrbMove | \"drift\" | \"breath\" | \"mist\" | \"tide\" | \"aurora\" | \"water\" | \"deep\" | \"lattice\" | \"unfold\" | \"facets\" | \"crystal\" | \"sense\" | \"gather\" | \"lean\" | \"sides\" | \"resonance\" | ... 23 more ...",
+      "required": false,
+      "defaultValue": null,
+      "description": "Keeps to one move: a name of `orbMoves`, or your own function."
+    },
+    {
+      "name": "moves",
+      "type": "Partial<Record<OrbState, readonly (OrbMove | \"drift\" | \"breath\" | \"mist\" | \"tide\" | \"aurora\" | \"water\" | \"deep\" | \"lattice\" | \"unfold\" | \"facets\" | \"crystal\" | \"sense\" | \"gather\" | ... 25 more ... | \"sunset\")[]>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Other moves for some states, taken in turn: names and functions of your own."
+    },
+    {
+      "name": "onPress",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Makes it a button: to interrupt, to try again, to begin."
+    },
+    {
+      "name": "paint",
+      "type": "OrbPaint",
+      "required": false,
+      "defaultValue": null,
+      "description": "Every square is yours: asked in each frame for its light (0 to 1) or `{ light, color }`; `undefined` leaves it as it is."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Work done, 0 to 1: with `state=\"working\"` the orb fills up to it."
+    },
+    {
+      "name": "seed",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Whose orb it is, such as a model's id: the same name has the same figures everywhere, another has others."
+    },
+    {
+      "name": "size",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": "200",
+      "description": "Width and height: px, or any CSS length. Small ones have fewer squares."
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the agent is doing. A change is a soft passing over, never a cut."
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"prism\" | \"ink\" | \"brand\" | readonly string[]",
+      "required": false,
+      "defaultValue": "prism",
+      "description": "`prism` lets a little colour through (`--orb-1` to `--orb-8`), `ink` is the ink of the text, `brand` the brand's.\nOr CSS colours of your own, from the lower left to the upper right."
+    }
+  ],
+  "CallControls": [
+    {
+      "name": "camera",
+      "type": "CallToggle",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "captions",
+      "type": "CallToggle",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "extra",
+      "type": "readonly CallControl[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Your own, before the last button."
+    },
+    {
+      "name": "labels",
+      "type": "{ group?: string; mute?: string; unmute?: string | undefined; cameraOn?: string | undefined; cameraOff?: string | undefined; share?: string | undefined; stopSharing?: string | undefined; showCaptions?: string | undefined; hideCaptions?: string | undefined; hangUp?: string | undefined; } | und...",
+      "required": false,
+      "defaultValue": null,
+      "description": "Each says what a press does."
+    },
+    {
+      "name": "microphone",
+      "type": "CallToggle",
+      "required": false,
+      "defaultValue": null,
+      "description": "`on` while the microphone is open."
+    },
+    {
+      "name": "onHangUp",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "screen",
+      "type": "CallToggle",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "CameraPreview": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "It could not be opened: said in place of the picture."
+    },
+    {
+      "name": "fit",
+      "type": "\"cover\" | \"contain\"",
+      "required": false,
+      "defaultValue": "cover",
+      "description": "`contain` shows all of a screen; `cover` fills the box with a camera."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Camera",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ switchCamera?: string; minimize?: string; restore?: string | undefined; opening?: string | undefined; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "minimized",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "As a small window in a corner."
+    },
+    {
+      "name": "mirrored",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "As in a mirror: for a camera that faces the user, not for a screen or the camera at the back."
+    },
+    {
+      "name": "onMinimizedChange",
+      "type": "((minimized: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSwitch",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Another camera. The button is there with it."
+    },
+    {
+      "name": "stream",
+      "type": "MediaStream | null",
+      "required": true,
+      "defaultValue": null,
+      "description": "The camera or the shared screen. The host opens and stops it. `null` while it is being opened."
+    }
+  ],
+  "LiveCallShell": [
+    {
+      "name": "captions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "`LiveCaptions`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "controls",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "`CallControls`."
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the top: who it is, how long it has been."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Live conversation",
+      "description": ""
+    },
+    {
+      "name": "notice",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Above the controls: something still to be settled (a lost connection, a question with its answers)."
+    },
+    {
+      "name": "orb",
+      "type": "ReactNode | ((small: boolean) => ReactNode)",
+      "required": true,
+      "defaultValue": null,
+      "description": "The agent: an `AgentOrb`. A function is told whether the room is small (a picture is shown, or the call is minimised) and gives an orb for it."
+    },
+    {
+      "name": "picture",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "`CameraPreview`, or whatever the agent is being shown. The orb makes room for it."
+    },
+    {
+      "name": "status",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A word or two under the orb: what is going on."
+    },
+    {
+      "name": "variant",
+      "type": "\"screen\" | \"panel\" | \"pill\"",
+      "required": false,
+      "defaultValue": "panel",
+      "description": "`screen` covers the window, `panel` fills the box it stands in, `pill` is a small capsule to keep beside other work."
+    }
+  ],
+  "LiveCaptions": [
+    {
+      "name": "align",
+      "type": "\"center\" | \"start\"",
+      "required": false,
+      "defaultValue": "center",
+      "description": ""
+    },
+    {
+      "name": "captions",
+      "type": "readonly LiveCaption[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ user?: string; agent?: string; interrupted?: string | undefined; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "Said to a screen reader before a caption."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": "2",
+      "description": "How many are shown, the newest last. `Infinity` for all."
     }
   ],
   "WorkflowCanvas": [

@@ -1,3 +1,4 @@
+import * as lateDemos from "@/components/docs/late-demos";
 import * as reuseDemos from "@/components/docs/reuse-demos";
 import * as dataTableDemos from "@/components/docs/data-table-demos";
 import * as watchDemos from "@/components/docs/watch-demos";
@@ -319,6 +320,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     ...gapDemos,
     ...formsDemos,
     ...hostGapDemos,
+    ...(lateDemos as unknown as MDXComponents),
     ...chatRowDemos,
     ...chatFlowDemos,
     ...formDemos,

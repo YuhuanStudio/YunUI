@@ -43,6 +43,16 @@ import { Alert } from "@yuhuanowo/yunui";
   <AlertActionsDemo title="Update ready" body="Version 1.4 is out." meta="2 h ago" action="View" dismissLabel="Dismiss" resetLabel="Show again" />
 </ComponentPreview>
 
+## Details of an error
+
+`details` keeps the raw error behind "Details", under the sentence. A string is set in mono, selectable, with copy, and scrolls past a few lines. Words: `detailsLabels`.
+
+<ComponentPreview title="Details">
+  <div className="w-full max-w-lg">
+    <Alert variant="error" title="The run stopped" details={"RuntimeError: out of memory\n  requested 6.2 GB, 2.1 GB free"}>The model needs more memory than is free.</Alert>
+  </div>
+</ComponentPreview>
+
 ## Props
 
 `Alert` also forwards any `<div>` HTML attributes.

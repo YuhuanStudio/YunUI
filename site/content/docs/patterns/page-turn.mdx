@@ -1,0 +1,19 @@
+import { PageTurn } from "yunui/patterns";
+
+Links to the page before and after, in reading order, for the foot of a document. One alone keeps its side; in a narrow column they stack. Links go through the adapter `Link`. For numbered pages of a list use `Pagination`.
+
+## Import
+
+```tsx
+import { PageTurn } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="PageTurn">
+  <PageTurn className="max-w-xl" previous={{ href: "#install", title: "Installation" }} next={{ href: "#theming", title: "Theming and colour palettes" }} />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="PageTurn" />

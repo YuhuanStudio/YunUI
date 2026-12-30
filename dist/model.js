@@ -1,7 +1,7 @@
 import './chunk-RPCTUYMS.js';
 export { ModelEntity } from './chunk-AQI72VTU.js';
-export { IDBadge } from './chunk-CP7C4HZP.js';
 export { CapabilityIcon, isKnownCapability } from './chunk-EB5MQ7KF.js';
+export { IDBadge } from './chunk-CP7C4HZP.js';
 export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-O232UZ5M.js';
 import './chunk-PHAR3ILZ.js';
 import './chunk-XNAIK6ZY.js';

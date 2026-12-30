@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "./button";
+import { ErrorDetails, type ErrorDetailsLabels } from "./error-details";
 import { Spinner, SpinnerGlyph } from "./spinner";
 
 export interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -27,6 +28,10 @@ export interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 
      * or the whole `screen`. @defaultValue "section"
      */
     size?: "line" | "panel" | "section" | "screen";
+    /** The raw error, under the message behind "Details". A string is set in mono, selectable, with a copy button. */
+    details?: string | ReactNode;
+    /** Words of the details and their copy button. */
+    detailsLabels?: ErrorDetailsLabels;
     /** Element for the title. @defaultValue "div" */
     as?: "div" | "p" | "h1" | "h2" | "h3";
 }
@@ -52,6 +57,8 @@ export function StateMessage({
     retryLabel = "Retry",
     retrying,
     size = "section",
+    details,
+    detailsLabels,
     as: Title = "div",
     className,
     children,
@@ -76,7 +83,7 @@ export function StateMessage({
             data-size={size}
             role={status === "error" ? "alert" : status === "loading" && said ? "status" : undefined}
             aria-busy={status === "loading" || undefined}
-            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-(--state-width,24rem) gap-2", size === "screen" && "max-w-none", className)}
+            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], line && !!details && "flex-wrap", !line && "max-w-(--state-width,24rem) gap-2", size === "screen" && "max-w-none", className)}
             {...props}
         >
             {mark}
@@ -88,6 +95,8 @@ export function StateMessage({
                     {description != null && <p className={cn("m-0 text-muted-foreground", size === "panel" || line ? "text-xs" : "text-ui", !line && "text-balance", !line && title != null && "mt-0.5")}>{description}</p>}
                 </div>
             )}
+            {/* in one line they take a line of their own under it */}
+            <ErrorDetails details={details} labels={detailsLabels} className={line ? "basis-full text-center" : "max-w-(--state-width,24rem) text-center"} />
             {children}
             {(action != null || onRetry) && (
                 <div className={cn("flex items-center gap-2", !line && "mt-1")}>

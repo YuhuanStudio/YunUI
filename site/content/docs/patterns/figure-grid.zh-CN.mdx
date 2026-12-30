@@ -1,0 +1,35 @@
+import { Figure, FigureGrid } from "yunui/patterns";
+
+把 `Figure` 排成整齐的网格，依网格宽度每行两到六个。即使某个标题换行，数值仍在同一条线上；只要一行中任一项有 `hint`，整行都保留它的位置。`min` 是最窄列宽（px），`max` 是最多列数，`dividers` 在列之间画细线。
+
+## 引入
+
+```tsx
+import { Figure, FigureGrid } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="FigureGrid">
+  <FigureGrid className="w-full max-w-2xl text-start">
+    <Figure label="Requests" value="12,408" hint="last 24 h" />
+    <Figure label="Median time to first token" value="212" unit="ms" />
+    <Figure label="Errors" value="0.3" unit="%" />
+    <Figure label="Cache hits" value="81" unit="%" />
+  </FigureGrid>
+</ComponentPreview>
+
+## 带分隔线
+
+<ComponentPreview title="Dividers">
+  <FigureGrid dividers className="w-full max-w-2xl text-start">
+    <Figure label="Requests" value="12,408" hint="last 24 h" />
+    <Figure label="Median time to first token" value="212" unit="ms" />
+    <Figure label="Errors" value="0.3" unit="%" />
+    <Figure label="Cache hits" value="81" unit="%" />
+  </FigureGrid>
+</ComponentPreview>
+
+## 属性
+
+<PropsTable name="FigureGrid" />

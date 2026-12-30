@@ -1,0 +1,33 @@
+应用的外壳：侧边栏、浮在页面上的胶囊顶栏（背后没有整条底栏，页面在其下淡出）、单一滚动区，以及底部位于状态栏上方的状态提示。高度为 `100dvh`，避开刘海与主屏指示条（需设置 `viewport-fit=cover`），并以跳到 `main` 的链接开头。
+
+## 导入
+
+```tsx
+import { AppShell } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="AppShell">
+  <AppShellDemo lang="zh-CN" />
+</ComponentPreview>
+
+把 `sidebar` 写成函数，将参数展开到 `Sidebar`：1024px 以下它是抽屉，顶栏保留菜单按钮（`menuBadge`）。`topStart` 会截断；`topEnd` 里的 `ToolbarItem` 在放不下时移进“更多”。屏幕键盘弹出时状态栏隐藏。页面内可用 `--app-top` 与 `--app-bottom` 得知被遮住的高度，用于自己的吸顶元素；`DataTable` 的吸顶栏已经使用它。
+
+## 用法
+
+```tsx
+<AppShell
+  sidebar={(drawer) => <Sidebar {...drawer} appName="App" sections={sections} />}
+  topStart={breadcrumb}
+  topEnd={<ToolbarItem label="Search" icon={<Search />} />}
+  notices={<NoticeStack notices={notices} />}
+  statusBar={<StatusPillBar>…</StatusPillBar>}
+>
+  {page}
+</AppShell>
+```
+
+## 属性
+
+<PropsTable name="AppShell" />

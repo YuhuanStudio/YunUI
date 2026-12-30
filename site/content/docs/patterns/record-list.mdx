@@ -1,0 +1,51 @@
+import { RecordList, RecordRow } from "yunui/patterns";
+import { StatusIndicator } from "yunui";
+import { KeyRound, Server } from "lucide-react";
+
+**RecordList** and **RecordRow** list records such as keys, devices or jobs. A row says what the record is, can hold buttons of its own and can open in place. The title is what is pressed (a link with `href`, a button with `onSelect`, or the toggle of `detail`), and its hit area covers the head of the row, so buttons stand beside it and never inside it.
+
+## Import
+
+```tsx
+import { RecordList, RecordRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+`selected` and `running` draw the short line at the left. In a narrow list `meta` goes under the title and the actions stay on its line. `actionsReveal="hover"` keeps actions out of sight until pointed at or focused; a touch screen always shows them.
+
+<ComponentPreview title="RecordList">
+  <RecordList surface="card" className="w-full max-w-xl" aria-label="Keys">
+    <RecordRow
+      icon={<KeyRound />}
+      title="Continuous integration"
+      badges={<StatusIndicator status="online">Active</StatusIndicator>}
+      meta="2 min ago"
+      description="sk-9f2…a81c"
+      detail="Limit 60 requests a minute."
+      selected
+    />
+    <RecordRow icon={<Server />} title="Nightly batch" meta="4 min" running />
+    <RecordRow icon={<Server />} title="Retired laptop" meta="last March" href="#" disabled />
+  </RecordList>
+</ComponentPreview>
+
+## Which row do I use
+
+- A record with its own buttons or a detail: `RecordRow`.
+- Somewhere to go and nothing else: [`LinkRow`](/docs/patterns/link-row).
+- A result picked from a list: `ListItem`.
+- A label with its control: [`SettingRow`](/docs/patterns/setting-row).
+- A linked sign-in provider: [`ConnectedAccountRow`](/docs/patterns/connected-account-row).
+
+Put a `RecordList` in a card as it is (`surface="plain"`); use `surface="card"` when it stands alone.
+
+## Props
+
+### RecordList
+
+<PropsTable name="RecordList" />
+
+### RecordRow
+
+<PropsTable name="RecordRow" />

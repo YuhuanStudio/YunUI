@@ -1,7 +1,7 @@
 "use client";
 
 import type { ElementType, ReactNode } from "react";
-import { StateMessage } from "../primitives/state-message";
+import { StateMessage, type StateMessageProps } from "../primitives/state-message";
 
 interface PageLoadingStateProps {
     /** Optional text shown under the spinner. */
@@ -15,7 +15,7 @@ export function PageLoadingState({ message, compact }: PageLoadingStateProps) {
     return <StateMessage status="loading" size={compact ? "panel" : "section"} title={message} />;
 }
 
-interface PageErrorStateProps {
+interface PageErrorStateProps extends Pick<StateMessageProps, "details" | "detailsLabels"> {
     /** Error message to display. */
     message: string;
     /** When provided, shows a retry button that calls this. */
@@ -27,8 +27,8 @@ interface PageErrorStateProps {
 }
 
 /** `StateMessage` for a page or panel that failed, with an optional retry. */
-export function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps) {
-    return <StateMessage status="error" size={compact ? "panel" : "section"} title={message} onRetry={onRetry} retryLabel={retryLabel} />;
+export function PageErrorState({ message, onRetry, retryLabel, compact, details, detailsLabels }: PageErrorStateProps) {
+    return <StateMessage status="error" size={compact ? "panel" : "section"} title={message} onRetry={onRetry} retryLabel={retryLabel} details={details} detailsLabels={detailsLabels} />;
 }
 
 interface PageEmptyStateProps {
