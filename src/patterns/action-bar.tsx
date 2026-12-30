@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
+import { TextAction } from "../primitives/parts";
 
 // =====================================================
 // ACTION BAR / UNSAVED BAR
@@ -15,9 +16,30 @@ export type ActionBarTone = "neutral" | "warning" | "error";
 
 const DOT: Record<ActionBarTone, string> = { neutral: "bg-(--text-tertiary)", warning: "bg-(--warning)", error: "bg-(--error)" };
 
+/** What is chosen, for a bar that acts on it: the count, "Select all" and "Clear" stand before the actions. */
+export interface ActionBarSelection {
+    count: number;
+    /** How many could be chosen. "Select all" goes once all of them are. */
+    total?: number;
+    /** Without it there is no "Select all". */
+    onSelectAll?: () => void;
+    onClear: () => void;
+    /** The same words and keys as `DataTable`'s labels, so one object can serve both. */
+    labels?: {
+        selected?: (count: number) => string;
+        selectAll?: string;
+        clear?: string;
+    };
+}
+
 export interface ActionBarProps {
-    /** Shown, or away with its room kept. @defaultValue true */
+    /** Shown, or away with its room kept. @defaultValue true, or `selection.count > 0` with `selection` */
     open?: boolean;
+    /**
+     * The bar of a selection, e.g. for a `DataTable` with `bulkBar="none"`. The count is read out unless
+     * `announcement` says something else.
+     */
+    selection?: ActionBarSelection;
     /** What the bar says. */
     children?: ReactNode;
     /** Buttons at the end. */
@@ -42,15 +64,18 @@ function scrollerOf(node: HTMLElement): HTMLElement | null {
     return null;
 }
 
-export function ActionBar({ open = true, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps) {
+export function ActionBar({ open: asked, selection, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps) {
+    const open = asked ?? (selection ? selection.count > 0 : true);
+    const counted = selection && (selection.labels?.selected?.(selection.count) ?? `${selection.count} selected`);
     const bar = useRef<HTMLDivElement>(null);
     /** Where the focus was before it came into the bar. */
     const cameFrom = useRef<HTMLElement | null>(null);
     const holds = useRef(false);
     // what it said last is what leaves: a host that has nothing unsaved must not be read as "0 unsaved" on the way out
-    const last = useRef({ children, actions, tone });
-    if (open) last.current = { children, actions, tone };
-    const shown = open ? { children, actions, tone } : last.current;
+    const last = useRef({ children, actions, tone, selection });
+    if (open) last.current = { children, actions, tone, selection };
+    const shown = open ? { children, actions, tone, selection } : last.current;
+    const chosen = shown.selection;
 
     // A field behind the bar: the browser counts it as in view and leaves it there.
     useEffect(() => {
@@ -115,12 +140,21 @@ export function ActionBar({ open = true, children, actions, tone, announcement, 
             >
                 <div className="flex min-h-7 flex-1 items-center gap-2 text-ui">
                     {shown.tone && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOT[shown.tone])} />}
+                    {chosen && (
+                        <span className="flex shrink-0 items-center gap-1">
+                            <span className="mr-1 whitespace-nowrap font-medium tabular-nums">{chosen.labels?.selected?.(chosen.count) ?? `${chosen.count} selected`}</span>
+                            {chosen.onSelectAll && !(chosen.total !== undefined && chosen.count >= chosen.total) && (
+                                <TextAction size="md" onClick={chosen.onSelectAll}>{chosen.labels?.selectAll ?? "Select all"}</TextAction>
+                            )}
+                            <TextAction size="md" onClick={chosen.onClear}>{chosen.labels?.clear ?? "Clear"}</TextAction>
+                        </span>
+                    )}
                     <div className="min-w-0 flex-1">{shown.children}</div>
                 </div>
                 {shown.actions && <div className="flex shrink-0 items-center gap-1.5 max-sm:gap-1 max-sm:[&_button]:px-2.5">{shown.actions}</div>}
             </div>
             {/* outside the bar, which is hidden while away: a region that appears with its words is not read */}
-            <span role="status" className="sr-only">{announcement}</span>
+            <span role="status" className="sr-only">{announcement ?? (open ? counted : "")}</span>
         </>
     );
 }

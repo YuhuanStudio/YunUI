@@ -9,7 +9,7 @@
 export * from "./primitives/index";
 
 // Standalone primitives (imported directly in apps, not via the barrel).
-export { Picker, type PickerProps, type PickerSingleProps, type PickerMultipleProps, type PickerOption, type PickerFilter, type PickerLabels } from "./primitives/picker";
+export { Picker, type PickerProps, type PickerSingleProps, type PickerMultipleProps, type PickerOption, type PickerFilter, type PickerLabels, type PickerChange } from "./primitives/picker";
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, SegmentedMultiSelect, type SegmentedOption } from "./primitives/segmented-select";
 export { Toolbar, type ToolbarProps } from "./primitives/toolbar";

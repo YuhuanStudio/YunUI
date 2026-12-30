@@ -38,6 +38,14 @@ It uses an `IntersectionObserver`, not a scroll handler: a scroll listener fires
 <SectionNav offset={96} label={t("sections")} items={sections} />
 ```
 
+## Parts and hash routers
+
+`level` indents a section one step under the one above. A host whose router lives in the hash passes `hrefFor`: a plain press then scrolls to the section and leaves the address alone. `onNavigate(id, event)` hears each plain press; `event.preventDefault()` takes the jump over.
+
+<ComponentPreview title="Levels">
+  <SectionNavLevelsDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="SectionNav" />

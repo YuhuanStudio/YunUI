@@ -38,6 +38,14 @@ import { SectionNav } from "@yuhuanowo/yunui/patterns";
 <SectionNav offset={96} label={t("sections")} items={sections} />
 ```
 
+## 分级与 hash 路由
+
+`level` 让一节在上一节之下缩进一级。路由放在 hash 里的应用传入 `hrefFor`：普通点击会滚动到该节，地址保持不变。每次普通点击都会调用 `onNavigate(id, event)`；`event.preventDefault()` 由应用接手跳转。
+
+<ComponentPreview title="Levels">
+  <SectionNavLevelsDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="SectionNav" />

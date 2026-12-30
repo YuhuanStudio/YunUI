@@ -1,5 +1,6 @@
 "use client";
 
+import { useHtml } from "../lib/use-html";
 import * as React from "react";
 import { useState, useEffect, useMemo, useCallback, useRef, useId } from "react";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
@@ -309,6 +310,7 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const ready = lines !== undefined;
   const [highlightedCode, setHighlightedCode] = useState<string>("");
+  const highlighted = useHtml(highlightedCode);
   const [isLoading, setIsLoading] = useState(true);
   const isDark = useContentDarkMode();
   const t = useContentT();
@@ -500,7 +502,7 @@ export function CodeBlock({
           <div
             // the second class opts out of the padding Fumadocs gives every highlighted line
             className={cn("shiki-wrapper not-fumadocs-codeblock text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!", isDark ? "[&_pre]:text-(--shiki-dark) [&_span]:text-(--shiki-dark) [&_span]:[font-style:var(--shiki-dark-font-style)]" : "[&_pre]:text-(--shiki-light) [&_span]:text-(--shiki-light) [&_span]:[font-style:var(--shiki-light-font-style)]")}
-            dangerouslySetInnerHTML={{ __html: highlightedCode }}
+            dangerouslySetInnerHTML={highlighted}
           />
         )}
       </div>

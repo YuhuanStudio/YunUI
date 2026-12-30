@@ -48,10 +48,10 @@ describe("ProviderIcon — iconBasePath", () => {
 });
 
 describe("developer from a model card", () => {
-    it("Z-Image resolves to the Tongyi / Qwen tile by its id or its card's base_model, not to Z.ai", async () => {
+    it("Z-Image resolves to the tile of its maker, Tongyi-MAI, by its id or its card's base_model, not to Z.ai", async () => {
         const { getModelDeveloperId, getDeveloperIdFromBaseModel, getModelIconPath } = await import("../ai/provider-icons");
-        expect(getModelDeveloperId("Z-Image-Turbo-MLX-4bit")).toBe("qwen");
-        expect(getDeveloperIdFromBaseModel("Tongyi-MAI/Z-Image-Turbo")).toBe("qwen");
+        expect(getModelDeveloperId("Z-Image-Turbo-MLX-4bit")).toBe("tongyimai");
+        expect(getDeveloperIdFromBaseModel("Tongyi-MAI/Z-Image-Turbo")).toBe("tongyimai");
         expect(getModelIconPath("Tongyi Lab (Alibaba)", "Z-Image-Turbo-MLX-4bit")).toMatch(/qwen/);
     });
     it("base_model skips re-hosters and takes the first recognised owner", async () => {

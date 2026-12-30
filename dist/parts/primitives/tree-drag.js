@@ -1,6 +1,6 @@
 "use client";
-import { ROW, DEEPEST, INDENT, isFolder, rails } from '../../chunk-X2LE7TPM.js';
 import { rowsOf, glide, shiftOf, EASE, MS, settle } from '../../chunk-KYDBWVBD.js';
+import { ROW, DEEPEST, INDENT, isFolder, rails } from '../../chunk-XZQHODX5.js';
 import { prefersReducedMotion } from '../../chunk-LDSQY7D7.js';
 
 // src/primitives/tree-drag.ts

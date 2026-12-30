@@ -186,6 +186,9 @@ const Row = React.memo(function Row({ node, depth, branches, position, size, ope
             ) : node.meta != null ? (
                 <bdi className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground">{node.meta}</bdi>
             ) : null}
+            {node.actions != null && !renaming && (
+                <span data-actions="" data-native-menu="" className="yunui-tree-actions" onClick={apart} onDoubleClick={apart} onPointerDown={apart} onKeyDown={apart}>{node.actions}</span>
+            )}
             {movable && (
                 <span aria-hidden="true" data-grip="" className="yunui-tree-grip" title={words.move(node.label)}>
                     <GripVertical className="size-3.5" />
@@ -194,6 +197,9 @@ const Row = React.memo(function Row({ node, depth, branches, position, size, ope
         </div>
     );
 });
+
+/** A row's own buttons are not the row: what is done to them stays with them. Tab goes on as anywhere. */
+const apart = (event: React.SyntheticEvent) => event.stopPropagation();
 
 /** The ending that stays: the extension and a little before it. */
 const endOf = (name: string) => {
@@ -713,7 +719,9 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree(
             onFocus={(event) => {
                 onFocus?.(event);
                 const target = event.target as HTMLElement;
-                if (target.getAttribute("role") === "treeitem" && target.dataset.id !== cursor) setCursor(target.dataset.id!);
+                // a button of a row takes the row along: Tab and the arrows go on from there
+                const row = target.getAttribute("role") === "treeitem" ? target : target.closest("[data-actions]") ? rowFrom(target) : null;
+                if (row && row.dataset.id !== cursor) setCursor(row.dataset.id!);
             }}
         >
             <div ref={list} role="presentation" className="relative">

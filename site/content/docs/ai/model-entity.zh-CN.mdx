@@ -30,6 +30,14 @@ import { ModelEntity } from "@yuhuanowo/yunui/model";
 
 `layout="inline"` 把图标、名称、徽章与 id 排在同一行，高度等于图标，适合密集的表格。无法识别的模型保留同样大小的图标框，`fallbackIcon` 按框的大小绘制。
 
+## 只截断 id
+
+`truncate="id"` 让长名称换行，只截断 id，完整文字仍在它的 title 中。
+
+```tsx
+<ModelEntity name={model.name} id={model.id} truncate="id" />
+```
+
 ## 属性
 
 <PropsTable name="ModelEntity" />

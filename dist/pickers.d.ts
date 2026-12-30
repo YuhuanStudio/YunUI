@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
+import { P as PickerChange } from './picker-gJdnXXgJ.js';
 
 interface ModelSelectOption {
     /** Stable id used as the value. */
@@ -111,11 +112,17 @@ interface ModelMultiSelectLabels {
     /** Accessible name of the trigger's clear-all button. */
     clearAll?: string;
 }
+/** What one `onChange` did: see `PickerChange`. */
+type ModelMultiSelectChange = PickerChange;
 interface ModelMultiSelectProps {
     options: ModelSelectOption[];
     /** Selected option ids, in selection order. */
     value: string[];
-    onChange: (ids: string[]) => void;
+    /**
+     * The next ids, and what was done: `add`, `remove` or `remove-all` with the model's `id` and its `index` in the
+     * list, or `clear`. With `allowRepeat`, `index` says which of two equal models left.
+     */
+    onChange: (ids: string[], change: ModelMultiSelectChange) => void;
     className?: string;
     labels?: ModelMultiSelectLabels;
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
@@ -148,4 +155,4 @@ interface ModelMultiSelectProps {
 /** Choose several models. The same control as `Picker` with `multiple`, taking a model's field names. */
 declare function ModelMultiSelect({ options, className, labels, filters, renderFooter, renderHeader, ...rest }: ModelMultiSelectProps): React.JSX.Element;
 
-export { ModelMultiSelect, type ModelMultiSelectLabels, type ModelMultiSelectProps, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps };
+export { ModelMultiSelect, type ModelMultiSelectChange, type ModelMultiSelectLabels, type ModelMultiSelectProps, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps };

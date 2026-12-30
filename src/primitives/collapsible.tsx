@@ -8,10 +8,17 @@ import * as React from 'react';
 import { useIsomorphicLayoutEffect } from '../lib/motion-env';
 import { cn } from '../lib/cn';
 import { chain, useKeptRef, useOpenState } from '../lib/lazy-overlay';
+import { Chevron } from './parts';
 
 export type CollapsibleProps = Primitive.CollapsibleProps;
 export type CollapsibleContentProps = Primitive.CollapsibleContentProps;
-export type CollapsibleTriggerProps = Primitive.CollapsibleTriggerProps;
+export type CollapsibleTriggerProps = Primitive.CollapsibleTriggerProps & {
+  /** `line` is the quiet form: small words and a chevron that turns. With `asChild` it gives the look and no chevron. */
+  variant?: 'line';
+};
+
+const lineClass =
+  'inline-flex min-h-7 max-w-full items-center gap-1 rounded-full px-2 text-start text-2xs text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground pointer-coarse:min-h-11 disabled:pointer-events-none disabled:opacity-50 focus-ring-inset';
 
 type State = { open: boolean; toggle: () => void; contentId: string; disabled: boolean | undefined };
 const CollapsibleContext = React.createContext<State | null>(null);
@@ -35,7 +42,7 @@ const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
 );
 Collapsible.displayName = 'Collapsible';
 
-const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTriggerProps>(({ asChild, ...props }, ref) => {
+const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTriggerProps>(({ asChild, variant, className, children, ...props }, ref) => {
   const { open, toggle, contentId, disabled } = useCollapsible('CollapsibleTrigger');
   const Comp = asChild ? Slot : 'button';
   return (
@@ -47,9 +54,19 @@ const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTrigge
       data-disabled={disabled ? '' : undefined}
       disabled={disabled}
       {...props}
+      className={variant === 'line' ? cn(lineClass, className) : className}
       ref={ref}
       onClick={chain(props.onClick, toggle)}
-    />
+    >
+      {variant === 'line' && !asChild ? (
+        <>
+          {children}
+          <Chevron open={open} />
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   );
 });
 CollapsibleTrigger.displayName = 'CollapsibleTrigger';

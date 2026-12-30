@@ -66,6 +66,15 @@ const [open, setOpen] = useState(false);
   <LightboxLoadDemo />
 </ComponentPreview>
 
+## 文件名与操作
+
+`downloadName` 指定保存的文件名（条目自己的优先）。`actions` 也接受 `MediaAction` 列表，与 `AudioPlayer` 相同：每项有 `key`、`label`、`icon`，以及 `onSelect` 或 `href`。
+
+```tsx
+<ImageLightbox src={url} isOpen={open} onClose={close} downloadName="chart.png"
+  actions={[{ key: "reuse", label: "Use again", icon: <RefreshCw />, onSelect: reuse }]} />
+```
+
 ## 属性
 
 <PropsTable name="ImageLightbox" />

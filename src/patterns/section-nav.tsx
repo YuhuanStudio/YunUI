@@ -1,8 +1,10 @@
 "use client";
 
 import { glide } from "../lib/glide";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { cn } from "../lib/cn";
+import { focusTarget } from "../lib/focus-target";
+import { prefersReducedMotion } from "../lib/motion-env";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { useSlidingPill } from "../lib/use-sliding-pill";
 
@@ -12,6 +14,8 @@ export interface SectionNavItem {
   label: string;
   /** Shown right-aligned — how many things are in the section. */
   count?: number;
+  /** How deep the section sits under the one above: indented one step a level. @defaultValue 0 */
+  level?: number;
 }
 
 export interface SectionNavProps {
@@ -20,6 +24,14 @@ export interface SectionNavProps {
   offset?: number;
   /** Accessible name for the nav landmark — localize it. @defaultValue "Sections" */
   label?: string;
+  /**
+   * The address of each link, for a host whose router lives in the hash. A plain press then scrolls to the section
+   * itself and leaves the address alone; a press with a modifier still opens this address elsewhere.
+   * @defaultValue `#id`
+   */
+  hrefFor?: (id: string) => string;
+  /** A plain press on an item. `event.preventDefault()` takes the jump over: nothing else is done. */
+  onNavigate?: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
 }
 
@@ -36,18 +48,43 @@ export interface SectionNavProps {
  * every frame and has to measure each section's box, which is the same work the
  * browser has already done.
  */
-export function SectionNav({ items, offset = 112, label = "Sections", className }: SectionNavProps) {
+export function SectionNav({ items, offset = 112, label = "Sections", hrefFor, onNavigate, className }: SectionNavProps) {
   const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
 
   const pill = useSlidingPill<HTMLUListElement, HTMLLIElement>(".nav-item.active", [active, items.length]);
   // Hosts pass the list inline; observe again only when the ids change.
   const ids = items.map((item) => item.id).join("\n");
+  const nested = items.some((item) => item.level);
+
+  const press = (id: string, event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    onNavigate?.(id, event);
+    if (event.defaultPrevented) return;
+    if (!hrefFor) return glide(event);
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    focusTarget(target);
+    // the element's own `scroll-margin-top` is honoured, as a jump to its `#id` would
+    target.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  };
 
   useEffect(() => {
     if (!ids) return;
 
+    // Sections that hold one another: a change names only what changed, so what is in the band is kept.
+    const inBand = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
+        if (nested) {
+          for (const e of entries) e.isIntersecting ? inBand.add(e.target) : inBand.delete(e.target);
+          // a section gives way to one inside it, or a parent would stay chosen all through its parts
+          const top = [...inBand]
+            .filter((el) => ![...inBand].some((other) => other !== el && el.contains(other)))
+            .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+          if (top) setActive(top.id);
+          return;
+        }
         // The topmost section currently intersecting wins. Taking the first
         // *entry* instead would follow whichever one happened to change state,
         // so scrolling up would highlight the section being left.
@@ -69,7 +106,7 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, [ids, offset]);
+  }, [ids, offset, nested]);
 
   if (items.length === 0) return null;
 
@@ -82,8 +119,9 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
           return (
             <li key={item.id}>
               <a
-                href={`#${item.id}`}
-                onClick={glide}
+                href={hrefFor ? hrefFor(item.id) : `#${item.id}`}
+                onClick={(event) => press(item.id, event)}
+                style={item.level ? ({ "--nav-depth": item.level } as CSSProperties) : undefined}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
                   "nav-item justify-between gap-2",

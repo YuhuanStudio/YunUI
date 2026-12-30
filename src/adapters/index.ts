@@ -3,6 +3,7 @@ export {
   useYunUI,
   YunUIContext,
 } from "./context";
+export { ENGLISH as yunuiMessages, missingMessages } from "./default-messages";
 export type {
   YunUIAdapters,
   YunUILinkProps,

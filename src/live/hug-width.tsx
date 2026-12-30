@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { watchSizes } from "../lib/quiet-resize";
 import { WidthRatchet } from "./hug-core";
 
 /** Inside another HugWidth a box is plain: the outer one holds the room for both. */
@@ -50,15 +51,14 @@ export function HugWidth({ children, holdMs = 6000, align, className }: HugWidth
         };
         // The observer's first report comes before the first paint, after every box on the page has mounted, and hands
         // over the size: nothing is read here, where one read and one write a box laid the page out once for each.
-        const observer = new ResizeObserver((entries) => {
+        const unwatch = watchSizes([content], (entries) => {
             const now = performance.now();
             const size = entries[entries.length - 1]?.borderBoxSize?.[0]?.inlineSize ?? content.getBoundingClientRect().width;
             apply(ratchet.observe(Math.ceil(size * 4) / 4, now));
             arm(now);
         });
-        observer.observe(content);
         return () => {
-            observer.disconnect();
+            unwatch();
             if (timer != null) clearTimeout(timer);
         };
     }, [holdMs, nested]);

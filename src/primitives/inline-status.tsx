@@ -33,7 +33,7 @@ export function InlineStatus({ status, label, progress, size = 12, className }: 
     const Icon = config.icon;
     const isProcessing = status === "processing" || status === "pending";
     return (
-        <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums text-soft", className)}>
+        <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-soft", className)}>
             <Icon size={size} aria-hidden="true" className={cn("shrink-0", config.className)} />
             <span>{isProcessing && progress !== undefined && progress > 0 ? `${progress}%` : label}</span>
         </span>

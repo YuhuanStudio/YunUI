@@ -29,7 +29,7 @@ import { Tree, moveTreeNodes } from "@yuhuanowo/yunui";
 />
 ```
 
-节点是 `{ id, label, icon, children, hasChildren, meta, disabled }`。尚未载入的文件夹只给 `hasChildren`、不给 `children`：展开时会调用 `onLoadChildren`，数据到达前短线缓缓明暗。Promise 失败会标在这一行上，再展开一次即重试。
+节点是 `{ id, label, icon, children, hasChildren, meta, actions, disabled }`。`actions` 是行尾的按钮，按下它不算按下这一行。尚未载入的文件夹只给 `hasChildren`、不给 `children`：展开时会调用 `onLoadChildren`，数据到达前短线缓缓明暗。Promise 失败会标在这一行上，再展开一次即重试。
 
 `expanded`、`selected`、`renaming` 都可由宿主持有，各有对应的 `on…Change`。
 

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "../lib/cn";
+import { watchSizes } from "../lib/quiet-resize";
 import { prefersReducedMotion, useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { onDemand } from "../lib/on-demand";
 import { IconAction, TextAction } from "../primitives/parts";
@@ -248,13 +249,11 @@ export function ChatMessageList({
     // down to this chat instead of only the chat scrolling internally.
     scroll.start();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(scroll.settle);
-    observer.observe(el);
-    // Observe the growing inner content too.
+    // the growing content inside as well as the box
     const inner = el.firstElementChild;
-    if (inner) observer.observe(inner);
+    const unwatch = watchSizes(inner ? [el, inner] : [el], () => scroll.settle());
     return () => {
-      observer.disconnect();
+      unwatch();
       scroll.stop();
     };
   }, [autoScroll, hasChildren, scroll]);

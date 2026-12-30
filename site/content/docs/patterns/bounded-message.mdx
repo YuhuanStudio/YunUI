@@ -18,6 +18,16 @@ import { BoundedText, boundedMessage, collapseRepeatedMessage } from "@yuhuanowo
   <BoundedTextDemo />
 </ComponentPreview>
 
+## Expandable
+
+`expandable` lets a press, Enter or Space open a cut text in place and close it again. A text that fits is left alone. `labels.expand` and `labels.collapse` name the press.
+
+<ComponentPreview title="Expandable">
+  <div className="w-full max-w-xs">
+    <BoundedText expandable maxLines={2} text="The model could not be loaded because the file on disk is shorter than its header says it should be. Download it again, or choose another copy of the same model from the library." />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="BoundedText" />

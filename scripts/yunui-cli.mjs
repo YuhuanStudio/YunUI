@@ -17,6 +17,9 @@ Commands:
                                                 Read-only consumer setup checks
   yunui audit [--cwd <project>] [--json] [--strict]
                                                 AST audit for raw controls and library reuse
+  yunui messages [file.json ...] [--strict]   Without files: every string to translate, as JSON. With
+                                                your message files: the keys each one lacks (they
+                                                would show in English); --strict fails on any
   yunui icons <dest>                          Copy the bundled AI icon set to <dest> for
                                                 self-hosting / offline use (then set
                                                 iconBasePath to its public URL)
@@ -71,7 +74,7 @@ function parseArgs(args) {
 }
 
 function validateCommandOptions(command, options) {
-  if (options.strict && !["doctor", "audit"].includes(command)) throw new Error("--strict is only supported by doctor and audit");
+  if (options.strict && !["doctor", "audit", "messages"].includes(command)) throw new Error("--strict is only supported by doctor, audit and messages");
   if (options.css !== undefined && command !== "init") throw new Error("--css is only supported by init");
   if (options.agentSpecified && command !== "init") throw new Error("--agent is only supported by init");
   if (options.entry !== undefined && command !== "list") throw new Error("--entry is only supported by list");
@@ -839,6 +842,21 @@ async function main() {
     const dest = path.resolve(options.cwd, positional[0]);
     await cp(path.resolve(here, "../icons"), dest, { recursive: true });
     process.stdout.write(`Copied YunUI icons to ${dest}\nServe that folder and set <YunUIProvider adapters={{ iconBasePath: "/icons" }}> (use its public URL).\n`);
+    return;
+  }
+  if (command === "messages") {
+    const { yunuiMessages, missingMessages } = await import("../dist/adapters.js");
+    if (!positional.length) {
+      process.stdout.write(`${JSON.stringify(yunuiMessages, null, 2)}\n`);
+      return;
+    }
+    let lacking = 0;
+    for (const name of positional) {
+      const missing = missingMessages(JSON.parse(await readFile(path.resolve(options.cwd, name), "utf8")));
+      lacking += missing.length;
+      process.stdout.write(missing.length ? `${name}: ${missing.length} missing\n${missing.map((key) => `  ${key}`).join("\n")}\n` : `${name}: complete\n`);
+    }
+    if (options.strict && lacking) process.exitCode = 1;
     return;
   }
   if (["doctor", "audit", "init", "list"].includes(command) && positional.length) {

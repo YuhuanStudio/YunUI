@@ -29,7 +29,7 @@ import { Tree, moveTreeNodes } from "@yuhuanowo/yunui";
 />
 ```
 
-節點是 `{ id, label, icon, children, hasChildren, meta, disabled }`。尚未載入的資料夾只給 `hasChildren`、不給 `children`：展開時會呼叫 `onLoadChildren`，資料到達前短線緩緩明暗。Promise 失敗會標在這一列上，再展開一次即重試。
+節點是 `{ id, label, icon, children, hasChildren, meta, actions, disabled }`。`actions` 是列尾的按鈕，按下它不算按下這一列。尚未載入的資料夾只給 `hasChildren`、不給 `children`：展開時會呼叫 `onLoadChildren`，資料到達前短線緩緩明暗。Promise 失敗會標在這一列上，再展開一次即重試。
 
 `expanded`、`selected`、`renaming` 都可由宿主持有，各有對應的 `on…Change`。
 

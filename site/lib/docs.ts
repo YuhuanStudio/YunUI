@@ -1442,6 +1442,16 @@ export const docs: DocEntry[] = [
     "media inspector image ocr vlm preview boxes",
   ),
   pat(
+    "image-preview",
+    { en: "Image Preview", "zh-CN": "图片预览框", "zh-TW": "圖片預覽框" },
+    {
+      en: "One picture in a box of its own, to open or take away, with loading and failed states of the same size.",
+      "zh-CN": "独立框中的一张图片，可打开或移除，加载与失败状态尺寸一致。",
+      "zh-TW": "獨立框中的一張圖片，可開啟或移除，載入與失敗狀態尺寸一致。",
+    },
+    "image preview picture thumbnail attachment remove checkered transparent upload",
+  ),
+  pat(
     "stream-health",
     { en: "Stream Health", "zh-CN": "串流健康度", "zh-TW": "串流健康度" },
     {
@@ -2378,6 +2388,7 @@ export const groups: DocGroup[] = [
       "patterns/status-island",
       "patterns/token-confidence",
       "patterns/media-inspector",
+      "patterns/image-preview",
       "patterns/inspector",
       "patterns/stream-health",
       "patterns/disclosure-card",

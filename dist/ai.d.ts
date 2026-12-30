@@ -10,7 +10,7 @@ import * as class_variance_authority_types from 'class-variance-authority/types'
 import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-BoYtYmEM.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-import { P as PickerOption } from './picker-C8QHwdGs.js';
+import { a as PickerOption } from './picker-gJdnXXgJ.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
@@ -2047,6 +2047,13 @@ interface ToolCallGroupProps {
     marks?: ReactNode;
     /** What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour). */
     duration?: ReactNode;
+    /**
+     * These calls are one round of a longer run ("Round 2"): the header reads the round, then the number of calls, and
+     * stands on its own line with no card around the group.
+     */
+    round?: ReactNode;
+    /** What the round used (tokens, cost), at the end of the header. Words, not controls: the header is a button. */
+    usage?: ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
@@ -2061,7 +2068,7 @@ interface ToolCallGroupProps {
  * opens a closed group; once every call has finished the list folds itself away so
  * the answer reads right under "Used 4 tools". Rows settle in 20ms apart when opened.
  */
-declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
+declare function ToolCallGroup({ children, marks, duration, round, usage, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
 interface ContextSegment {
     id: string;

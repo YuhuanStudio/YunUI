@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -72,16 +72,69 @@ export interface BoundedTextProps {
     maxLines?: number;
     /** Element to render. Default `p`. */
     as?: ElementType;
+    /** A press, Enter or Space on a cut text opens all of it in place, and closes it again. */
+    expandable?: boolean;
+    /** What a press does, as the tooltip and description of an expandable text. @defaultValue "Show all" / "Show less" */
+    labels?: { expand?: string; collapse?: string };
     className?: string;
     children?: ReactNode;
 }
 
 /** A message bounded to a few lines, repeated sentences collapsed, the full text in the tooltip. */
-export function BoundedText({ text, maxLines = 3, as: Tag = "p", className }: BoundedTextProps) {
+export function BoundedText({ text, maxLines = 3, as: Tag = "p", expandable, labels, className }: BoundedTextProps) {
     const bounded = boundedMessage(text, maxLines);
+    if (expandable)
+        return (
+            <Tag data-yunui="bounded-text" className={cn("m-0 min-w-0", className)}>
+                <Expandable key={bounded.title} bounded={bounded} maxLines={maxLines} labels={labels} />
+            </Tag>
+        );
     return (
         <Tag data-yunui="bounded-text" title={bounded.title} style={bounded.style} className={cn("m-0 min-w-0", className)}>
             {bounded.text}
         </Tag>
+    );
+}
+
+/** The clamped words, a button only while they are cut. Keyed by the text, so a new one starts closed. */
+function Expandable({ bounded, maxLines, labels }: { bounded: BoundedMessage; maxLines: number; labels: BoundedTextProps["labels"] }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const [open, setOpen] = useState(false);
+    const [cut, setCut] = useState(false);
+    useEffect(() => {
+        const node = ref.current;
+        if (!node || open) return;
+        const measure = () => setCut(node.scrollHeight - node.clientHeight > 1);
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [open, maxLines]);
+    const can = cut || open;
+    const toggle = () => setOpen((was) => !was);
+    return (
+        <span
+            ref={ref}
+            role={can ? "button" : undefined}
+            tabIndex={can ? 0 : undefined}
+            aria-expanded={can ? open : undefined}
+            title={can ? (open ? (labels?.collapse ?? "Show less") : (labels?.expand ?? "Show all")) : bounded.title}
+            // a drag that selected words was not a press
+            onClick={can ? () => !window.getSelection()?.toString() && toggle() : undefined}
+            onKeyDown={
+                can
+                    ? (event: KeyboardEvent) => {
+                          if (event.key !== "Enter" && event.key !== " ") return;
+                          event.preventDefault();
+                          toggle();
+                      }
+                    : undefined
+            }
+            style={open ? { display: "block", overflowWrap: "anywhere" } : bounded.style}
+            className={cn("rounded-md", can && "cursor-pointer focus-ring-inset")}
+        >
+            {open ? bounded.title : bounded.text}
+        </span>
     );
 }

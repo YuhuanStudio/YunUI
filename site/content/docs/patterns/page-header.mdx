@@ -55,6 +55,23 @@ The `actions` slot takes any node — typically one or more buttons.
   <PageMarkDemo />
 </ComponentPreview>
 
+## Actions as a list
+
+Give `actions` a list of `{ key, label, icon, onSelect, href, primary, danger, disabled, reason }` and the header lays them out by its own width, in CSS: every button when wide; when narrow the `primary` ones, on the title's line, and the rest behind a "More" menu (`moreLabel`). A `reason` turns an action off and is said with it.
+
+<ComponentPreview title="Actions as a list">
+  <div className="w-full max-w-xl">
+    <PageHeader
+      title="Projects"
+      actions={[
+        { key: "new", label: "New project", primary: true, href: "#new" },
+        { key: "import", label: "Import", href: "#import" },
+        { key: "export", label: "Export", reason: "Nothing to export yet" },
+      ]}
+    />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="PageHeader" />

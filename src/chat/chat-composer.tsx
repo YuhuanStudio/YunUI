@@ -729,7 +729,10 @@ export function ChatComposer({
   const hasMenuButtons = menuButtons && (sourceItems !== undefined || commandItems !== undefined);
   const maxFold = Number(hasControls) + Number(hasMenuButtons);
   const rowWidth = useClientWidth(rowRef);
-  const foldKey = [rowWidth, activeTools.map((tool) => tool.label).join(), hasTools, mode?.label, !!connectors, Math.min(connectorsOn.length, 4), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
+  // the host's own node: a ring of 28px, or a whole model menu whose name changes
+  const meterRef = useRef<HTMLSpanElement>(null);
+  const meterWidth = useClientWidth(meterRef, !!meter);
+  const foldKey = [rowWidth, meterWidth, activeTools.map((tool) => tool.label).join(), hasTools, mode?.label, !!connectors, Math.min(connectorsOn.length, 4), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
   const [folded, setFolded] = useState({ key: "", level: 0 });
   const fold = folded.key === foldKey ? folded.level : 0;
   const toolsFolded = hasControls && fold >= 1;
@@ -740,7 +743,8 @@ export function ChatComposer({
     const row = rowRef.current;
     const left = leftRef.current;
     if (!row || !left || !row.clientWidth || fold >= maxFold) return;
-    const right = 28 + (meter ? 32 : 0) + (onVoice ? 32 : 0) + (modelItems ? 150 : 0) + (effort ? 80 : 0);
+    // the meter as wide as it is; the model's name may be cut, so it counts for a readable part of itself
+    const right = 28 + (meter ? Math.max(28, meterRef.current?.offsetWidth ?? 0) + 4 : 0) + (onVoice ? 32 : 0) + (modelItems ? 150 : 0) + (effort ? 80 : 0);
     if (left.scrollWidth + right + 8 > row.clientWidth) setFolded({ key: foldKey, level: fold + 1 });
     // Only what can change a width: without the list this forced a layout on every keystroke.
   }, [foldKey, fold, maxFold, meter, onVoice, !!modelItems, !!effort, toolbar]);
@@ -1013,7 +1017,9 @@ export function ChatComposer({
           {toolbar}
         </div>
         <div className="ml-auto flex min-w-0 max-w-full items-center gap-1">
-          {meter}
+          {/* as wide as it is, up to what "+", the glyphs and Send leave of the row. A cap from the row alone: a width that
+              gave way to its neighbours would change the folding, and the folding it */}
+          {meter ? <span ref={meterRef} className="flex shrink-0 items-center [&>*]:min-w-0" style={rowWidth ? { maxWidth: Math.max(28, rowWidth - 32 * (2 + (onVoice ? 1 : 0) + (effort ? 1 : 0)) - 12) } : undefined}>{meter}</span> : null}
           {modelItems !== undefined && (
             <Picker
               variant="ghost"

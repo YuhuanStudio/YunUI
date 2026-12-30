@@ -37,8 +37,11 @@ interface ModelEntityProps {
     size?: ModelEntitySize;
     /** Element used for the name. Use "h1" for a page header. */
     as?: "div" | "h1" | "h2" | "h3";
-    /** Truncate the name and id to one line. Defaults to true for row/card, false for header. */
-    truncate?: boolean;
+    /**
+     * Truncate the name and id to one line. `"id"` lets the name wrap and cuts only the id (its whole text stays in its
+     * title); on one line (`layout="inline"`) it is as `true`. Defaults to true for row/card, false for header.
+     */
+    truncate?: boolean | "id";
     className?: string;
 }
 /** A model's name, id and icon as one entity block (row, card or page header). */

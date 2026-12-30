@@ -266,6 +266,13 @@ export interface ToolCallGroupProps {
   marks?: ReactNode;
   /** What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour). */
   duration?: ReactNode;
+  /**
+   * These calls are one round of a longer run ("Round 2"): the header reads the round, then the number of calls, and
+   * stands on its own line with no card around the group.
+   */
+  round?: ReactNode;
+  /** What the round used (tokens, cost), at the end of the header. Words, not controls: the header is a button. */
+  usage?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -281,7 +288,7 @@ export interface ToolCallGroupProps {
  * opens a closed group; once every call has finished the list folds itself away so
  * the answer reads right under "Used 4 tools". Rows settle in 20ms apart when opened.
  */
-export function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse = true, labels, className }: ToolCallGroupProps) {
+export function ToolCallGroup({ children, marks, duration, round, usage, open, defaultOpen, onOpenChange, autoCollapse = true, labels, className }: ToolCallGroupProps) {
   const copy = { ...DEFAULT_GROUP_LABELS, ...labels };
   const calls = Children.toArray(children).filter((c): c is ReactElement<ToolCallProps> => isValidElement(c));
   const statuses = calls.map((c) => c.props.status);
@@ -319,11 +326,15 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
 
   const headline = approval > 0 ? copy.waiting : running > 0 ? copy.using(calls.length) : copy.used(calls.length);
   const listId = `${baseId}-list`;
+  const hasRound = round != null && round !== "" && round !== false;
+  const total = busy ? undefined : duration;
+  const meta = usage == null || usage === false ? total : total == null || total === "" ? usage : <>{usage} · {total}</>;
   return (
-    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card p-1", className)}>
+    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0", !hasRound && "rounded-2xl border border-border bg-card p-1", className)}>
       <AgentRowLine
         mark={marks ? <span className="flex -space-x-1.5 [&_svg]:size-3.5" aria-hidden>{marks}</span> : undefined}
-        title={headline}
+        title={hasRound ? round : headline}
+        note={hasRound ? headline : undefined}
         live={busy && approval === 0}
         marked={approval > 0}
         titleClassName={busy ? undefined : "yunui-swap-in"}
@@ -333,7 +344,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
             {warned > 0 ? <AgentStatus state="warning" label={copy.warned(warned)} /> : null}
           </>
         ) : null}
-        meta={busy ? undefined : duration}
+        meta={meta}
         open={approval > 0 ? undefined : isOpen}
         disabled={approval > 0}
         aria-expanded={isOpen}

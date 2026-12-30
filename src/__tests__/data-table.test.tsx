@@ -247,3 +247,70 @@ describe("tags", () => {
         expect(fittingTags([50, 50], 10, 20)).toBe(1);
     });
 });
+
+describe("the bar of a selection", () => {
+    it("marks its line to stay in sight only while something is chosen", () => {
+        render(<DataTable columns={columns()} rows={people} rowLabel={label} selectable />);
+        const bar = () => document.querySelector(".yunui-dt-toolbar")!;
+        expect(bar().hasAttribute("data-picked")).toBe(false);
+        fireEvent.click(box("Ada"));
+        expect(bar().hasAttribute("data-picked")).toBe(true);
+    });
+
+    it("is left to the host with bulkBar none, one selection shared by two tables", () => {
+        function Two() {
+            const [chosen, setChosen] = useState<string[]>([]);
+            return (
+                <>
+                    <DataTable columns={columns()} rows={people.slice(0, 2)} rowLabel={label} selectable bulkBar="none" columnMenu={false} selected={chosen} onSelectedChange={setChosen} bulkActions={[{ id: "x", label: "Delete", onSelect: () => {} }]} />
+                    <DataTable columns={columns()} rows={people.slice(2)} rowLabel={label} selectable bulkBar="none" columnMenu={false} selected={chosen} onSelectedChange={setChosen} />
+                    <output>{chosen.join(",")}</output>
+                </>
+            );
+        }
+        render(<Two />);
+        fireEvent.click(box("Ada"));
+        fireEvent.click(screen.getAllByRole("checkbox", { name: "Select all rows" })[1]);
+        expect(document.querySelector("output")!.textContent).toBe("a,c,d");
+        expect(screen.queryByText(/selected/)).toBeNull();
+        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+        expect(document.querySelector(".yunui-dt-toolbar")).toBeNull();
+    });
+});
+
+describe("headings between rows", () => {
+    const byTeam = (row: Person, previous: Person | null) => (row.team === previous?.team ? null : `Team ${row.team}`);
+    const sortedByTeam = [...people].sort((a, b) => a.team.localeCompare(b.team));
+
+    it("stands over its rows, across all columns, and is neither counted nor chosen", () => {
+        const onSelectedChange = vi.fn();
+        render(<DataTable columns={columns()} rows={sortedByTeam} rowLabel={label} selectable divider={byTeam} onSelectedChange={onSelectedChange} />);
+        const headings = screen.getAllByRole("columnheader", { name: /Team (red|blue)/ });
+        expect(headings.map((h) => h.textContent)).toEqual(["Team blue", "Team red"]);
+        expect(headings[0].getAttribute("colspan")).toBe("4");
+        expect(document.querySelector("table")!.getAttribute("aria-rowcount")).toBe("5");
+        fireEvent.click(screen.getByRole("checkbox", { name: "Select all rows" }));
+        expect(onSelectedChange).toHaveBeenCalledWith(["b", "d", "a", "c"]);
+    });
+
+    it("is drawn with its row in a windowed table", () => {
+        const many = Array.from({ length: 120 }, (_, i) => ({ id: `p${i}`, name: `P${i}`, score: i, team: i < 10 ? "red" : "blue" }));
+        vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+        render(<DataTable columns={columns()} rows={many} divider={byTeam} />);
+        expect(screen.getAllByRole("columnheader", { name: /Team (red|blue)/ })).toHaveLength(2);
+    });
+});
+
+describe("row height by width", () => {
+    it("takes the step the table's own width reaches", () => {
+        const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
+        const height = () => document.querySelector("table")!.style.getPropertyValue("--dt-row");
+        const view = render(<DataTable columns={columns()} rows={people} rowHeight={{ base: 56, sm: 48, lg: 32 }} />);
+        expect(height()).toBe("48px");
+        view.unmount();
+        width.mockReturnValue(400);
+        render(<DataTable columns={columns()} rows={people} rowHeight={{ base: 56, sm: 48 }} />);
+        expect(height()).toBe("56px");
+        width.mockRestore();
+    });
+});

@@ -347,5 +347,6 @@
   {"slug": "zenifra", "name": "Zenifra", "from": "models.dev", "ref": "zenifra"},
   {"slug": "zerogpu", "name": "ZeroGPU", "from": "models.dev", "ref": "zerogpu"},
   {"slug": "zilliz", "name": "Zilliz", "from": "huggingface", "ref": "zilliz"},
-  {"slug": "zro", "name": "Zro", "from": "models.dev", "ref": "zro"}
+  {"slug": "zro", "name": "Zro", "from": "models.dev", "ref": "zro"},
+  {"slug": "tongyimai", "name": "Tongyi-MAI", "from": "huggingface", "ref": "Tongyi-MAI"}
 ]

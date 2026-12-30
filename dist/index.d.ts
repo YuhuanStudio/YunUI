@@ -14,7 +14,7 @@ import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
-export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-C8QHwdGs.js';
+export { b as Picker, P as PickerChange, c as PickerFilter, d as PickerLabels, e as PickerMultipleProps, a as PickerOption, f as PickerProps, g as PickerSingleProps } from './picker-gJdnXXgJ.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, holdTransitions, readTheme, useYunUITheme } from './theme.js';
@@ -24,7 +24,7 @@ import { c as SparklineTone } from './sparkline-BhWXaztC.js';
 export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
-export { b as formatBytes, c as formatDuration } from './format-BHUDGL3I.js';
+export { b as formatBytes, c as formatDuration } from './format-CDF6wlMN.js';
 import { ToasterProps } from 'sonner';
 import { a as ReorderMove, R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 export { b as ReorderHandleProps, c as ReorderItemProps, U as UseReorder, d as UseReorderOptions, u as useReorder } from './use-reorder-bCD8_3mE.js';
@@ -218,6 +218,12 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-lg";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
+    /**
+     * Why the button is off. With it the button is `aria-disabled` instead of `disabled`: it stays in the Tab order,
+     * does nothing when pressed, and says why on hover, on focus, on a tap and to a screen reader. Leave it out (or
+     * `undefined`) for a button that works.
+     */
+    disabledReason?: React$1.ReactNode;
     /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
     asChild?: boolean;
 }
@@ -475,7 +481,7 @@ interface ChipProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
  */
 declare const Chip: React$1.ForwardRefExoticComponent<ChipProps & React$1.RefAttributes<HTMLButtonElement>>;
 interface StatusIndicatorProps extends React$1.HTMLAttributes<HTMLSpanElement> {
-    status?: "online" | "offline" | "busy" | "away" | "neutral";
+    status?: "online" | "offline" | "busy" | "away" | "neutral" | "info";
     /** Add a pulsing halo to signal "live". */
     pulse?: boolean;
     /**
@@ -757,9 +763,10 @@ interface EmptyStateProps {
     action?: ReactNode;
     /**
      * `default` stands in for a section of a page; `compact` fits a small card, left aligned; `inline` is one
-     * quiet message for a pane. @defaultValue "default"
+     * quiet message for a pane; `line` is one line of small words at the start edge, with no icon unless given.
+     * @defaultValue "default"
      */
-    size?: "default" | "compact" | "inline";
+    size?: "default" | "compact" | "inline" | "line";
     className?: string;
 }
 /** `StateMessage` for "nothing here". */
@@ -820,6 +827,12 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
     tone?: "default" | "onDark";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
     tooltip?: boolean;
+    /** A dot at the top corner for `true`, or a count ("9+" past nine). `false` and `0` show nothing. */
+    badge?: boolean | number;
+    /** What the badge means, to a screen reader. @defaultValue "New", or "3 new" for a count */
+    badgeLabel?: string;
+    /** Why the button is off. As on `Button`: `aria-disabled`, still focusable, and it says why. */
+    disabledReason?: React$1.ReactNode;
 }
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
@@ -982,6 +995,12 @@ declare const HoverCardContent: React$1.ForwardRefExoticComponent<Omit<Omit<Popo
 } & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
 interface TreeNode {
+    /**
+     * Buttons for this row (a "⋯" menu, a delete), at its end after `meta`. They come with the pointer or the keyboard,
+     * stay while their menu is open, and are always there on touch. A press on one neither chooses, opens nor drags the
+     * row. Room for them is kept, so nothing moves; Tab reaches those of the row that has the focus.
+     */
+    actions?: React$1.ReactNode;
     id: string;
     /** The name: shown, searched by typing, and changed in place. */
     label: string;
@@ -1731,6 +1750,8 @@ interface CustomSelectProps {
     /** Show an in-dropdown search box that filters options by label/value. */
     searchable?: boolean;
     className?: string;
+    /** `md` 36px, `sm` 28px, as on `Picker`. @defaultValue "md" */
+    size?: "sm" | "md";
     /** Disable interaction and dim the control. */
     disabled?: boolean;
     /**
@@ -2097,6 +2118,13 @@ interface LiveBarProps {
     valueText?: string;
     /** Bar thickness in px (same as `SegmentedBar`). @defaultValue 8 */
     height?: number;
+    /**
+     * Under the bar, a swatch, name and value for each named part: the fixed segments that have a `label`, then the
+     * moving one (`liveLabel`, or else `label`). `className` then goes to the box around both.
+     */
+    legend?: boolean;
+    /** How the legend writes a share (0..1). @defaultValue whole percent, "42%" */
+    formatValue?: (fraction: number) => string;
     className?: string;
 }
 /**
@@ -2106,7 +2134,7 @@ interface LiveBarProps {
  * motion each sample is drawn as it is. It is a `progressbar`, with the track, radius and tone tokens of
  * `SegmentedBar`.
  */
-declare function LiveBar({ fixed, live, tone, resetKey, label, liveLabel, valueText, height, className }: LiveBarProps): React$1.JSX.Element;
+declare function LiveBar({ fixed, live, tone, resetKey, label, liveLabel, valueText, height, legend, formatValue, className }: LiveBarProps): React$1.JSX.Element;
 
 interface TimedPoint {
     /** Epoch milliseconds. */
@@ -2350,7 +2378,7 @@ interface NavItemProps {
     icon?: ReactNode;
     /** When set, the item renders as a route Link instead of a button. */
     href?: string;
-    /** Button-mode click handler. Ignored when `href` is set. */
+    /** On a press, with `href` too (to shut a drawer, to note the place): the link is followed after it. */
     onClick?: () => void;
     /** Marks the current item (`.nav-item.active`; `aria-current="page"` in link mode). */
     active?: boolean;
@@ -2378,7 +2406,8 @@ interface NavItemProps {
     action?: ReactNode;
     /**
      * Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in
-     * sight. In a rail they open beside it.
+     * sight. In a rail they open beside it. With `href` the row itself is the link (it opens the folder on its way) and
+     * the arrow at its end is a button of its own.
      */
     items?: (NavItemProps & {
         key?: string;
@@ -2390,6 +2419,8 @@ interface NavItemProps {
     onOpenChange?: (open: boolean) => void;
     /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
     hiddenLabel?: (count: number) => string;
+    /** Names the arrow of a folder that is a link. @defaultValue "Show what is inside" */
+    foldLabel?: string;
     /** A native tooltip. */
     title?: string;
     className?: string;
@@ -2530,9 +2561,15 @@ declare const BentoCard: ({ className, title, description, header, icon, }: {
 
 type CollapsibleProps = Primitive.CollapsibleProps;
 type CollapsibleContentProps = Primitive.CollapsibleContentProps;
-type CollapsibleTriggerProps = Primitive.CollapsibleTriggerProps;
+type CollapsibleTriggerProps = Primitive.CollapsibleTriggerProps & {
+    /** `line` is the quiet form: small words and a chevron that turns. With `asChild` it gives the look and no chevron. */
+    variant?: 'line';
+};
 declare const Collapsible: React$1.ForwardRefExoticComponent<Primitive.CollapsibleProps & React$1.RefAttributes<HTMLDivElement>>;
-declare const CollapsibleTrigger: React$1.ForwardRefExoticComponent<Primitive.CollapsibleTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+declare const CollapsibleTrigger: React$1.ForwardRefExoticComponent<Primitive.CollapsibleTriggerProps & {
+    /** `line` is the quiet form: small words and a chevron that turns. With `asChild` it gives the look and no chevron. */
+    variant?: "line";
+} & React$1.RefAttributes<HTMLButtonElement>>;
 declare const CollapsibleContent: React$1.ForwardRefExoticComponent<Primitive.CollapsibleContentProps & React$1.RefAttributes<HTMLDivElement>>;
 
 declare function Popover({ children, open: openProp, defaultOpen, onOpenChange, modal }: React$1.ComponentProps<typeof PopoverPrimitive.Root>): React$1.JSX.Element;

@@ -85,6 +85,14 @@ import { Heart, Settings } from "lucide-react";
   <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" />
 </ComponentPreview>
 
+## 停用并说明原因
+
+`disabledReason` 让按钮用 `aria-disabled` 代替 `disabled`：仍可用 Tab 到达，按下无效果，悬停、聚焦、轻触与读屏时说明原因。`IconButton` 同样支持。
+
+<ComponentPreview title="停用并说明原因">
+  <Button variant="primary" disabledReason="Give the project a name first">Create</Button>
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="Button" />

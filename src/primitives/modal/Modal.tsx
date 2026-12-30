@@ -39,6 +39,7 @@ import { useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
 import { cn } from "../../lib/cn";
 import { dialogClass } from "../parts";
 import { SIZE_CLASSES, Z_INDEX, ANIMATION_DURATION, DEFAULT_MAX_HEIGHT } from "./constants";
+import { useOverDialog } from "./over-slot";
 import { bodyTopClass, footerClass, headerClass, scrimClass, subtitleClass, titleClass, underTitleClass, useLayerEscape } from "./anatomy";
 import type { ModalProps } from "./types";
 import { useYunUI } from "../../adapters/context";
@@ -55,7 +56,7 @@ export interface ModalShellProps extends ModalProps {
     initialFocusRef?: RefObject<HTMLElement | null>;
     /** Replaces the animated close for Escape, the backdrop and the close button. */
     onRequestClose?: () => void;
-    /** Puts the window on another library's stack of layers, for one that opens over that library's dialog. */
+    /** Its place on the stack of a `Dialog` it may open over. Without one the window finds out itself. */
     layer?: ModalLayer;
 }
 
@@ -91,8 +92,10 @@ export function ModalShell({
     mark,
     initialFocusRef,
     onRequestClose,
-    layer,
+    layer: given,
 }: ModalShellProps) {
+    const Over = useOverDialog(isOpen);
+    const layer: Partial<ModalLayer> | undefined = given ?? (Over && { window: (content, focus) => <Over focus={focus} title={title}>{content}</Over> });
     const t = useYunUI().useT('components.modal');
     const modalRef = useRef<HTMLDivElement>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -219,5 +222,5 @@ export function ModalShell({
         </div>
     );
 
-    return createPortal(layer ? layer.window(modalContent, () => initialFocusRef?.current?.focus()) : modalContent, document.body);
+    return createPortal(layer?.window ? layer.window(modalContent, () => { if (!modalRef.current?.contains(document.activeElement)) (initialFocusRef?.current ?? modalRef.current)?.focus(); }) : modalContent, document.body);
 }

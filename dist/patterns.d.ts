@@ -1,7 +1,8 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes, Ref, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, Ref, MouseEvent, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-CPEYKppD.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
+import { M as MediaAction } from './media-action-DorqQds0.js';
 import { W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-DNLbDZ01.js';
 export { I as IconTile, b as IconTileProps } from './pager-DNLbDZ01.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
@@ -293,16 +294,39 @@ interface SidebarProps {
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
 declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, collapseMode, railHeader, railFooter, expandLabel, border, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, openItems, onOpenItemsChange, foldStorageKey, hiddenLabel, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
 
+/** One action of a `PageHeader` whose `actions` is a list. */
+interface PageHeaderAction {
+    key: string;
+    label: string;
+    /** Glyph before the label. */
+    icon?: ReactNode;
+    onSelect?: () => void;
+    /** Makes the action a link, through the adapter's `Link`. */
+    href?: string;
+    /** Filled, and still shown when the header is narrow. */
+    primary?: boolean;
+    /** It deletes or cannot be undone. */
+    danger?: boolean;
+    disabled?: boolean;
+    /** Why it cannot be used. A reason alone turns the action off, and is said with it. */
+    reason?: ReactNode;
+}
 interface PageHeaderProps {
     /** The page's name: words, or a node (a name with a badge, a rename field). */
     title: ReactNode;
     /** A mark before the title: an icon, a brand mark or an avatar, up to 28px. */
     mark?: ReactNode;
     description?: string;
-    actions?: ReactNode;
+    /**
+     * A node, placed as it is; or a list of actions, which the header lays out by its own width: all of them as
+     * buttons when wide, the `primary` ones and a "More" menu of the rest when narrow.
+     */
+    actions?: ReactNode | PageHeaderAction[];
+    /** Name of the menu button of a narrow header. @defaultValue "More" */
+    moreLabel?: string;
     className?: string;
 }
-declare function PageHeader({ title, mark, description, actions, className }: PageHeaderProps): React$1.JSX.Element;
+declare function PageHeader({ title, mark, description, actions, moreLabel, className }: PageHeaderProps): React$1.JSX.Element;
 
 interface PageLayoutProps {
     /** Page content, rendered inside `<main>`. */
@@ -372,7 +396,8 @@ declare function PageEmptyState({ icon: Icon, title, description, action, compac
  * card with less padding.
  */
 declare const TONES: Record<string, string>;
-interface StatCardProps {
+/** Other attributes (`id`, `title`, `data-*`, `aria-*`) go to the card. */
+interface StatCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     /** Optional leading icon component (e.g. a Lucide icon). */
     icon?: ElementType;
     /** Metric name. */
@@ -381,8 +406,13 @@ interface StatCardProps {
     value: ReactNode;
     /** Optional supporting line under the value. */
     subtext?: ReactNode;
-    /** Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis. @defaultValue false */
-    wrapSubtext?: boolean;
+    /**
+     * Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis. `2` also keeps the
+     * room of two lines, with or without a `subtext`, so the card holds its height. @defaultValue false
+     */
+    wrapSubtext?: boolean | 2;
+    /** Unit after the value, smaller and quieter. */
+    unit?: ReactNode;
     /** Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red. */
     trend?: {
         value: number;
@@ -406,7 +436,7 @@ interface StatCardProps {
     compact?: boolean;
     className?: string;
 }
-declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, wrapSubtext, className }: StatCardProps): React$1.JSX.Element;
+declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, wrapSubtext, unit, className, style, inline: _inline, valueFirst: _valueFirst, ...props }: StatCardProps): React$1.JSX.Element;
 
 interface ShortcutItem {
     /** What the keys do. */
@@ -689,6 +719,8 @@ interface AudioPlayerProps {
     title?: string;
     /** Show a download button linking to `src`; the value is the download filename. */
     downloadName?: string;
+    /** The host's own buttons, after the time and before the download. */
+    actions?: readonly MediaAction[];
     /** Begin playing as soon as the source is ready. */
     autoPlay?: boolean;
     /** Localized `aria-label`s for the controls (defaults are English). */
@@ -706,7 +738,38 @@ interface AudioPlayerProps {
  * A styled wrapper over `<audio>`: play/pause, a seekable progress bar, time
  * readout, and an optional download button. Presentation only — no fetching.
  */
-declare function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): React$1.JSX.Element;
+declare function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, actions, autoPlay, labels, peaks, waveform, className }: AudioPlayerProps): React$1.JSX.Element;
+
+interface ImagePreviewProps {
+    src: string;
+    /** What the picture shows. */
+    alt: string;
+    /**
+     * The height of the box, a number of pixels or any CSS length. It is the same while loading, loaded and failed; a
+     * larger picture is fitted inside and a smaller one is not enlarged. @defaultValue 192
+     */
+    maxHeight?: number | string;
+    /** A two-tone check under the picture, so that its transparent parts are seen as such. */
+    checkered?: boolean;
+    /** Draws a remove button at the top right (top left in right-to-left). */
+    onRemove?: () => void;
+    /** Name of that button. @defaultValue "Remove image" */
+    removeLabel?: string;
+    /** A press on a loaded picture, as to open it in an `ImageLightbox`. */
+    onOpen?: () => void;
+    /** Name of that press; the `alt` follows it. @defaultValue "Open image" */
+    openLabel?: string;
+    /** Said while the picture loads. @defaultValue "Loading…" */
+    loadingLabel?: string;
+    /** Shown when the picture cannot be loaded. @defaultValue "Image failed to load" */
+    failedLabel?: string;
+    className?: string;
+}
+/**
+ * One picture in a box of its own, as an attachment or a chosen image is shown in a form: it can be opened and taken
+ * away. For pictures inside written content use `ContentImage`.
+ */
+declare function ImagePreview({ src, alt, maxHeight, checkered, onRemove, removeLabel, onOpen, openLabel, loadingLabel, failedLabel, className }: ImagePreviewProps): React$1.JSX.Element;
 
 type MediaStatus = "pending" | "processing" | "completed" | "failed";
 interface MediaResult {
@@ -1474,6 +1537,8 @@ interface SectionNavItem {
     label: string;
     /** Shown right-aligned — how many things are in the section. */
     count?: number;
+    /** How deep the section sits under the one above: indented one step a level. @defaultValue 0 */
+    level?: number;
 }
 interface SectionNavProps {
     items: SectionNavItem[];
@@ -1481,6 +1546,14 @@ interface SectionNavProps {
     offset?: number;
     /** Accessible name for the nav landmark — localize it. @defaultValue "Sections" */
     label?: string;
+    /**
+     * The address of each link, for a host whose router lives in the hash. A plain press then scrolls to the section
+     * itself and leaves the address alone; a press with a modifier still opens this address elsewhere.
+     * @defaultValue `#id`
+     */
+    hrefFor?: (id: string) => string;
+    /** A plain press on an item. `event.preventDefault()` takes the jump over: nothing else is done. */
+    onNavigate?: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
     className?: string;
 }
 /**
@@ -1496,7 +1569,7 @@ interface SectionNavProps {
  * every frame and has to measure each section's box, which is the same work the
  * browser has already done.
  */
-declare function SectionNav({ items, offset, label, className }: SectionNavProps): React$1.JSX.Element | null;
+declare function SectionNav({ items, offset, label, hrefFor, onNavigate, className }: SectionNavProps): React$1.JSX.Element | null;
 
 interface ArchiveCalendarProps {
     /** Dates that have an issue, as YYYY-MM-DD. Order does not matter. */
@@ -1534,6 +1607,10 @@ interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** Optional measured value, set in the monospaced face with tabular digits. */
     value?: ReactNode;
     tone?: StatusPillTone;
+    /** The value takes the tone's colour too, for a reading that must be seen (an overload). @defaultValue false */
+    toneValue?: boolean;
+    /** "floating": on its own ground with an edge, for a pill that lies over content. @defaultValue "plain" */
+    surface?: "plain" | "floating";
     /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
     valueMinCh?: number;
     /** Leading status dot in the tone colour. Default: shown, except on a `neutral` reading in a row. */
@@ -1555,7 +1632,7 @@ interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     asChild?: boolean;
     className?: string;
 }
-declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat: flatProp, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
+declare function StatusPill({ label, value, valueMinCh, toneValue, surface, tone, dot, icon, help, flat: flatProp, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
 interface StatusPillBarProps {
     /** Accessible name of the band ("Last request"). */
     ariaLabel?: string;
@@ -1705,10 +1782,12 @@ interface FigureProps {
     value: ReactNode;
     /** Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned. */
     unit?: ReactNode;
+    /** A quiet line under the value. `""` or `null` keeps the line's height for a hint to come; left out, there is none. */
+    hint?: ReactNode;
     className?: string;
 }
 /** A captioned number: caption above, value with a baseline-aligned unit below. */
-declare function Figure({ label, value, unit, className }: FigureProps): React$1.JSX.Element;
+declare function Figure({ label, value, unit, hint, className }: FigureProps): React$1.JSX.Element;
 
 interface WorkspaceLayoutProps {
     /** The flexible master column. */
@@ -1780,11 +1859,18 @@ interface BoundedTextProps {
     maxLines?: number;
     /** Element to render. Default `p`. */
     as?: ElementType;
+    /** A press, Enter or Space on a cut text opens all of it in place, and closes it again. */
+    expandable?: boolean;
+    /** What a press does, as the tooltip and description of an expandable text. @defaultValue "Show all" / "Show less" */
+    labels?: {
+        expand?: string;
+        collapse?: string;
+    };
     className?: string;
     children?: ReactNode;
 }
 /** A message bounded to a few lines, repeated sentences collapsed, the full text in the tooltip. */
-declare function BoundedText({ text, maxLines, as: Tag, className }: BoundedTextProps): React$1.JSX.Element;
+declare function BoundedText({ text, maxLines, as: Tag, expandable, labels, className }: BoundedTextProps): React$1.JSX.Element;
 
 type HoverRowProps = (HTMLAttributes<HTMLDivElement> & {
     onClick?: undefined;
@@ -2048,7 +2134,35 @@ interface DataTableColumn<Row> {
     card?: "title" | "aside" | "line" | "meta" | "field" | "none";
     /** What a card reads instead of `cell`, such as "6 seats" where the column head said "Seats". */
     cardCell?: (row: Row) => ReactNode;
+    /**
+     * The cell can be changed in place: a double press, or Enter on it, opens a field. `cell` should draw plain
+     * content here, since all of it is the button that opens the field.
+     */
+    edit?: DataTableEdit<Row>;
 }
+/** How a column's cells are changed in place. */
+interface DataTableEdit<Row> {
+    /** What the field opens with. */
+    value: (row: Row) => string;
+    /**
+     * Asked on Enter, or as the field loses the focus, when the value was changed. While a promise is pending the field
+     * stays, dimmed; a rejected one keeps it open and says the error's message.
+     */
+    onCommit: (row: Row, next: string) => void | Promise<void>;
+    /** @defaultValue "text" */
+    type?: "text" | "number";
+    /** Why `next` will not do, or `null`. */
+    validate?: (next: string) => string | null;
+    /** Name of the field. @defaultValue the column's `label` */
+    label?: string;
+}
+/** Height of a row in px, or one by the width of the table itself: `sm` from 640px, `md` from 768, `lg` from 1024. */
+type DataTableRowHeight = number | {
+    base: number;
+    sm?: number;
+    md?: number;
+    lg?: number;
+};
 interface DataTableAction {
     id: string;
     label: string;
@@ -2082,6 +2196,10 @@ interface DataTableLabels {
     resetColumns?: string;
     resizeColumn?: (column: string) => string;
     rowActions?: (name: string) => string;
+    /** Names the field of an editable cell, and the cell that opens it (before its value). */
+    editCell?: (column: string, row: string) => string;
+    /** A commit that was refused without a message. */
+    editFailed?: string;
     loading?: string;
     empty?: string;
     emptyDescription?: string;
@@ -2100,8 +2218,18 @@ interface DataTableProps<Row> {
      * Sorting and filtering leave it where it is.
      */
     rows: (Row | null)[];
-    /** Height of every row in px, empty slots included. Content taller than it still makes its row grow. @defaultValue 40 */
-    rowHeight?: number;
+    /**
+     * Height of every row in px, empty slots included. Content taller than it still makes its row grow. An object goes
+     * by the width of the table's own container; a server and the first draw use `base`.
+     * @defaultValue 40
+     */
+    rowHeight?: DataTableRowHeight;
+    /**
+     * A heading between rows: asked for every row with the row before it (`null` for the first), in the order drawn.
+     * Whatever it gives back, other than `null`, stands over that row across all columns. It is not a row of the data:
+     * not chosen, not counted, and the keyboard passes it.
+     */
+    divider?: (row: Row, previous: Row | null) => ReactNode | null;
     /**
      * Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's
      * own, and `onClick` runs before `onRowClick` (`preventDefault` stops it).
@@ -2126,6 +2254,12 @@ interface DataTableProps<Row> {
     onSelectedChange?: (ids: string[]) => void;
     /** What can be done with the chosen rows. What does not fit on the bar goes into its "more" menu. */
     bulkActions?: DataTableAction[];
+    /**
+     * Who draws the bar of a selection. With `"none"` the table draws none, leaves no room for one and does not read
+     * out the count: draw your own (an `ActionBar` with `selection`) from `selected` and `onSelectedChange`.
+     * @defaultValue "own"
+     */
+    bulkBar?: "own" | "none";
     /** The id of the row that is open or current, such as the one a side panel shows: the line marks it. */
     activeRow?: string;
     /** A hairline between rows, for dense figures that would run together. @defaultValue false */
@@ -2147,6 +2281,12 @@ interface DataTableProps<Row> {
     columnWidths?: Record<string, number>;
     defaultColumnWidths?: Record<string, number>;
     onColumnWidthsChange?: (widths: Record<string, number>) => void;
+    /**
+     * Tables on one page with the same name give their columns of the same `id` one width, that of the widest contents.
+     * A column with a number for `width`, or one the reader has resized here, keeps its own. Ignored while rows are
+     * cards.
+     */
+    columnGroup?: string;
     /** The menu that shows, hides and pins columns. @defaultValue true */
     columnMenu?: boolean;
     /** Host controls at the start of the toolbar, such as a search field. */
@@ -2332,9 +2472,29 @@ type InspectorRowProps = Omit<FieldProps, "layout"> & {
 declare function InspectorRow({ className, controlClassName, children, ...props }: InspectorRowProps): React$1.JSX.Element;
 
 type ActionBarTone = "neutral" | "warning" | "error";
+/** What is chosen, for a bar that acts on it: the count, "Select all" and "Clear" stand before the actions. */
+interface ActionBarSelection {
+    count: number;
+    /** How many could be chosen. "Select all" goes once all of them are. */
+    total?: number;
+    /** Without it there is no "Select all". */
+    onSelectAll?: () => void;
+    onClear: () => void;
+    /** The same words and keys as `DataTable`'s labels, so one object can serve both. */
+    labels?: {
+        selected?: (count: number) => string;
+        selectAll?: string;
+        clear?: string;
+    };
+}
 interface ActionBarProps {
-    /** Shown, or away with its room kept. @defaultValue true */
+    /** Shown, or away with its room kept. @defaultValue true, or `selection.count > 0` with `selection` */
     open?: boolean;
+    /**
+     * The bar of a selection, e.g. for a `DataTable` with `bulkBar="none"`. The count is read out unless
+     * `announcement` says something else.
+     */
+    selection?: ActionBarSelection;
     /** What the bar says. */
     children?: ReactNode;
     /** Buttons at the end. */
@@ -2347,7 +2507,7 @@ interface ActionBarProps {
     ariaLabel?: string;
     className?: string;
 }
-declare function ActionBar({ open, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps): React$1.JSX.Element;
+declare function ActionBar({ open: asked, selection, children, actions, tone, announcement, ariaLabel, className }: ActionBarProps): React$1.JSX.Element;
 interface UnsavedBarLabels {
     unsaved?: (count: number) => string;
     /** When no count is given. */
@@ -2414,4 +2574,4 @@ declare function peaksOf(samples: Float32Array | readonly number[], bars: number
  */
 declare function audioPeaks(source: string | Blob | ArrayBuffer, bars?: number): Promise<number[]>;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableCellState, type DataTableColumn, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };
+export { AccountLockedCard, type AccountLockedCardProps, ActionBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DataTable, type DataTableAction, type DataTableCellState, type DataTableColumn, type DataTableEdit, type DataTableFilter, type DataTableLabels, type DataTableProps, type DataTableRowHeight, type DataTableSort, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, ImagePreview, type ImagePreviewProps, type Insight, InsightCards, type InsightCardsLabels, type InsightCardsProps, Inspector, type InspectorProps, InspectorRow, type InspectorRowProps, InspectorSection, type InspectorSectionProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaAction, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, type PageHeaderAction, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, SplitHandle, type SplitHandleProps, SplitPane, type SplitPaneProps, SplitPanes, type SplitPanesProps, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, TagList, type TagListProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, UnsavedBar, type UnsavedBarLabels, type UnsavedBarProps, ViewOptions, Waveform, type WaveformProps, WorkspaceLayout, type WorkspaceLayoutProps, audioPeaks, boundedMessage, collapseRepeatedMessage, nextSort, peaksOf, sortRows, useInRowList };

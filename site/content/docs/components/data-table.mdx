@@ -78,6 +78,22 @@ From 100 rows on, only those near the screen are drawn. With `maxHeight` the tab
 
 The table scrolls sideways. With `responsive`, up to 768px each row becomes a small block with a name, and no frame of its own. `card` says where a column stands in it: `title` (the first column by default), `aside` (end of the first line, for a state), `line`, `meta` (one quiet line of facts), `field` (label left, value right; the default) or `none`. `cardCell` words a value for the card, such as "6 seats".
 
+## Edit in place, headings between rows
+
+A column with `edit` changes its value in the row: double press the cell, or focus it and press Enter. Enter or leaving the field commits, Escape gives up. `validate` or a rejected promise keeps the field open and says why. `divider` puts a heading over the rows that start a group; it is not a record, so it is neither chosen nor counted. `rowHeight` may be `{ base, sm, md, lg }`, by the width of the table itself.
+
+<ComponentPreview title="Seats changed in the table">
+  <DataTableEditDemo />
+</ComponentPreview>
+
+## A bar of your own, several tables
+
+The table's own bar stays at the top while you scroll down the rows; `--yunui-dt-bar-top` clears a fixed header, and `--yunui-dt-bar-bg` sets its ground (the page's by default). With `bulkBar="none"` the table draws no bar: hold `selected` yourself and draw one, such as an `ActionBar` with `selection`. Tables with the same `columnGroup` give columns of the same `id` one width.
+
+<ComponentPreview title="One selection over two tables">
+  <DataTableSharedBarDemo />
+</ComponentPreview>
+
 ## Lines
 
 Rows have no lines; the fill under the pointer tells them apart. For dense figures that would run together, pass `lines`.
@@ -99,6 +115,11 @@ In a live list, pass `null` where a finished row was: the slot keeps the height 
     { name: "selectable", type: "boolean | (row) => boolean", defaultValue: "false", description: "Rows can be chosen." },
     { name: "selected / defaultSelected / onSelectedChange", type: "string[]", description: "Chosen row ids." },
     { name: "bulkActions", type: "DataTableAction[]", description: "id, label, icon, disabled, destructive, onSelect(ids, clear)." },
+    { name: "bulkBar", type: '"own" | "none"', defaultValue: '"own"', description: "Who draws the bar of a selection." },
+    { name: "divider", type: "(row, previous) => ReactNode | null", description: "A heading between rows." },
+    { name: "rowHeight", type: "number | { base, sm?, md?, lg? }", defaultValue: "40", description: "Height of a row, in px." },
+    { name: "columnGroup", type: "string", description: "Tables of one name share column widths." },
+    { name: "column.edit", type: "{ value, onCommit, type?, validate?, label? }", description: "The cell can be changed in place." },
     { name: "activeRow / lines", type: "string / boolean", description: "The open row, marked with the line; hairlines between rows." },
     { name: "filters / filter / onFilterChange", type: "DataTableFilter<Row>[]", description: "Chips with a dot and a count. match keeps rows; without it the host filters." },
     { name: "hiddenColumns, pinnedColumns, columnWidths", type: "string[] / Record", description: "Column arrangement, each with a default and a change callback." },

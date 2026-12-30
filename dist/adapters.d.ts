@@ -73,4 +73,16 @@ interface YunUIProviderProps {
 declare function YunUIProvider({ adapters, reducedMotion, shadowRoots, children }: YunUIProviderProps): React.JSX.Element;
 declare function useYunUI(): YunUIAdapters;
 
-export { type TranslateFactory, type TranslateFn, type YunUIAdapters, YunUIContext, type YunUIImageProps, type YunUILinkProps, YunUIProvider, type YunUIRouter, useYunUI };
+/**
+ * English for the strings components read through `useT`, by namespace, so a host without translations never shows a key.
+ * Exported as `yunuiMessages`: what a host has to translate, to copy from and to test its own messages against.
+ */
+declare const ENGLISH: Readonly<Record<string, Readonly<Record<string, string>>>>;
+/**
+ * The keys of `yunuiMessages` a host's messages do not have, as `namespace.key`; empty when all are there. `messages` may
+ * be nested (`{ common: { select: { search } } }`), flat (`{ "common.select.search": … }`) or a mix. A key that is
+ * missing shows in English without a word, so call this in a test: `expect(missingMessages(zhTW)).toEqual([])`.
+ */
+declare function missingMessages(messages: object): string[];
+
+export { type TranslateFactory, type TranslateFn, type YunUIAdapters, YunUIContext, type YunUIImageProps, type YunUILinkProps, YunUIProvider, type YunUIRouter, missingMessages, useYunUI, ENGLISH as yunuiMessages };

@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
-import { Picker } from "../primitives/picker";
+import { Picker, type PickerChange } from "../primitives/picker";
 import { toPickerFilters, toPickerOptions, type ModelSelectFilter, type ModelSelectOption } from "./model-select";
 
 // =====================================================
@@ -39,11 +39,18 @@ export interface ModelMultiSelectLabels {
     clearAll?: string;
 }
 
+/** What one `onChange` did: see `PickerChange`. */
+export type ModelMultiSelectChange = PickerChange;
+
 export interface ModelMultiSelectProps {
     options: ModelSelectOption[];
     /** Selected option ids, in selection order. */
     value: string[];
-    onChange: (ids: string[]) => void;
+    /**
+     * The next ids, and what was done: `add`, `remove` or `remove-all` with the model's `id` and its `index` in the
+     * list, or `clear`. With `allowRepeat`, `index` says which of two equal models left.
+     */
+    onChange: (ids: string[], change: ModelMultiSelectChange) => void;
     className?: string;
     labels?: ModelMultiSelectLabels;
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */

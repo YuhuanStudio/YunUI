@@ -34,6 +34,10 @@ export interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** Optional measured value, set in the monospaced face with tabular digits. */
     value?: ReactNode;
     tone?: StatusPillTone;
+    /** The value takes the tone's colour too, for a reading that must be seen (an overload). @defaultValue false */
+    toneValue?: boolean;
+    /** "floating": on its own ground with an edge, for a pill that lies over content. @defaultValue "plain" */
+    surface?: "plain" | "floating";
     /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
     valueMinCh?: number;
     /** Leading status dot in the tone colour. Default: shown, except on a `neutral` reading in a row. */
@@ -60,6 +64,8 @@ export function StatusPill({
     label,
     value,
     valueMinCh,
+    toneValue = false,
+    surface = "plain",
     tone = "neutral",
     dot,
     icon,
@@ -71,13 +77,16 @@ export function StatusPill({
     ...rest
 }: StatusPillProps) {
     const color = toneColor[tone];
-    const row = useContext(InRow) && flatProp === undefined;
-    const flat = flatProp ?? row;
+    const row = useContext(InRow) && flatProp === undefined && surface !== "floating";
+    const floating = surface === "floating";
+    const flat = !floating && (flatProp ?? row);
     // a dot stands for a state: a figure in a row has none
     const dotted = dot ?? !(row && tone === "neutral");
     const rootClass = cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-        flat ? "text-xs" : "rounded-full bg-muted px-2.5 py-1 text-2xs yunui-fine-print",
+        flat ? "text-xs" : "rounded-full px-2.5 py-1 text-2xs yunui-fine-print",
+        // the edge is drawn inside: the pill stays the size of its neighbours
+        !flat && (floating ? "bg-card shadow-[inset_0_0_0_1px_var(--border-default)]" : "bg-muted"),
         row && "h-5",
         className
     );
@@ -94,7 +103,7 @@ export function StatusPill({
             {value != null && (
                 <span
                     className={cn(row ? "font-medium tabular-nums" : flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
-                    style={{ color: flat && !row ? "var(--text-secondary)" : "var(--text-primary)", minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
+                    style={{ color: toneValue && tone !== "neutral" ? color : flat && !row ? "var(--text-secondary)" : "var(--text-primary)", minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
                 >
                     {value}
                 </span>

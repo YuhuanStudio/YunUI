@@ -9,6 +9,12 @@ export const INDENT = 20;
 export const DEEPEST = 8;
 
 export interface TreeNode {
+    /**
+     * Buttons for this row (a "⋯" menu, a delete), at its end after `meta`. They come with the pointer or the keyboard,
+     * stay while their menu is open, and are always there on touch. A press on one neither chooses, opens nor drags the
+     * row. Room for them is kept, so nothing moves; Tab reaches those of the row that has the focus.
+     */
+    actions?: React.ReactNode;
     id: string;
     /** The name: shown, searched by typing, and changed in place. */
     label: string;

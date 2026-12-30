@@ -1,5 +1,6 @@
 "use client";
 
+import { useHtml } from "../lib/use-html";
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
@@ -287,6 +288,7 @@ export function CodeBlock({
         () => (ready ? "" : highlightCode(shownCode, showLineNumbers)),
         [ready, shownCode, showLineNumbers],
     );
+    const highlighted = useHtml(highlightedHtml);
 
     const text = codeBlockText((key, fallback, vars) => translateCodeBlockLabel(translate, key, fallback, vars), currentLanguage, lineCount, knownCount);
     const tabGroupLabel = translateCodeBlockLabel(translate, "tabGroup", "Code sample formats");
@@ -354,7 +356,7 @@ export function CodeBlock({
                 ) : ready ? (
                     <code className="block font-mono text-foreground">{children}</code>
                 ) : (
-                    <code className="block font-mono text-foreground" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+                    <code className="block font-mono text-foreground" dangerouslySetInnerHTML={highlighted} />
                 )}
             </pre>
             {foldable && (

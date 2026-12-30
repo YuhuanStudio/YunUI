@@ -169,9 +169,10 @@ export function SettingsShell({
                     </div>
                 )}
                 <div className={cn("shrink-0 px-4 pb-3 pt-4", wide.hide)}>
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">{header}</div>
-                        {close}
+                    {/* floated: the title's line goes round it, and a search field under the title has the whole width */}
+                    <div className="mb-3 flow-root">
+                        {close && <div className="float-end ml-2">{close}</div>}
+                        {header}
                     </div>
                     <Select value={value} onValueChange={onValueChange}>
                         <SelectTrigger aria-label={navigationLabel} className="h-9">

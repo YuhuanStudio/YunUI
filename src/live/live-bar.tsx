@@ -31,8 +31,17 @@ export interface LiveBarProps {
     valueText?: string;
     /** Bar thickness in px (same as `SegmentedBar`). @defaultValue 8 */
     height?: number;
+    /**
+     * Under the bar, a swatch, name and value for each named part: the fixed segments that have a `label`, then the
+     * moving one (`liveLabel`, or else `label`). `className` then goes to the box around both.
+     */
+    legend?: boolean;
+    /** How the legend writes a share (0..1). @defaultValue whole percent, "42%" */
+    formatValue?: (fraction: number) => string;
     className?: string;
 }
+
+const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
 /**
  * A `SegmentedBar` for something in progress: fixed segments are drawn as given, the last segment follows
@@ -41,7 +50,7 @@ export interface LiveBarProps {
  * motion each sample is drawn as it is. It is a `progressbar`, with the track, radius and tone tokens of
  * `SegmentedBar`.
  */
-export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, liveLabel, valueText, height = 8, className }: LiveBarProps) {
+export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, liveLabel, valueText, height = 8, legend, formatValue = percent, className }: LiveBarProps) {
     const fill = useRef<HTMLSpanElement>(null);
     const model = useRef<BarModel | null>(null);
     const key = useRef(resetKey);
@@ -77,7 +86,7 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
                 if (m.settled) stop();
             });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [target, offset, resetKey]);
+    }, [target, offset, resetKey, !legend]);
     useLayoutEffect(
         () => () => {
             off.current?.();
@@ -93,7 +102,7 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
         .concat(liveLabel && target > 0 ? [liveLabel] : [])
         .join(" · ");
     let at = 0;
-    return (
+    const bar = (
         <div
             role="progressbar"
             aria-label={label}
@@ -103,7 +112,7 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
             aria-valuetext={valueText}
             title={tip || valueText}
             data-yunui="live-bar"
-            className={cn("relative w-full overflow-hidden rounded-full", trackClass, className)}
+            className={cn("relative w-full overflow-hidden rounded-full", trackClass, !legend && className)}
             style={{ height }}
         >
             <span
@@ -125,6 +134,25 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
                     />
                 ) : null;
             })}
+        </div>
+    );
+    if (!legend) return bar;
+    const parts = fixed
+        .filter((f) => f.label && f.fraction > 0)
+        .map((f) => ({ name: f.label!, tone: f.tone ?? "neutral", share: Math.min(1, f.fraction) }))
+        .concat({ name: liveLabel ?? label, tone, share: target });
+    return (
+        <div className={cn("w-full", className)}>
+            {bar}
+            <ul data-yunui="live-bar-legend" className="m-0 mt-1.5 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0 text-2xs text-muted-foreground">
+                {parts.map((part, i) => (
+                    <li key={i} className="yunui-fine-print flex min-w-0 items-center gap-1.5">
+                        <span aria-hidden="true" data-tone={part.tone} className="size-2 shrink-0 rounded-full" style={{ backgroundColor: TONE_VAR[part.tone] }} />
+                        <span className="min-w-0 break-words">{part.name}</span>
+                        <span className="tabular-nums text-foreground">{formatValue(part.share)}</span>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }

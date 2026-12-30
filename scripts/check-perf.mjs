@@ -45,14 +45,18 @@ const failures = [];
 // 0.3.0: `model:*` 23.25 to 27.25, the names of 350 more brands and of the model families (nothing else loads them);
 // `patterns:*` 144.5 to 147.75 and `DataTable` 28 to 29 with columns that fit their content, row slots, and the island's
 // morph; `index:*` 185 to 186.5 with SkipLink, formatDuration and CalloutBlock; the rest is a rounding of 0.1 to 0.2.
+// 2026-12-30, from a host's report: `Button` 11.75 to 12 with `disabledReason` (its words and bubble come late);
+// `DataTable` 29 to 30.5 with headings between rows, shared widths and cells edited in place (field and sharing come
+// late); `Sidebar`, `Navbar` and `index:*` with folders that are links, and windows that can stand over a Dialog;
+// `patterns:*` 147.75 to 152 with ImagePreview and the header's list of actions too; `adapters:*` with `missingMessages`.
 // `code:*` 21.25 to 21.5: a block compiles only the rules it uses (a second less to colour in WebKit).
 const BUDGET = {
   // [entry file, export or "*"]: limit
-  "index:Button": 11.75, "index:Card": 10.75, "index:Input": 13.25, "index:Badge": 12.25, "index:Picker": 47.75, "index:Dialog": 4,
-  "index:DropdownMenu": 8, "index:Select": 9.5, "patterns:StatCard": 12.75, "patterns:DataTable": 29, "patterns:Sidebar": 17.25, "ai:Navbar": 20,
+  "index:Button": 12, "index:Card": 10.75, "index:Input": 13.25, "index:Badge": 12.25, "index:Picker": 47.75, "index:Dialog": 4,
+  "index:DropdownMenu": 8, "index:Select": 9.5, "patterns:StatCard": 12.75, "patterns:DataTable": 30.5, "patterns:Sidebar": 17.75, "ai:Navbar": 20.5,
   "ai:AgentChat": 95, "chat:ChatComposer": 64.5, "chat:ChatMessage": 13.25, "model:ModelEntity": 15.5, "code:CodeBlock": 21.5, "content:MarkdownRenderer": 113,
-  "index:*": 186.5, "patterns:*": 147.75, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21.5, "charts:*": 28.5,
-  "pickers:*": 48, "model:*": 27.25, "model-card:*": 18, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "adapters:*": 3.7, "theme:*": 2.5,
+  "index:*": 189, "patterns:*": 152, "ai:*": 178, "chat:*": 99, "content:*": 128, "code:*": 21.5, "charts:*": 29,
+  "pickers:*": 48.5, "model:*": 27.25, "model-card:*": 18, "language:*": 15.75, "motion:*": 42.5, "workflow:*": 21, "adapters:*": 3.9, "theme:*": 2.5,
 };
 
 async function weigh(entry, name) {

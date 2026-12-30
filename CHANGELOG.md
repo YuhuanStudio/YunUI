@@ -11,6 +11,39 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`NavTabs`**: the bar of the open tab went out of sight while the tab was pointed at.
+- **`CodeBlock`** (both) and `MermaidDiagram` wrote their markup again on every render of the parent, also for the same text. On a page that updates by itself Safari moved the reader each time.
+- **`StableHeight`**: Safari jumped as the panels changed. The height is held in the same change that swaps them, and only a scroll by the reader's own hand lets go of it.
+- **`Modal`, `Sheet` and `CommandPalette` over a `Dialog`** could not be typed in or scrolled, and a press or Escape in them closed the dialog under them.
+- "ResizeObserver loop completed with undelivered notifications" from `ChatMessageList`, `HugWidth`, tabs and sidebars.
+- `StepSlider` was a white bar without its squares and knob in the dark theme, on a page that also loads `Steps`.
+- `DataTable`: columns with `card: "none"` were drawn on cards. The bar of a selection stays in sight while rows far below are ticked (`--yunui-dt-bar-top`, `--yunui-dt-bar-bg`), and sizes its icons.
+- `NavItem` with `href` runs `onClick` too. With `items` and `href` it is a link and a folder at once: the arrow at its end is a button of its own (`foldLabel`).
+- `AgentChat`: thinking given as `reasoning` stood 12 px further in than the same given in `parts`.
+- `InlineStatus` is 12 px wherever it stands. `CopyButton` holds no room for the words of a failure. The icon of a `FileDropzone` button follows the button's `size`.
+- `MediaGallery`: in the grid a sound is ticked as a picture is, by a box that comes with the pointer; its words have the tile's whole width.
+- `ChatComposer` folded too late when `meter` held something wide, such as a model menu, and Send stood outside the box. The meter counts for its real width.
+- `SettingsShell` on a phone: only the title makes room for the close button, not a search field under it.
+- Scrollbars are 4 px, 2 px off the edge and shorter at both ends, so that a rounded corner does not cut into them.
+- Z-Image has the mark of its maker, Tongyi-MAI, not Qwen's.
+
+### Added
+
+- **Messages to translate.** A string a host has not translated shows in English without a word. `missingMessages(messages)` and `yunuiMessages` from `@yuhuanowo/yunui/adapters` find them in a test, `npx yunui messages zh-TW.json --strict` on the command line; `npx yunui messages` prints all of them.
+- `PageHeader`: `actions` may be a list (`PageHeaderAction`): buttons where there is room, the `primary` ones and a "More" menu where there is not.
+- `Button` and `IconButton`: `disabledReason` keeps a button that is off in the Tab order and says why. `IconButton`: `badge`, `badgeLabel`.
+- `DataTable`: headings between rows (`divider`), cells edited in place (`column.edit`), `rowHeight` by the table's width, one set of widths for several tables (`columnGroup`), `bulkBar="none"` for a bar of your own. `DataTableAction` is exported.
+- `ActionBar`: `selection` for the count, "Select all" and "Clear".
+- `Tree`: `actions` on a node, for buttons at the end of its row that are not the row.
+- `ImagePreview`: a picture in a box of one height, with a checkered ground, a remove button and a press that opens it.
+- `ImageLightbox` and `AudioPlayer`: `actions` as a list of `MediaAction`; `ImageLightbox`: `downloadName`.
+- `SectionNav`: `hrefFor` and `onNavigate` for a router that lives in the hash, `level` for sections within sections.
+- `Picker` and `ModelMultiSelect`: `onChange` also says what changed (`PickerChange`), so that two equal values can be told apart.
+- `ToolCallGroup`: `round` and `usage`. `MermaidDiagram`: `label`. `ModelEntity`: `truncate="id"`.
+- `StatusPill`: `surface="floating"` over content, `toneValue`. `StatusIndicator`: `info`. `StatCard`: `unit`, `wrapSubtext={2}` and any attribute on its root. `Figure`: `hint`. `LiveBar`: `legend`. `BoundedText`: `expandable`. `CustomSelect`: `size`. `CollapsibleTrigger`: `variant="line"`. `EmptyState`: `size="line"`. `formatBytes`, `formatDuration`: `digits`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Upgrading from 0.2.21

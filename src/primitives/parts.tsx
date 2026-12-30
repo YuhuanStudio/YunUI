@@ -74,15 +74,20 @@ export interface ActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     tone?: keyof typeof TONE;
 }
 
+/** The look of `IconAction`, for a link that has to stand beside one. */
+export const iconActionClass = (size: keyof typeof ICON_ACTION = "sm", tone: keyof typeof TONE = "default", className?: string) =>
+    cn("inline-flex shrink-0 items-center justify-center transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 focus-ring-inset", ICON_ACTION[size], TONE[tone], className);
+
 /** A button that is only a glyph: 24, 28 or 36px. `label` is its name and its tooltip. */
 export const IconAction = forwardRef<HTMLButtonElement, ActionProps & { label: string }>(
     ({ label, size = "sm", tone = "default", className, children, ...props }, ref) => (
+        // design-ok: the shared class carries the focus ring
         <button
             ref={ref}
             type="button"
             aria-label={label}
             title={label}
-            className={cn("inline-flex shrink-0 items-center justify-center transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 focus-ring-inset", ICON_ACTION[size], TONE[tone], className)}
+            className={iconActionClass(size, tone, className)}
             {...props}
         >
             {children}

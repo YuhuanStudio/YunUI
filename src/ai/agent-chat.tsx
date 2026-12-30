@@ -389,7 +389,8 @@ function ReplyBody({
       ) : (
         <>
           {reasoning?.content?.trim() || reasoning?.steps?.length ? (
-            <Reasoning reasoning={reasoning} defaultOpen={streaming && !content} renderReasoning={renderReasoning} />
+            // hung in the margin as it is among `parts`
+            <div className="-ml-3"><Reasoning reasoning={reasoning} defaultOpen={streaming && !content} renderReasoning={renderReasoning} /></div>
           ) : null}
           {tools && tools.length > 0 ? (
             <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />

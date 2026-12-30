@@ -109,11 +109,18 @@ describe("message list", () => {
   });
 
   it("asks for older messages once for the same first row", () => {
-    const observers: (() => void)[] = [];
-    vi.stubGlobal("ResizeObserver", class { constructor(run: () => void) { observers.push(run); } observe() {} disconnect() {} });
+    // the one observer of the page: every element it was given is reported, twice, the second time a pixel taller
+    let report = () => {};
+    vi.stubGlobal("ResizeObserver", class {
+      seen = new Set<Element>();
+      constructor(run: (entries: unknown[]) => void) { let height = 0; report = () => { height += 1; run([...this.seen].map((target) => ({ target, contentRect: { width: 1, height } }))); }; }
+      observe(element: Element) { this.seen.add(element); }
+      unobserve(element: Element) { this.seen.delete(element); }
+      disconnect() {}
+    });
     const onReachTop = vi.fn();
     render(<ChatMessageList onReachTop={onReachTop}><p>first</p></ChatMessageList>);
-    act(() => { observers.forEach((run) => run()); observers.forEach((run) => run()); });
+    act(() => { report(); report(); });
     expect(onReachTop).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });

@@ -67,6 +67,17 @@ import { IconButton } from "@yuhuanowo/yunui";
 
 `size="lg"` 為 44 px，用於觸控螢幕；`Button` 對應 `size="icon-lg"`。
 
+## 角標
+
+`badge` 在右上角放一個圓點或數字（最多 "9+"）。`badgeLabel` 供螢幕閱讀器朗讀。
+
+<ComponentPreview title="角標">
+  <div className="flex items-center gap-2">
+    <IconButton icon={<Heart className="w-4 h-4" />} label="Likes" badge />
+    <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" badge={12} badgeLabel="12 changes" />
+  </div>
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="IconButton" />

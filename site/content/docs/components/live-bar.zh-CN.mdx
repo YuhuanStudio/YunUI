@@ -18,6 +18,16 @@ import { LiveBar } from "@yuhuanowo/yunui";
 
 沿用 `SegmentedBar`：同样的胶囊底槽、相同的色调角色（`accent`、`success`、`warning`、`error`、`info`、`neutral`）与默认 8 px 厚度。缓动使用 60 ms 时间常数，在 `prefers-reduced-motion` 下跳过。控制台原版的 `--bg-elevated` 底与 4 px 厚度已移除。
 
+## 图例
+
+`legend` 在进度条下列出每个有名称的部分：同色色点与占比。`formatValue` 可改占比的写法。
+
+<ComponentPreview title="图例">
+  <div className="w-full max-w-md">
+    <LiveBar label="Prompt" legend live={0.3} liveLabel="Computed" fixed={[{ fraction: 0.5, label: "Cached", tone: "success" }]} />
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="LiveBar" />

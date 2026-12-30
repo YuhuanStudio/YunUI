@@ -25,6 +25,12 @@ Put it as the last thing inside the form or panel that scrolls. Give it `count` 
 
 The bar underneath, for other things that wait at the foot, such as actions on a selection: words, a status dot and buttons.
 
+Given `selection={{ count, total, onSelectAll, onClear }}`, it says how many are chosen, offers Select all and Clear before your actions, and is away while nothing is chosen. Its `labels` use the same keys as `DataTable`'s.
+
+<ComponentPreview title="A selection">
+  <ActionBarSelectionDemo />
+</ComponentPreview>
+
 ## Behaviour
 
 - Its room is kept while it is away, so the page never jumps when it comes or goes.

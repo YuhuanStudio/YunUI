@@ -40,8 +40,11 @@ export interface ModelEntityProps {
     size?: ModelEntitySize;
     /** Element used for the name. Use "h1" for a page header. */
     as?: "div" | "h1" | "h2" | "h3";
-    /** Truncate the name and id to one line. Defaults to true for row/card, false for header. */
-    truncate?: boolean;
+    /**
+     * Truncate the name and id to one line. `"id"` lets the name wrap and cuts only the id (its whole text stays in its
+     * title); on one line (`layout="inline"`) it is as `true`. Defaults to true for row/card, false for header.
+     */
+    truncate?: boolean | "id";
     className?: string;
 }
 
@@ -76,7 +79,8 @@ export function ModelEntity({
 }: ModelEntityProps) {
     const inline = layout === "inline";
     // one line has nowhere to wrap to
-    const clip = inline || (truncate ?? size !== "header");
+    const clip = inline || (truncate === "id" ? false : truncate ?? size !== "header");
+    const clipId = clip || truncate === "id";
     const Name = as;
     const hasIcon = icon !== undefined && icon !== null && icon !== false;
     return (
@@ -105,7 +109,7 @@ export function ModelEntity({
                 {id && (
                     <div className={cn("flex min-w-0", // a short id is one piece in the badge, so it is told here to end in "…"
                         inline && "min-w-[6ch] shrink-[1000] [&>button]:min-w-0 [&>button]:shrink [&>button>span]:min-w-0 [&>button>span>span:first-child]:truncate")}>
-                        <IDBadge text={id} truncate={clip} size={size === "header" ? "default" : "sm"} />
+                        <IDBadge text={id} truncate={clipId} size={size === "header" ? "default" : "sm"} />
                     </div>
                 )}
             </div>

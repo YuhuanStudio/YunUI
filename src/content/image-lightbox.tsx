@@ -8,6 +8,7 @@ import { useContentT } from "./use-content-t";
 import { useBodyScrollLock } from "../lib/hooks";
 import { IconAction, TextAction } from "../primitives/parts";
 import { SpinnerGlyph } from "../primitives/spinner";
+import { isMediaActions, MediaActions, type MediaAction } from "../lib/media-action";
 
 export interface LightboxItem {
   src: string;
@@ -18,6 +19,8 @@ export interface LightboxItem {
   poster?: string;
   /** Words under this item. */
   caption?: React.ReactNode;
+  /** The file name this item is saved under; wins over the viewer's `downloadName`. */
+  downloadName?: string;
 }
 
 /** What `loadSrc` has said about one item. */
@@ -33,9 +36,13 @@ export interface ImageLightboxProps {
   onIndexChange?: (index: number) => void;
   /** What `src` is. @defaultValue "image" */
   type?: "image" | "video";
-  /** Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
+  /**
+   * Host buttons in the toolbar: a list of `MediaAction`, or your own nodes; a function gets the item on screen.
+   * Your own nodes stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
    */
-  actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
+  actions?: React.ReactNode | readonly MediaAction[] | ((item: LightboxItem, index: number) => React.ReactNode | readonly MediaAction[]);
+  /** The file name the download is saved under. @defaultValue the `alt`, else "image" or "video" */
+  downloadName?: string;
   /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
   src?: string;
   alt?: string;
@@ -67,7 +74,7 @@ export interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions, loadSrc, preload = !!loadSrc, download = true }: ImageLightboxProps) {
+export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions, loadSrc, preload = !!loadSrc, download = true, downloadName }: ImageLightboxProps) {
   const [ownIndex, setOwnIndex] = useState(defaultIndex);
   const count = items?.length ?? 0;
   const at = Math.min(Math.max(0, index ?? ownIndex), Math.max(0, count - 1));
@@ -209,7 +216,7 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = alt || (video ? "video" : "image");
+      a.download = item?.downloadName ?? downloadName ?? (alt || (video ? "video" : "image"));
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -221,6 +228,7 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
 
   if (!mounted || !isOpen) return null;
 
+  const given = typeof actions === "function" ? actions(item ?? { src: src ?? "", alt, type: video ? "video" : "image" }, at) : actions;
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -248,7 +256,7 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
                 {t("positionOf", `${at + 1} of ${count}`, { index: at + 1, total: count })}
               </span>
             )}
-            {actions != null && <div className="flex items-center gap-1 text-white">{typeof actions === "function" ? actions(item ?? { src: src ?? "", alt, type: video ? "video" : "image" }, at) : actions}</div>}
+            {actions != null && <div className="flex items-center gap-1 text-white">{isMediaActions(given) ? <MediaActions actions={given} size="lg" tone="onDark" /> : given}</div>}
             {!video && (<>
             <IconAction size="lg" tone="onDark" label={t("zoomOut", "Zoom out")} title={`${t("zoomOut", "Zoom out")} (-)`} onClick={handleZoomOut}>
               <ZoomOut aria-hidden />

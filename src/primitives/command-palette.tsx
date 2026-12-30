@@ -20,6 +20,7 @@ import { Spinner } from "./spinner";
 import { StateMessage } from "./state-message";
 import { dialogClass, IconAction, rowHeadingClass } from "./parts";
 import { scrimClass, useLayerEscape } from "./modal/anatomy";
+import { useOverDialog } from "./modal/over-slot";
 
 export interface CommandPaletteItem {
     id: string;
@@ -117,6 +118,7 @@ export function CommandPalette({
     // The page behind must not scroll while the palette owns the screen.
     useBodyScrollLock(open);
     useLayerEscape(open, onClose, panelRef);
+    const Over = useOverDialog(open);
 
     const select = useCallback(
         (item: CommandPaletteItem | undefined) => {
@@ -168,7 +170,7 @@ export function CommandPalette({
 
     let index = -1;
 
-    return createPortal(
+    const palette = (
         <div
             role="dialog"
             aria-modal="true"
@@ -313,9 +315,9 @@ export function CommandPalette({
                     </div>
                 )}
             </div>
-        </div>,
-        document.body,
+        </div>
     );
+    return createPortal(Over ? <Over title={labels?.title ?? "Search"} focus={() => inputRef.current?.focus()}>{palette}</Over> : palette, document.body);
 }
 
 /**

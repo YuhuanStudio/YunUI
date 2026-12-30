@@ -1,7 +1,7 @@
 "use client";
 
 import {
-    memo, useEffect, useMemo, useRef, useState,
+    Fragment, memo, useCallback, useEffect, useMemo, useRef, useState,
     type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
     type HTMLAttributes, type ReactNode, type RefObject,
 } from "react";
@@ -17,12 +17,14 @@ import { Checkbox } from "../primitives/checkbox";
 import { Chip } from "../primitives/chip";
 import { ContextMenu } from "../primitives/context-menu";
 import { DropdownMenu, DropdownMenuTrigger } from "../primitives/dropdown-menu";
-import { IconAction, TextAction } from "../primitives/parts";
+import { IconAction, rowHeadingClass, TextAction } from "../primitives/parts";
 import { Skeleton } from "../primitives/skeleton";
 import { ScrollFade } from "../primitives/scroll-fade";
 import { StateMessage } from "../primitives/state-message";
 import { Table, TableCell, TableHead, TableHeader } from "../primitives/table";
 import { TextShimmer } from "../primitives/text-shimmer";
+import type { EditFieldProps } from "./data-table-edit";
+import type { ColumnGroupProps } from "./data-table-group";
 import type { ColumnMenuProps } from "./data-table-menus";
 import { fitColumn, resizeKey, SelectionBar, startResize, type Sizing } from "./data-table-extras";
 
@@ -76,7 +78,32 @@ export interface DataTableColumn<Row> {
     card?: "title" | "aside" | "line" | "meta" | "field" | "none";
     /** What a card reads instead of `cell`, such as "6 seats" where the column head said "Seats". */
     cardCell?: (row: Row) => ReactNode;
+    /**
+     * The cell can be changed in place: a double press, or Enter on it, opens a field. `cell` should draw plain
+     * content here, since all of it is the button that opens the field.
+     */
+    edit?: DataTableEdit<Row>;
 }
+
+/** How a column's cells are changed in place. */
+export interface DataTableEdit<Row> {
+    /** What the field opens with. */
+    value: (row: Row) => string;
+    /**
+     * Asked on Enter, or as the field loses the focus, when the value was changed. While a promise is pending the field
+     * stays, dimmed; a rejected one keeps it open and says the error's message.
+     */
+    onCommit: (row: Row, next: string) => void | Promise<void>;
+    /** @defaultValue "text" */
+    type?: "text" | "number";
+    /** Why `next` will not do, or `null`. */
+    validate?: (next: string) => string | null;
+    /** Name of the field. @defaultValue the column's `label` */
+    label?: string;
+}
+
+/** Height of a row in px, or one by the width of the table itself: `sm` from 640px, `md` from 768, `lg` from 1024. */
+export type DataTableRowHeight = number | { base: number; sm?: number; md?: number; lg?: number };
 
 export interface DataTableAction {
     id: string;
@@ -113,6 +140,10 @@ export interface DataTableLabels {
     resetColumns?: string;
     resizeColumn?: (column: string) => string;
     rowActions?: (name: string) => string;
+    /** Names the field of an editable cell, and the cell that opens it (before its value). */
+    editCell?: (column: string, row: string) => string;
+    /** A commit that was refused without a message. */
+    editFailed?: string;
     loading?: string;
     empty?: string;
     emptyDescription?: string;
@@ -132,8 +163,18 @@ export interface DataTableProps<Row> {
      * Sorting and filtering leave it where it is.
      */
     rows: (Row | null)[];
-    /** Height of every row in px, empty slots included. Content taller than it still makes its row grow. @defaultValue 40 */
-    rowHeight?: number;
+    /**
+     * Height of every row in px, empty slots included. Content taller than it still makes its row grow. An object goes
+     * by the width of the table's own container; a server and the first draw use `base`.
+     * @defaultValue 40
+     */
+    rowHeight?: DataTableRowHeight;
+    /**
+     * A heading between rows: asked for every row with the row before it (`null` for the first), in the order drawn.
+     * Whatever it gives back, other than `null`, stands over that row across all columns. It is not a row of the data:
+     * not chosen, not counted, and the keyboard passes it.
+     */
+    divider?: (row: Row, previous: Row | null) => ReactNode | null;
     /**
      * Attributes for a row, such as a `data-*` state the host styles. Classes and styles are added to the table's
      * own, and `onClick` runs before `onRowClick` (`preventDefault` stops it).
@@ -160,6 +201,12 @@ export interface DataTableProps<Row> {
     onSelectedChange?: (ids: string[]) => void;
     /** What can be done with the chosen rows. What does not fit on the bar goes into its "more" menu. */
     bulkActions?: DataTableAction[];
+    /**
+     * Who draws the bar of a selection. With `"none"` the table draws none, leaves no room for one and does not read
+     * out the count: draw your own (an `ActionBar` with `selection`) from `selected` and `onSelectedChange`.
+     * @defaultValue "own"
+     */
+    bulkBar?: "own" | "none";
     /** The id of the row that is open or current, such as the one a side panel shows: the line marks it. */
     activeRow?: string;
     /** A hairline between rows, for dense figures that would run together. @defaultValue false */
@@ -183,6 +230,12 @@ export interface DataTableProps<Row> {
     columnWidths?: Record<string, number>;
     defaultColumnWidths?: Record<string, number>;
     onColumnWidthsChange?: (widths: Record<string, number>) => void;
+    /**
+     * Tables on one page with the same name give their columns of the same `id` one width, that of the widest contents.
+     * A column with a number for `width`, or one the reader has resized here, keeps its own. Ignored while rows are
+     * cards.
+     */
+    columnGroup?: string;
     /** The menu that shows, hides and pins columns. @defaultValue true */
     columnMenu?: boolean;
     /** Host controls at the start of the toolbar, such as a search field. */
@@ -250,6 +303,7 @@ export function sortRows<Row, Slot extends Row | null = Row>(rows: Slot[], colum
         .map(([row]) => row);
 }
 
+const ColumnGroup = fetched<ColumnGroupProps>(() => import("./data-table-group").then((m) => m.ColumnGroup));
 const menus = () => import("./data-table-menus");
 const ColumnMenu = fetched<ColumnMenuProps>(() => menus().then((m) => m.ColumnMenu));
 const RowMenu = fetched<{ name: string; render: () => ReactNode }>(() => menus().then((m) => m.RowMenu));
@@ -270,6 +324,8 @@ const LABELS: Required<DataTableLabels> = {
     resetColumns: "Reset columns",
     resizeColumn: (column) => `Resize ${column} column`,
     rowActions: (name) => `Actions for ${name}`,
+    editCell: (column, row) => `Edit ${column} of ${row}`,
+    editFailed: "Could not save",
     loading: "Loading rows",
     empty: "No rows yet",
     emptyDescription: "",
@@ -282,6 +338,7 @@ const LABELS: Required<DataTableLabels> = {
     moreScroll: "Table, scrollable",
 };
 
+const NO_WIDTHS: Record<string, number> = {};
 const SELECT_WIDTH = 40;
 const MENU_WIDTH = 44;
 const WIDTH = 180;
@@ -303,12 +360,70 @@ function useHeld<T>(held: T | undefined, initial: () => T, onChange?: (next: T) 
     }];
 }
 
+const loadField = () => import("./data-table-edit").then((m) => m.EditField);
+const EditField = fetched<EditFieldProps>(loadField);
+const warmField = () => void loadField().catch(() => {});
+
+/** An editable cell at rest: its content as a button. The field lies over it, so that the row keeps its height. */
+function EditCell<Row>({ row, edit, field, name, end, actions, children }: { row: Row; edit: DataTableEdit<Row>; field: string; name: string; end: boolean; actions: RefObject<Actions<Row>>; children: ReactNode }) {
+    const [open, setOpen] = useState(false);
+    const button = useRef<HTMLButtonElement>(null);
+    const pressed = useRef(0);
+    // the focus goes back in the same commit that shows the button again: a frame later it could take it from a new field
+    const back = useRef(false);
+    useIsomorphicLayoutEffect(() => {
+        if (open || !back.current) return;
+        back.current = false;
+        button.current?.focus();
+    }, [open]);
+    const value = edit.value(row);
+    const words = actions.current.editName(field, name);
+    return (
+        <span className="relative block">
+            <button
+                ref={button}
+                type="button"
+                data-row-stop
+                aria-label={`${words}: ${value}`}
+                className={cn("-mx-1.5 block min-h-7 w-[calc(100%+0.75rem)] touch-manipulation truncate rounded-full px-1.5 [text-align:inherit] hover:bg-hover focus-ring-inset", open && "invisible")}
+                onPointerEnter={warmField}
+                onFocus={warmField}
+                onClick={(event) => {
+                    // Enter and Space press with no count; two taps do not always make a double click
+                    if (event.detail === 0 || event.timeStamp - pressed.current < 400) setOpen(true);
+                    pressed.current = event.timeStamp;
+                }}
+                onDoubleClick={() => setOpen(true)}
+            >
+                {children}
+            </button>
+            {open && (
+                <EditField
+                    value={value}
+                    type={edit.type ?? "text"}
+                    name={words}
+                    end={end}
+                    failed={actions.current.editFailed}
+                    validate={edit.validate}
+                    onCommit={(next) => edit.onCommit(row, next)}
+                    onDone={(refocus) => {
+                        back.current = refocus;
+                        setOpen(false);
+                    }}
+                />
+            )}
+        </span>
+    );
+}
+
 /** What rows and headings call. One object for the life of the table, so it is never a reason to draw a row again. */
 interface Actions<Row> {
     select: (id: string) => void;
     click: (row: Row) => void;
     retry: (id: string, column: string) => void;
     menu: (row: Row) => ReactNode;
+    editName: (column: string, row: string) => string;
+    editFailed: string;
     shift: boolean;
 }
 
@@ -367,6 +482,8 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
         const state = column.state?.(row) ?? (column.pending ? "pending" : "ready");
         const failed = state === "error" || typeof state === "object";
         const place = column.card ?? "field";
+        const edit = state === "ready" ? column.edit : undefined;
+        const editable = (node: ReactNode) => (edit ? <EditCell row={row} edit={edit} field={edit.label ?? plainLabel(column)} name={name} end={column.align === "right"} actions={actions}>{node}</EditCell> : node);
         const value = state === "pending" ? (
             <TextShimmer text={pendingText} className="text-xs" />
         ) : failed ? (
@@ -378,7 +495,7 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
         ) : (
             column.cell(row)
         );
-        if (cards && place === "meta") facts.push(<span key={column.id} className="yunui-dt-fact">{state === "ready" && column.cardCell ? column.cardCell(row) : value}</span>);
+        if (cards && place === "meta") facts.push(<span key={column.id} className="yunui-dt-fact">{editable(state === "ready" && column.cardCell ? column.cardCell(row) : value)}</span>);
         return (
             <TableCell
                 key={column.id}
@@ -389,18 +506,18 @@ function DataRowImpl<Row>({ row, id, name, index, columns, pins, actions, select
                 className={cn(cellClass, fit && column.width !== "content" && "yunui-dt-cut", alignClass[column.align ?? "left"], i < pins && "yunui-dt-pin", i === pins - 1 && "yunui-dt-pin-last", !hasMenu && i === columns.length - 1 && "yunui-dt-end")}
                 style={pinStyle(i, pins)}
             >
-                {cards && place !== "meta" && column.cardCell && state === "ready" ? (
+                {editable(cards && place !== "meta" && column.cardCell && state === "ready" ? (
                     <>
                         <span className="yunui-dt-wide">{value}</span>
                         <span className="yunui-dt-narrow">{column.cardCell(row)}</span>
                     </>
-                ) : value}
+                ) : value)}
             </TableCell>
         );
         });
         if (facts.length) drawn.push(<td key="\u0000facts" className="yunui-dt-cell yunui-dt-facts"><div className="yunui-dt-factline">{facts}</div></td>);
         return drawn;
-    }, [row, id, columns, pins, actions, hasMenu, retryable, cards, pendingText, failedText, retryText, fit]);
+    }, [row, id, columns, pins, actions, hasMenu, retryable, cards, pendingText, failedText, retryText, fit, name, menuText]);
     const cells = useSteady(made);
 
     return (
@@ -472,6 +589,30 @@ function useTooNarrow<Row>(ref: RefObject<HTMLElement | null>, columns: DataTabl
     return out;
 }
 
+const STEPS = [["lg", 1024], ["md", 768], ["sm", 640]] as const;
+
+/** The height for a table as wide as this one. State only as it changes, so resizing draws nothing else. */
+function useRowHeight(ref: RefObject<HTMLElement | null>, rowHeight: DataTableRowHeight | undefined) {
+    const by = typeof rowHeight === "object" ? rowHeight : undefined;
+    const [px, setPx] = useState(by?.base);
+    const key = by ? `${by.base} ${by.sm} ${by.md} ${by.lg}` : "";
+    useIsomorphicLayoutEffect(() => {
+        const el = ref.current;
+        if (!el || !by) return;
+        const measure = () => {
+            const width = el.clientWidth;
+            // each step stands on the ones below it, as `sm:`, `md:` and `lg:` do
+            setPx(STEPS.reduce<number | undefined>((found, [name, from]) => found ?? (width >= from ? by[name] : undefined), undefined) ?? by.base);
+        };
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+    return by ? px : (rowHeight as number | undefined);
+}
+
 /**
  * A table of records: sorting, choosing rows, filter chips, columns that can be resized, pinned and hidden, and cells
  * that are still being worked out. For a few rows that only need to be read, use `Table`.
@@ -480,7 +621,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const {
         columns, rows, rowId = defaultId as (row: Row) => string, rowLabel, label, manualSort, selectable = false,
         bulkActions, activeRow, lines = false, filters, filtered, columnMenu = true, toolbar, onRowClick, rowMenu, rowContextMenu = true, onRetryCell, loading = false,
-        loadingRows = 5, error, onRetry, emptyState, footer, maxHeight, responsive = false, virtualize, className, rowHeight, rowProps,
+        loadingRows = 5, error, onRetry, emptyState, footer, maxHeight, responsive = false, virtualize, className, rowProps, divider,
+        bulkBar = "own", columnGroup,
     } = props;
     const text = { ...LABELS, ...props.labels };
 
@@ -489,13 +631,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const [filterId, setFilterId] = useHeld<string>(props.filter, () => props.defaultFilter ?? filters?.[0]?.id ?? "", props.onFilterChange);
     const [hidden, setHidden] = useHeld<string[]>(props.hiddenColumns, () => props.defaultHiddenColumns ?? [], props.onHiddenColumnsChange);
     const [pinned, setPinned] = useHeld<string[]>(props.pinnedColumns, () => props.defaultPinnedColumns ?? (columns[0] ? [columns[0].id] : []), props.onPinnedColumnsChange);
-    const [widths, setWidths] = useHeld<Record<string, number>>(props.columnWidths, () => props.defaultColumnWidths ?? {}, props.onColumnWidthsChange);
+    const [ownWidths, setWidths] = useHeld<Record<string, number>>(props.columnWidths, () => props.defaultColumnWidths ?? {}, props.onColumnWidthsChange);
+    // what the group gives; a width set here by hand wins over it
+    const [grouped, setGrouped] = useState<Record<string, number>>(NO_WIDTHS);
+    const widths = useMemo(() => (columnGroup ? { ...grouped, ...ownWidths } : ownWidths), [columnGroup, grouped, ownWidths]);
+    const group = useCallback((next: Record<string, number>) => setGrouped((now) => (sameNode(now, next) ? now : next)), []);
 
     // pinned columns come first, in their own order; the rest keep the host's
     const hiddenKey = hidden.join("\u0001");
     const pinnedKey = pinned.join("\u0001");
     const rootRef = useRef<HTMLDivElement>(null);
     const narrow = useTooNarrow(rootRef, columns, responsive);
+    const rowHeight = useRowHeight(rootRef, props.rowHeight);
     const [shown, pins] = useMemo(() => {
         const out = narrow.split("\u0001");
         const visible = columns.filter((c) => !hidden.includes(c.id) && !out.includes(c.id));
@@ -517,6 +664,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     // a screen reader counts the records, not the slots between them
     let records = 0;
     const places = sorted.map((row) => (row === null ? records : ++records));
+    let last: Row | null = null;
+    const headings = divider && sorted.map((row) => {
+        if (row === null) return null;
+        const heading = divider(row, last);
+        last = row;
+        return heading;
+    });
 
     const chosen = new Set(selectedIds);
     const can = (row: Row | null) => row !== null && (typeof selectable === "function" ? selectable(row) : selectable);
@@ -575,6 +729,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     actions.current.click = (row) => onRowClick?.(row);
     actions.current.retry = (id, column) => onRetryCell?.(id, column);
     actions.current.menu = (row) => rowMenu?.(row);
+    actions.current.editName = text.editCell;
+    actions.current.editFailed = text.editFailed;
 
     /* ---------- widths and pins, written straight to the table ---------- */
 
@@ -645,7 +801,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
     const sizing = (): Sizing => ({
         table: tableRef.current!,
-        widths,
+        widths: ownWidths,
         extra,
         widthOf: (id) => {
             const column = shown.find((c) => c.id === id);
@@ -711,7 +867,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             );
         }
         const name = rowLabel?.(row) ?? id;
-        return (
+        const drawn = (
             <DataRow<Row>
                 key={id}
                 row={row}
@@ -736,15 +892,32 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 retryText={text.retry}
             />
         );
+        // always keyed the same, so that a heading coming or going does not mount its row again
+        return divider ? (
+            <Fragment key={id}>
+                {headings![at] != null && headings![at] !== false && (
+                    <tr className="yunui-dt-divider">
+                        <th colSpan={span} scope="colgroup" className="p-0 text-start font-normal">
+                            {/* the words stay in sight while the table is scrolled sideways */}
+                            <div className={rowHeadingClass}><span className="sticky start-3">{headings![at]}</span></div>
+                        </th>
+                    </tr>
+                )}
+                {drawn}
+            </Fragment>
+        ) : drawn;
     };
 
-    const toolbarShown = !!(toolbar || filters?.length || selects || columnMenu);
-    const picked = selectedIds.length;
+    const ownBar = bulkBar === "own";
+    const toolbarContent = !!(toolbar || filters?.length || columnMenu || (selects && ownBar));
+    // without a bar of its own, a card table still needs the box that chooses all, on a narrow screen only
+    const toolbarShown = toolbarContent || (selects && responsive);
+    const picked = ownBar ? selectedIds.length : 0;
 
     return (
         <div ref={rootRef} data-yunui="data-table" className={cn("yunui-data-table flex w-full min-w-0 flex-col gap-2 text-left", responsive && "yunui-data-table-cards", className)}>
             {toolbarShown && (
-                <div className="flex items-center gap-2">
+                <div data-picked={picked > 0 || undefined} className={cn("yunui-dt-toolbar flex items-center gap-2", !toolbarContent && "hidden max-[769px]:flex")}>
                     {/* cards have no header, so choosing all comes here, over the boxes of the rows */}
                     {responsive && selects && (
                         <span className="hidden h-9 shrink-0 items-center pl-4 max-[769px]:flex">
@@ -808,6 +981,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 </div>
             )}
 
+            {columnGroup && (
+                <ColumnGroup
+                    group={columnGroup}
+                    tableRef={tableRef}
+                    ids={shown.filter((c) => typeof c.width !== "number" && ownWidths[c.id] === undefined).map((c) => c.id)}
+                    minWidths={Object.fromEntries(shown.map((c) => [c.id, c.minWidth ?? 0]))}
+                    grow={windowed}
+                    cards={responsive ? CARDS : undefined}
+                    onWidths={group}
+                />
+            )}
+
             <ContextMenu menu={menuFor} disabled={!rowMenu || !rowContextMenu}>
             <div className="yunui-dt-frame overflow-hidden rounded-2xl border border-border bg-card p-1">
                 <div style={maxHeight === undefined ? undefined : ({ "--dt-max": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as React.CSSProperties)}>
@@ -824,6 +1009,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         data-fit={fit || undefined}
                         aria-label={label}
                         data-locked={locked || undefined}
+                        data-grouped={columnGroup ? true : undefined}
                         aria-rowcount={state ? undefined : records + 1}
                         aria-busy={loading || undefined}
                         onKeyDown={rowKey}

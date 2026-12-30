@@ -15,9 +15,10 @@ interface EmptyStateProps {
     action?: ReactNode;
     /**
      * `default` stands in for a section of a page; `compact` fits a small card, left aligned; `inline` is one
-     * quiet message for a pane. @defaultValue "default"
+     * quiet message for a pane; `line` is one line of small words at the start edge, with no icon unless given.
+     * @defaultValue "default"
      */
-    size?: "default" | "compact" | "inline";
+    size?: "default" | "compact" | "inline" | "line";
     className?: string;
 }
 
@@ -26,13 +27,13 @@ export function EmptyState({ icon, title, description, action, size = "default",
     const compact = size === "compact";
     return (
         <StateMessage
-            as={size === "inline" ? "p" : "h3"}
-            size={size === "default" ? "section" : "panel"}
+            as={size === "inline" || size === "line" ? "p" : "h3"}
+            size={size === "default" ? "section" : size === "line" ? "line" : "panel"}
             icon={icon}
             title={title}
             description={description}
             action={action}
-            className={cn(compact && "mx-0 max-w-none items-start justify-start gap-2 p-0 text-left", size === "inline" && "[--state-width:28rem]", className)}
+            className={cn(compact && "mx-0 max-w-none items-start justify-start gap-2 p-0 text-left", size === "inline" && "[--state-width:28rem]", size === "line" && "min-h-7 justify-start px-0 py-1 text-start [--state-width:100%]", className)}
         />
     );
 }

@@ -70,7 +70,8 @@ async function checkFetched(dist) {
   for (const file of [...fetched].filter((f) => f.startsWith("parts/"))) {
     const code = read(file);
     assert.ok(code.startsWith('"use client";'), `${file} lacks "use client"`);
-    assert.match(code, /from ['"](\.\.\/)+chunk-/, `${file} imports no shared chunk`);
+    // one that needs nothing of ours (React alone) has nothing to share
+    if (/from ['"]\./.test(code)) assert.match(code, /from ['"](\.\.\/)+chunk-/, `${file} imports no shared chunk`);
     assert.doesNotMatch(code, /createContext\(/, `${file} makes a context of its own`);
     assert.deepEqual(functions(code).filter((name) => shared.has(name)), [], `${file} holds a second copy`);
   }

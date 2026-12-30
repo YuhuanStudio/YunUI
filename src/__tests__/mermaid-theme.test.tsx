@@ -49,3 +49,12 @@ describe("a diagram and the page's theme", () => {
         expect(drawn).toEqual(["neutral", "dark"]);
     });
 });
+
+describe("a diagram with a label", () => {
+    it("is an image of that name, and its zoom button says it", async () => {
+        const { findByRole, getByRole } = render(<MermaidDiagram chart="graph TD; L-->M" label="How a reply is made" />);
+        await findByRole("button", { name: "Zoom diagram: How a reply is made" }, { timeout: 3000 });
+        // inside the button, so hidden to a screen reader, which reads the button's name
+        expect(getByRole("img", { name: "How a reply is made", hidden: true })).toBeInTheDocument();
+    });
+});

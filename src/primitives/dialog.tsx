@@ -7,6 +7,8 @@ import { cn } from "../lib/cn";
 import { useCalmPage } from "../lib/page-shield";
 import { dialogClass, IconAction } from "./parts";
 import { footerClass, scrimClass, titleClass } from "./modal/anatomy";
+import { OverDialog } from "./modal/over-dialog";
+import { overSlot } from "./modal/over-slot";
 
 /**
  * Radix Dialog root — controls open state for a modal dialog. Compose with Dialog* parts.
@@ -26,6 +28,8 @@ export const DialogClose = DialogPrimitive.Close;
 
 /** Inside the overlay: there only while the overlay is, whatever `forceMount` and `open` say. */
 function CalmPage() {
+    // for a Modal, Sheet or palette that opens over this one
+    overSlot.current = OverDialog;
     useCalmPage();
     return null;
 }

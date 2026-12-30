@@ -67,6 +67,17 @@ On a photograph or a dark scrim, pass `tone="onDark"`.
 
 `size="lg"` is 44 px, for touch screens; `Button` has `size="icon-lg"`.
 
+## Badge
+
+`badge` puts a dot, or a count up to "9+", at the top corner. `badgeLabel` says it to screen readers.
+
+<ComponentPreview title="Badge">
+  <div className="flex items-center gap-2">
+    <IconButton icon={<Heart className="w-4 h-4" />} label="Likes" badge />
+    <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" badge={12} badgeLabel="12 changes" />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="IconButton" />

@@ -4,7 +4,7 @@ import { useContext, useRef, type CSSProperties, type ReactNode, type Ref } from
 import { RailContext } from "../lib/rail-context";
 import { NavFlyout, NavFold } from "../lib/nav-fold";
 import { useOpenState } from "../lib/lazy-overlay";
-import { Chevron } from "./parts";
+import { Chevron, IconAction } from "./parts";
 import { useOffScreen } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
@@ -17,7 +17,7 @@ export interface NavItemProps {
     icon?: ReactNode;
     /** When set, the item renders as a route Link instead of a button. */
     href?: string;
-    /** Button-mode click handler. Ignored when `href` is set. */
+    /** On a press, with `href` too (to shut a drawer, to note the place): the link is followed after it. */
     onClick?: () => void;
     /** Marks the current item (`.nav-item.active`; `aria-current="page"` in link mode). */
     active?: boolean;
@@ -45,7 +45,8 @@ export interface NavItemProps {
     action?: ReactNode;
     /**
      * Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in
-     * sight. In a rail they open beside it.
+     * sight. In a rail they open beside it. With `href` the row itself is the link (it opens the folder on its way) and
+     * the arrow at its end is a button of its own.
      */
     items?: (NavItemProps & { key?: string })[];
     /** Under the rows of `items`, and folded with them: "Show all", an empty line. */
@@ -55,6 +56,8 @@ export interface NavItemProps {
     onOpenChange?: (open: boolean) => void;
     /** Said of a shut row that shows only its active rows. @defaultValue "2 more hidden" */
     hiddenLabel?: (count: number) => string;
+    /** Names the arrow of a folder that is a link. @defaultValue "Show what is inside" */
+    foldLabel?: string;
     /** A native tooltip. */
     title?: string;
     className?: string;
@@ -73,7 +76,7 @@ export function NavItem(props: NavItemProps) {
     return props.items ? <NavFolder {...props} /> : <NavRow {...props} />;
 }
 
-function NavFolder({ items = [], itemsFooter, open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, ...row }: NavItemProps) {
+function NavFolder({ items = [], itemsFooter, open: given, defaultOpen, onOpenChange, depth = 0, chevron, hiddenLabel = (count) => `${count} more hidden`, foldLabel = "Show what is inside", ...row }: NavItemProps) {
     const rail = useContext(RailContext);
     const inside = holdsActive(items);
     const [open, , toggle] = useOpenState(given, defaultOpen ?? inside, onOpenChange);
@@ -81,17 +84,27 @@ function NavFolder({ items = [], itemsFooter, open: given, defaultOpen, onOpenCh
     const kept = items.filter(stays).length;
     const more = !open && !rail && kept > 0 ? items.length - kept : 0;
     const key = (item: NavItemProps & { key?: string }, i: number) => item.key ?? item.href ?? (typeof item.label === "string" ? item.label : i);
-    const own = (
+    const link = !!row.href && !rail;
+    const extra = (
+        <>
+            {more > 0 && (
+                <>
+                    <span aria-hidden className="yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground">+{more}</span>
+                    <span className="sr-only">{hiddenLabel(more)}</span>
+                </>
+            )}
+            {chevron}
+        </>
+    );
+    const own = link ? (
+        <NavRow {...row} depth={depth} onClick={() => { row.onClick?.(); if (!open) toggle(); }}
+            chevron={more > 0 || chevron != null ? <span className="flex items-center gap-1.5">{extra}</span> : undefined}
+            fold={<IconAction label={foldLabel} title="" aria-expanded={open} onClick={toggle}><Chevron open={open} /></IconAction>} />
+    ) : (
         <NavRow {...row} href={undefined} depth={depth} holds={rail && inside} expanded={rail ? undefined : open} onClick={() => { row.onClick?.(); if (!rail) toggle(); }}
             chevron={
                 <span className="flex items-center gap-1.5">
-                    {more > 0 && (
-                        <>
-                            <span aria-hidden className="yunui-swap-in text-xs font-normal tabular-nums text-muted-foreground">+{more}</span>
-                            <span className="sr-only">{hiddenLabel(more)}</span>
-                        </>
-                    )}
-                    {chevron}
+                    {extra}
                     <Chevron open={open} />
                 </span>
             } />
@@ -111,7 +124,7 @@ function NavFolder({ items = [], itemsFooter, open: given, defaultOpen, onOpenCh
     );
 }
 
-function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, title, items: _items, itemsFooter: _footer, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, hiddenLabel: _hiddenLabel, ref, ...rest }: NavItemProps & { holds?: boolean; ref?: Ref<HTMLButtonElement> }) {
+function NavRow({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className, holds, title, items: _items, itemsFooter: _footer, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, hiddenLabel: _hiddenLabel, foldLabel: _foldLabel, fold, ref, ...rest }: NavItemProps & { holds?: boolean; fold?: ReactNode; ref?: Ref<HTMLButtonElement> }) {
     const { Link } = useYunUI();
     // in a sidebar narrowed to its icons the name is out of sight: the row carries it as a tooltip
     const tip = title ?? (useContext(RailContext) && typeof label === "string" ? label : undefined);
@@ -131,7 +144,7 @@ function NavRow({ label, icon, href, onClick, active = false, expanded, chevron,
     );
 
     const row = href ? (
-        <Link {...rest} href={href} title={tip} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
+        <Link {...rest} href={href} onClick={onClick} title={tip} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
             {content}
         </Link>
     ) : (
@@ -152,6 +165,17 @@ function NavRow({ label, icon, href, onClick, active = false, expanded, chevron,
         </button>
     );
 
+    if (fold) {
+        return (
+            <div className="nav-item-row" data-folds={action == null ? "" : "action"}>
+                {row}
+                <div className="nav-item-action">
+                    {action != null && <div className="nav-item-own">{action}</div>}
+                    {fold}
+                </div>
+            </div>
+        );
+    }
     if (action == null) return row;
     return (
         <div className="nav-item-row">

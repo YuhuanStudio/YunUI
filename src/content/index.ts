@@ -56,3 +56,4 @@ export {
 } from "./inline-citation";
 export type { CodeLine } from "../patterns/code-block";
 export type { LightboxItem } from "./image-lightbox";
+export type { MediaAction } from "../lib/media-action";

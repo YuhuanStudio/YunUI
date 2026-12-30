@@ -633,9 +633,11 @@ summary {
 }
 
 /* Scrollbar */
+/* 4px, set 2px off the edge by a clear border, and shorter at both ends: flush to the side of a rounded panel the
+   corner would cut into it. */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 /* What such a bar takes of an area's width. Areas that may grow past their height keep that room from the start
@@ -648,7 +650,7 @@ summary {
 @supports selector(::-webkit-scrollbar) {
   @media (hover: hover) and (pointer: fine) {
     :root {
-      --yunui-scrollbar: 6px;
+      --yunui-scrollbar: 8px;
     }
   }
 }
@@ -664,18 +666,21 @@ summary {
 
 ::-webkit-scrollbar-track {
   background: transparent;
+  margin: 6px;
 }
 
 /* Token-based thumb, not rgba(0,0,0,…): a black-alpha thumb is invisible on
    dark/true-black backgrounds. */
 ::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 3px;
+  background-color: var(--border-default);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 4px;
 }
 
 @media (hover: hover) {
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background-color: var(--border-strong);
 }
 }
 
@@ -1050,6 +1055,11 @@ button.card:hover,
   cursor: not-allowed;
   pointer-events: none;
 }
+/* Off, but still pointed at and focused: it has a `disabledReason` to say. */
+.btn[data-why] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 /* =====================================================
    Dark Mode Buttons
@@ -1238,6 +1248,37 @@ select.input:focus,
 .yunui-data-table th[data-whole] > .hit-area {
   max-width: none;
 }
+/* The bar of a selection stays in sight while rows far below it are ticked, over the table's own sticky head. A host
+   with a fixed header sets --yunui-dt-bar-top; one on a card sets --yunui-dt-bar-bg to the card's colour. */
+.yunui-data-table .yunui-dt-toolbar[data-picked] {
+  position: sticky;
+  top: var(--yunui-dt-bar-top, 0px);
+  z-index: 10;
+  border-radius: 9999px;
+  background: var(--yunui-dt-bar-bg, var(--bg-base));
+}
+/* a glyph the host did not size (lucide writes 24 by itself) takes the bar's size */
+.yunui-dt-bar [data-action] svg[viewBox]:where(:not([width]), [width="24"]):where(:not([class^="size-"], [class*=" size-"], [class^="w-"], [class*=" w-"], [class^="h-"], [class*=" h-"])) {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* for the moment a `columnGroup` measures: words that would be cut say how wide they are */
+.yunui-data-table table[data-measuring] .yunui-dt-cell .truncate,
+.yunui-data-table table[data-measuring] .yunui-dt-cell .hit-area {
+  width: max-content !important;
+  max-width: none !important;
+}
+/* an open field may be wider or, under a finger, taller than its cell */
+.yunui-data-table .yunui-dt-cell:has(.yunui-dt-field) {
+  /* over the cell's own utility, or the field is cut and the cell scrolls to it */
+  overflow: visible !important;
+}
+/* a group holds its columns' widths, so the row's fill goes on to the end of the table */
+.yunui-data-table table[data-grouped] .yunui-dt-row > .yunui-dt-fill:last-child {
+  background: var(--row-fill);
+  border-start-end-radius: var(--radius-xl);
+  border-end-end-radius: var(--radius-xl);
+}
 /* an empty slot keeps the room of a row */
 .yunui-data-table .yunui-dt-room {
   padding: 0;
@@ -1306,6 +1347,10 @@ select.input:focus,
 }
 .yunui-data-table .yunui-dt-fill {
   padding: 0;
+}
+/* the heading's own line says where the rows under it start */
+.yunui-table-lines .yunui-dt-divider + .yunui-dt-row > .yunui-td {
+  background-image: none;
 }
 /* The one line is for the row that is open or current. A chosen row has its box, and no second mark. */
 .yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child:not(.yunui-dt-pin),
@@ -1413,7 +1458,7 @@ select.input:focus,
   .yunui-data-table-cards .yunui-dt-head,
   .yunui-data-table-cards .yunui-dt-cols,
   .yunui-data-table-cards .yunui-dt-fill,
-  .yunui-data-table-cards .yunui-dt-cell[data-place="none"],
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="none"],
   .yunui-data-table-cards .yunui-dt-wide {
     display: none;
   }
@@ -1547,7 +1592,9 @@ select.input:focus,
     border-radius: var(--line-end);
     background: var(--line-ink);
   }
-  .yunui-data-table-cards .yunui-row-spacer {
+  .yunui-data-table-cards .yunui-row-spacer,
+  .yunui-data-table-cards .yunui-dt-divider,
+  .yunui-data-table-cards .yunui-dt-divider > .p-0 {
     display: block;
   }
 }
@@ -1938,6 +1985,46 @@ select.input option,
   }
   .nav-item-action {
     opacity: 1;
+  }
+}
+
+/* A folder that is a link: its arrow is a button, always there; the host's own buttons still come with the pointer. */
+.nav-item-row[data-folds] > .nav-item {
+  padding-right: 2.25rem;
+}
+.nav-item-row[data-folds] > .nav-item-action {
+  /* the arrow stands where that of a folder without a link does */
+  right: calc(var(--row-x) - 5px);
+  opacity: 1;
+}
+.nav-item-row[data-folds="action"] {
+  --nav-room: 3.75rem;
+}
+.nav-item-own {
+  display: flex;
+  opacity: 0;
+}
+.nav-item-row:focus-within .nav-item-own,
+.nav-item-own:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+.nav-item-row[data-folds="action"]:focus-within > .nav-item {
+  padding-right: var(--nav-room);
+}
+@media (hover: hover) {
+  .nav-item-row:hover .nav-item-own {
+    opacity: 1;
+  }
+  .nav-item-row[data-folds="action"]:hover > .nav-item {
+    padding-right: var(--nav-room);
+  }
+}
+@media (hover: none) {
+  .nav-item-own {
+    opacity: 1;
+  }
+  .nav-item-row[data-folds="action"] > .nav-item {
+    padding-right: var(--nav-room);
   }
 }
 
@@ -2361,13 +2448,13 @@ select.input option,
 /* Scrollbar dark mode */
 .dark ::-webkit-scrollbar-thumb,
 .true-black ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
 @media (hover: hover) {
 .dark ::-webkit-scrollbar-thumb:hover,
 .true-black ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.25);
 }
 }
 
@@ -3411,11 +3498,11 @@ body,
 }
 
 /* press: YunDesign's third step (rest, hover, pressed): a tint. */
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled):where(:not([data-why])) {
   background-image: linear-gradient(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.05));
 }
-:root.dark .btn:active:not(:disabled),
-:root[data-theme="dark"] .btn:active:not(:disabled) {
+:root.dark .btn:active:not(:disabled):where(:not([data-why])),
+:root[data-theme="dark"] .btn:active:not(:disabled):where(:not([data-why])) {
   background-image: linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06));
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3582,6 +3669,11 @@ body,
   overflow: visible;
   white-space: normal;
 }
+/* `wrapSubtext={2}`: the room of two lines is kept, at either density. */
+[data-yunui-density] .yunui-stat-sub[data-wrap="2"],
+.yunui-stat-sub[data-wrap="2"] {
+  min-height: 2lh;
+}
 /* Fine print (pills, chart legend and readout, detail units, trace labels) is
    hard-coded at 10 to 11px by default; the density scale lifts it to 12. Chart
    axis ticks stay one step smaller at 11 so five of them still fit. */
@@ -3642,21 +3734,21 @@ body,
     opacity var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) {
-.btn:hover:not(:disabled):not(:active) {
+.btn:hover:not(:disabled):not(:active):where(:not([data-why])) {
   background-image: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.02));
 }
 }
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled):where(:not([data-why])) {
   background-image: linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.04));
 }
 @media (hover: hover) {
-:root.dark .btn:hover:not(:disabled):not(:active),
-:root[data-theme="dark"] .btn:hover:not(:disabled):not(:active) {
+:root.dark .btn:hover:not(:disabled):not(:active):where(:not([data-why])),
+:root[data-theme="dark"] .btn:hover:not(:disabled):not(:active):where(:not([data-why])) {
   background-image: linear-gradient(rgb(255 255 255 / 0.02), rgb(255 255 255 / 0.02));
 }
 }
-:root.dark .btn:active:not(:disabled),
-:root[data-theme="dark"] .btn:active:not(:disabled) {
+:root.dark .btn:active:not(:disabled):where(:not([data-why])),
+:root[data-theme="dark"] .btn:active:not(:disabled):where(:not([data-why])) {
   background-image: linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.04));
 }
 
@@ -3845,6 +3937,11 @@ body,
     /* The row's own corner: the highlight is the row, moving. */
     border-radius: var(--radius-xl);
     background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+  /* over the tabs: the ground of a tab that is pointed at would cover the bar */
+  .yunui-nav-tabs-slide > .yunui-slider-pill.is-nav-underline {
+    z-index: 1;
+    pointer-events: none;
   }
   .yunui-slider-pill.is-nav-underline::after {
     content: "";
@@ -4749,6 +4846,37 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   .yunui-tree .yunui-tree-row[data-drop-into]::before { outline-color: Highlight; outline-width: 1px; }
   .yunui-tree .yunui-tree-row:focus-visible::before { outline: 2px solid Highlight; }
 }
+/* A row's own buttons. Out of the Tab order (not only out of sight) on every row but the one that has the focus. */
+.yunui-tree-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-end: -0.375rem;
+  visibility: hidden;
+}
+.yunui-tree-row[tabindex="0"] > .yunui-tree-actions {
+  visibility: visible;
+  opacity: 0;
+}
+.yunui-tree-row:focus > .yunui-tree-actions,
+.yunui-tree-row:focus-within > .yunui-tree-actions,
+.yunui-tree-actions:has([aria-expanded="true"]) {
+  visibility: visible;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .yunui-tree-row:hover > .yunui-tree-actions {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .yunui-tree-actions,
+  .yunui-tree-row[tabindex="0"] > .yunui-tree-actions {
+    visibility: visible;
+    opacity: 1;
+  }
+}
 .yunui-tree-grip { display: none; }
 @media (pointer: coarse) {
   /* seen only on a chosen row (the same grip down every row says nothing); its room is always kept, so nothing moves */
@@ -4832,7 +4960,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   border-radius: var(--line-end);
   background: var(--border-strong);
 }
-.yunui-step-fill {
+.yunui-step-line-fill {
   position: absolute;
   inset: 0;
   background: var(--line-ink);
@@ -4844,14 +4972,14 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   width: auto;
   height: var(--line);
 }
-[data-orientation="horizontal"] .yunui-step-fill {
+[data-orientation="horizontal"] .yunui-step-line-fill {
   transform-origin: left;
   transform: scaleX(var(--step-fill));
 }
-[dir="rtl"] [data-orientation="horizontal"] .yunui-step-fill {
+[dir="rtl"] [data-orientation="horizontal"] .yunui-step-line-fill {
   transform-origin: right;
 }
-.yunui-step-line[data-state="failed"] .yunui-step-fill {
+.yunui-step-line[data-state="failed"] .yunui-step-line-fill {
   background: var(--error);
 }
 /* may be passed over: a broken line */
@@ -4862,5 +4990,5 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   background: repeating-linear-gradient(to right, var(--border-strong) 0 6px, transparent 6px 10px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .yunui-step-fill { transition: none; }
+  .yunui-step-line-fill { transition: none; }
 }

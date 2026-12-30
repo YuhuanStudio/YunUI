@@ -3356,10 +3356,10 @@
     },
     {
       "name": "truncate",
-      "type": "boolean",
+      "type": "boolean | \"id\"",
       "required": false,
       "defaultValue": null,
-      "description": "Truncate the name and id to one line. Defaults to true for row/card, false for header."
+      "description": "Truncate the name and id to one line. `\"id\"` lets the name wrap and cuts only the id (its whole text stays in its\ntitle); on one line (`layout=\"inline\"`) it is as `true`. Defaults to true for row/card, false for header."
     }
   ],
   "ProviderIconImg": [
@@ -3539,10 +3539,10 @@
     },
     {
       "name": "onChange",
-      "type": "(ids: string[]) => void",
+      "type": "(ids: string[], change: PickerChange) => void",
       "required": true,
       "defaultValue": null,
-      "description": ""
+      "description": "The next ids, and what was done: `add`, `remove` or `remove-all` with the model's `id` and its `index` in the\nlist, or `clear`. With `allowRepeat`, `index` says which of two equal models left."
     },
     {
       "name": "onTogglePin",
@@ -4716,6 +4716,20 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "round",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "These calls are one round of a longer run (\"Round 2\"): the header reads the round, then the number of calls, and\nstands on its own line with no card around the group."
+    },
+    {
+      "name": "usage",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the round used (tokens, cost), at the end of the header. Words, not controls: the header is a button."
     }
   ],
   "ChatAttachment": [
@@ -7241,10 +7255,10 @@
   "ImageLightbox": [
     {
       "name": "actions",
-      "type": "ReactNode | ((item: LightboxItem, index: number) => ReactNode)",
+      "type": "ReactNode | readonly MediaAction[] | ((item: LightboxItem, index: number) => ReactNode | readonly MediaAction[])",
       "required": false,
       "defaultValue": null,
-      "description": "Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone=\"onDark\">` matches the built-in buttons."
+      "description": "Host buttons in the toolbar: a list of `MediaAction`, or your own nodes; a function gets the item on screen.\nYour own nodes stand on the dark: `<IconButton tone=\"onDark\">` matches the built-in buttons."
     },
     {
       "name": "alt",
@@ -7280,6 +7294,13 @@
       "required": false,
       "defaultValue": "true",
       "description": "`false` takes the download button away; a function replaces what it does."
+    },
+    {
+      "name": "downloadName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The file name the download is saved under."
     },
     {
       "name": "index",
@@ -7544,6 +7565,13 @@
       "required": false,
       "defaultValue": null,
       "description": "The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the drawing shows, in words. The drawing is then an image of that name; the zoom button and the viewer are\nnamed after it too."
     }
   ],
   "FloatingPanel": [
@@ -7622,6 +7650,29 @@
     {
       "name": "ref",
       "type": "Ref<HTMLElement>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MediaActions": [
+    {
+      "name": "actions",
+      "type": "readonly MediaAction[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"lg\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"onDark\"",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -7911,6 +7962,13 @@
       "description": "Segments drawn as given, before the live one (a cache hit before the computed part)."
     },
     {
+      "name": "formatValue",
+      "type": "((fraction: number) => string)",
+      "required": false,
+      "defaultValue": "(fraction: number) => `${Math.round(fraction * 100)}%`",
+      "description": "How the legend writes a share (0..1)."
+    },
+    {
       "name": "height",
       "type": "number",
       "required": false,
@@ -7923,6 +7981,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Accessible name."
+    },
+    {
+      "name": "legend",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Under the bar, a swatch, name and value for each named part: the fixed segments that have a `label`, then the\nmoving one (`liveLabel`, or else `label`). `className` then goes to the box around both."
     },
     {
       "name": "live",
@@ -8271,8 +8336,15 @@
       "name": "open",
       "type": "boolean",
       "required": false,
-      "defaultValue": "true",
+      "defaultValue": null,
       "description": "Shown, or away with its room kept."
+    },
+    {
+      "name": "selection",
+      "type": "ActionBarSelection",
+      "required": false,
+      "defaultValue": null,
+      "description": "The bar of a selection, e.g. for a `DataTable` with `bulkBar=\"none\"`. The count is read out unless\n`announcement` says something else."
     },
     {
       "name": "tone",
@@ -8448,6 +8520,13 @@
     }
   ],
   "AudioPlayer": [
+    {
+      "name": "actions",
+      "type": "readonly MediaAction[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons, after the time and before the download."
+    },
     {
       "name": "autoPlay",
       "type": "boolean",
@@ -9021,6 +9100,20 @@
       "description": ""
     },
     {
+      "name": "expandable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A press, Enter or Space on a cut text opens all of it in place, and closes it again."
+    },
+    {
+      "name": "labels",
+      "type": "{ expand?: string; collapse?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "What a press does, as the tooltip and description of an expandable text."
+    },
+    {
       "name": "maxLines",
       "type": "number",
       "required": false,
@@ -9557,6 +9650,64 @@
       "description": "Section title."
     }
   ],
+  "EditField": [
+    {
+      "name": "end",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "A column that reads from the end: the field grows towards the start, never past the row."
+    },
+    {
+      "name": "failed",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Said when a commit is refused without words of its own."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCommit",
+      "type": "(next: string) => void | Promise<void>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDone",
+      "type": "(refocus: boolean) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "`refocus` when the focus was in the field, so it goes back to the cell."
+    },
+    {
+      "name": "type",
+      "type": "\"number\" | \"text\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "validate",
+      "type": "((next: string) => string | null)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the field opens with."
+    }
+  ],
   "SelectionBar": [
     {
       "name": "actions",
@@ -9582,6 +9733,57 @@
     {
       "name": "text",
       "type": "{ clear: string; more: string; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ColumnGroup": [
+    {
+      "name": "cards",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The media query under which rows are cards: nothing is shared while it matches."
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "grow",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "Rows come and go (a windowed table): a column does not shrink for the ones out of sight."
+    },
+    {
+      "name": "ids",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The columns this table shares: shown, with no width of their own."
+    },
+    {
+      "name": "minWidths",
+      "type": "Widths",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onWidths",
+      "type": "(widths: Widths) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tableRef",
+      "type": "RefObject<HTMLTableElement | null>",
       "required": true,
       "defaultValue": null,
       "description": ""
@@ -9700,11 +9902,25 @@
       "description": "What can be done with the chosen rows. What does not fit on the bar goes into its \"more\" menu."
     },
     {
+      "name": "bulkBar",
+      "type": "\"own\" | \"none\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "Who draws the bar of a selection. With `\"none\"` the table draws none, leaves no room for one and does not read\nout the count: draw your own (an `ActionBar` with `selection`) from `selected` and `onSelectedChange`."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "columnGroup",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tables on one page with the same name give their columns of the same `id` one width, that of the widest contents.\nA column with a number for `width`, or one the reader has resized here, keeps its own. Ignored while rows are\ncards."
     },
     {
       "name": "columnMenu",
@@ -9768,6 +9984,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "divider",
+      "type": "((row: Row, previous: Row | null) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A heading between rows: asked for every row with the row before it (`null` for the first), in the order drawn.\nWhatever it gives back, other than `null`, stands over that row across all columns. It is not a row of the data:\nnot chosen, not counted, and the keyboard passes it."
     },
     {
       "name": "emptyState",
@@ -9953,10 +10176,10 @@
     },
     {
       "name": "rowHeight",
-      "type": "number",
+      "type": "DataTableRowHeight",
       "required": false,
       "defaultValue": null,
-      "description": "Height of every row in px, empty slots included. Content taller than it still makes its row grow."
+      "description": "Height of every row in px, empty slots included. Content taller than it still makes its row grow. An object goes\nby the width of the table's own container; a server and the first draw use `base`."
     },
     {
       "name": "rowId",
@@ -10117,6 +10340,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A quiet line under the value. `\"\"` or `null` keeps the line's height for a hint to come; left out, there is none."
     },
     {
       "name": "label",
@@ -10395,6 +10625,85 @@
     },
     {
       "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ImagePreview": [
+    {
+      "name": "alt",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the picture shows."
+    },
+    {
+      "name": "checkered",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A two-tone check under the picture, so that its transparent parts are seen as such."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "failedLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown when the picture cannot be loaded."
+    },
+    {
+      "name": "loadingLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Said while the picture loads."
+    },
+    {
+      "name": "maxHeight",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": "192",
+      "description": "The height of the box, a number of pixels or any CSS length. It is the same while loading, loaded and failed; a\nlarger picture is fitted inside and a smaller one is not enlarged."
+    },
+    {
+      "name": "onOpen",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A press on a loaded picture, as to open it in an `ImageLightbox`."
+    },
+    {
+      "name": "onRemove",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draws a remove button at the top right (top left in right-to-left)."
+    },
+    {
+      "name": "openLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Open image",
+      "description": "Name of that press; the `alt` follows it."
+    },
+    {
+      "name": "removeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Remove image",
+      "description": "Name of that button."
+    },
+    {
+      "name": "src",
       "type": "string",
       "required": true,
       "defaultValue": null,
@@ -11377,13 +11686,29 @@
       "description": ""
     }
   ],
+  "PageHeaderMenu": [
+    {
+      "name": "actions",
+      "type": "PageHeaderAction[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "PageHeader": [
     {
       "name": "actions",
-      "type": "ReactNode",
+      "type": "ReactNode | PageHeaderAction[]",
       "required": false,
       "defaultValue": null,
-      "description": ""
+      "description": "A node, placed as it is; or a list of actions, which the header lays out by its own width: all of them as\nbuttons when wide, the `primary` ones and a \"More\" menu of the rest when narrow."
     },
     {
       "name": "className",
@@ -11405,6 +11730,13 @@
       "required": false,
       "defaultValue": null,
       "description": "A mark before the title: an icon, a brand mark or an avatar, up to 28px."
+    },
+    {
+      "name": "moreLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "More",
+      "description": "Name of the menu button of a narrow header."
     },
     {
       "name": "title",
@@ -11855,6 +12187,13 @@
       "description": ""
     },
     {
+      "name": "hrefFor",
+      "type": "((id: string) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The address of each link, for a host whose router lives in the hash. A plain press then scrolls to the section\nitself and leaves the address alone; a press with a modifier still opens this address elsewhere."
+    },
+    {
       "name": "items",
       "type": "SectionNavItem[]",
       "required": true,
@@ -11874,6 +12213,13 @@
       "required": false,
       "defaultValue": "112",
       "description": "Offset in px for a fixed header, used when scrolling and when spying."
+    },
+    {
+      "name": "onNavigate",
+      "type": "((id: string, event: MouseEvent<HTMLAnchorElement, MouseEvent>) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A plain press on an item. `event.preventDefault()` takes the jump over: nothing else is done."
     }
   ],
   "SessionItem": [
@@ -12687,6 +13033,13 @@
       "description": "Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red."
     },
     {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unit after the value, smaller and quieter."
+    },
+    {
       "name": "value",
       "type": "ReactNode",
       "required": true,
@@ -12702,10 +13055,10 @@
     },
     {
       "name": "wrapSubtext",
-      "type": "boolean",
+      "type": "boolean | 2",
       "required": false,
       "defaultValue": null,
-      "description": "Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis."
+      "description": "Let the sub-line wrap under compact density, where it is otherwise one line with an ellipsis. `2` also keeps the\nroom of two lines, with or without a `subtext`, so the card holds its height."
     }
   ],
   "StatusIsland": [
@@ -12974,11 +13327,25 @@
       "description": "The pill's word (\"Engine\", \"TTFT\"). Keep it to one or two words."
     },
     {
+      "name": "surface",
+      "type": "\"plain\" | \"floating\"",
+      "required": false,
+      "defaultValue": "plain",
+      "description": "\"floating\": on its own ground with an edge, for a pill that lies over content."
+    },
+    {
       "name": "tone",
       "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "required": false,
       "defaultValue": "neutral",
       "description": ""
+    },
+    {
+      "name": "toneValue",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The value takes the tone's colour too, for a reading that must be seen (an overload)."
     },
     {
       "name": "value",
@@ -13752,6 +14119,13 @@
       "description": "Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>)."
     },
     {
+      "name": "disabledReason",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why the button is off. With it the button is `aria-disabled` instead of `disabled`: it stays in the Tab order,\ndoes nothing when pressed, and says why on hover, on focus, on a tap and to a screen reader. Leave it out (or\n`undefined`) for a button that works."
+    },
+    {
       "name": "loading",
       "type": "boolean",
       "required": false,
@@ -14260,7 +14634,7 @@
     },
     {
       "name": "status",
-      "type": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\"",
+      "type": "\"info\" | \"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\"",
       "required": false,
       "defaultValue": "neutral",
       "description": ""
@@ -14310,6 +14684,15 @@
       "required": true,
       "defaultValue": null,
       "description": "Option name."
+    }
+  ],
+  "CollapsibleTrigger": [
+    {
+      "name": "variant",
+      "type": "\"line\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`line` is the quiet form: small words and a chevron that turns. With `asChild` it gives the look and no chevron."
     }
   ],
   "ColumnChart": [
@@ -15162,6 +15545,13 @@
       "description": "Debounce (ms) before `onSearch` fires."
     },
     {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`md` 36px, `sm` 28px, as on `Picker`."
+    },
+    {
       "name": "value",
       "type": "string",
       "required": true,
@@ -15441,6 +15831,29 @@
       "required": false,
       "defaultValue": null,
       "description": "Accessible name for the built-in close button. The library ships no\ncopy of its own; the English default only keeps it usable untranslated."
+    }
+  ],
+  "Reason": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tip",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "BarChart": [
@@ -15800,10 +16213,10 @@
     },
     {
       "name": "size",
-      "type": "\"default\" | \"inline\" | \"compact\"",
+      "type": "\"default\" | \"line\" | \"inline\" | \"compact\"",
       "required": false,
       "defaultValue": "default",
-      "description": "`default` stands in for a section of a page; `compact` fits a small card, left aligned; `inline` is one\nquiet message for a pane."
+      "description": "`default` stands in for a section of a page; `compact` fits a small card, left aligned; `inline` is one\nquiet message for a pane; `line` is one line of small words at the start edge, with no icon unless given."
     },
     {
       "name": "title",
@@ -15888,7 +16301,7 @@
     },
     {
       "name": "layout",
-      "type": "\"row\" | \"stacked\" | \"check\"",
+      "type": "\"stacked\" | \"row\" | \"check\"",
       "required": false,
       "defaultValue": "stacked",
       "description": "`stacked`: label over control. `row`: control at the far end (a Switch). `check`: control first (a Checkbox)."
@@ -16319,6 +16732,27 @@
     }
   ],
   "IconButton": [
+    {
+      "name": "badge",
+      "type": "number | boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A dot at the top corner for `true`, or a count (\"9+\" past nine). `false` and `0` show nothing."
+    },
+    {
+      "name": "badgeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the badge means, to a screen reader."
+    },
+    {
+      "name": "disabledReason",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why the button is off. As on `Button`: `aria-disabled`, still focusable, and it says why."
+    },
     {
       "name": "icon",
       "type": "ReactNode",
@@ -18121,7 +18555,7 @@
       "type": "ModalLayer",
       "required": false,
       "defaultValue": null,
-      "description": "Puts the window on another library's stack of layers, for one that opens over that library's dialog."
+      "description": "Its place on the stack of a `Dialog` it may open over. Without one the window finds out itself."
     },
     {
       "name": "mark",
@@ -18206,6 +18640,22 @@
       "required": false,
       "defaultValue": "50",
       "description": ""
+    }
+  ],
+  "OverDialog": [
+    {
+      "name": "focus",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Puts the focus where the window wants it, once the layer is up."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The window's name, where it has no heading of its own to give."
     }
   ],
   "MotionNumber": [
@@ -18317,6 +18767,13 @@
       "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row."
     },
     {
+      "name": "foldLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Names the arrow of a folder that is a link."
+    },
+    {
       "name": "hiddenLabel",
       "type": "((count: number) => string)",
       "required": false,
@@ -18342,7 +18799,7 @@
       "type": "(NavItemProps & { key?: string; })[]",
       "required": false,
       "defaultValue": null,
-      "description": "Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in\nsight. In a rail they open beside it."
+      "description": "Rows inside this one. It then folds (`open`), with a chevron at its end; shut, a row that is `active` stays in\nsight. In a rail they open beside it. With `href` the row itself is the link (it opens the folder on its way) and\nthe arrow at its end is a button of its own."
     },
     {
       "name": "itemsFooter",
@@ -18363,7 +18820,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Button-mode click handler. Ignored when `href` is set."
+      "description": "On a press, with `href` too (to shut a drawer, to note the place): the link is followed after it."
     },
     {
       "name": "onOpenChange",
@@ -18930,10 +19387,10 @@
     },
     {
       "name": "onChange",
-      "type": "((value: string) => void) | ((value: string[]) => void)",
+      "type": "((value: string) => void) | ((value: string[], change: PickerChange) => void)",
       "required": true,
       "defaultValue": null,
-      "description": ""
+      "description": "The next values, and what was done to get them."
     },
     {
       "name": "onLoadMore",
@@ -19190,6 +19647,29 @@
       "required": false,
       "defaultValue": null,
       "description": "Where the panel is drawn instead of `<body>`: a shadow root, a fullscreen element."
+    }
+  ],
+  "reasontip": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tip",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "ScrollFade": [
@@ -20271,7 +20751,7 @@
     },
     {
       "name": "onChange",
-      "type": "(value: string[]) => void",
+      "type": "(value: string[], change: PickerChange) => void",
       "required": true,
       "defaultValue": null,
       "description": ""

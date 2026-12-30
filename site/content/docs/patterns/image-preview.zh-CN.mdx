@@ -1,0 +1,21 @@
+import { ImagePreview } from "yunui/patterns";
+
+放在独立框里的一张图片，用于表单中的附件或已选图片。正文内容里的图片请用 [`ContentImage`](/docs/content/content-image)。
+
+## 导入
+
+```tsx
+import { ImagePreview } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+加载中、已加载和失败时，框的高度都是 `maxHeight`，下方内容不会移动。`checkered` 让透明部分看得出来，`onRemove` 显示移除按钮（用 `removeLabel` 命名），`onOpen` 响应对已加载图片的点击，例如打开 [`ImageLightbox`](/docs/content/image-lightbox)。
+
+<ComponentPreview title="ImagePreview">
+  <ImagePreviewDemo />
+</ComponentPreview>
+
+## 属性
+
+<PropsTable name="ImagePreview" />

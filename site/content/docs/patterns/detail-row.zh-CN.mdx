@@ -22,6 +22,17 @@ import { DetailRow, DetailList, Figure } from "@yuhuanowo/yunui/patterns";
   <DetailListDemo />
 </ComponentPreview>
 
+## 带提示的 Figure
+
+`hint` 是数值下方的一行小字。传 `""` 或 `null` 会保留行高等待内容；不传则没有这一行。
+
+<ComponentPreview title="带提示的 Figure">
+  <div className="flex gap-6">
+    <Figure label="Decode" value="80.4" unit="tok/s" hint="Last reply" />
+    <Figure label="Prefill" value="412" unit="tok/s" hint="" />
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 ### DetailRow

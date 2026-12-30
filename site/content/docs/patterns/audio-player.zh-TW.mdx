@@ -44,6 +44,14 @@ const player = useRef<AudioPlayerHandle>(null);
 <button onClick={() => player.current?.seek(segment.start)}>{segment.text}</button>
 ```
 
+## 自訂操作
+
+`actions` 把你的按鈕放在下載按鈕旁，是一個 `MediaAction` 清單（與 `ImageLightbox` 使用同一型別）。
+
+<ComponentPreview title="Actions">
+  <AudioActionsDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="AudioPlayer" />

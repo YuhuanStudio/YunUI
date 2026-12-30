@@ -55,6 +55,23 @@ import { PageHeader } from "@yuhuanowo/yunui/patterns";
   <PageMarkDemo />
 </ComponentPreview>
 
+## 以清单给出操作
+
+把 `actions` 写成 `{ key, label, icon, onSelect, href, primary, danger, disabled, reason }` 的清单，页头会按自身宽度用 CSS 排列：宽时全部是按钮；窄时只留 `primary`，与标题同一行，其余收进“更多”菜单（`moreLabel`）。带 `reason` 的操作会停用，并说明原因。
+
+<ComponentPreview title="以清单给出操作">
+  <div className="w-full max-w-xl">
+    <PageHeader
+      title="Projects"
+      actions={[
+        { key: "new", label: "New project", primary: true, href: "#new" },
+        { key: "import", label: "Import", href: "#import" },
+        { key: "export", label: "Export", reason: "Nothing to export yet" },
+      ]}
+    />
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="PageHeader" />

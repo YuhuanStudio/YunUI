@@ -178,11 +178,22 @@ export interface PickerSingleProps extends PickerBaseProps {
     split?: undefined;
 }
 
+/**
+ * What one `onChange` of a `multiple` picker did. `index` is the place in the list: where it was added, or where it was
+ * before it left, so a host can tell two equal values apart. `remove-all` is a row pressed under `allowRepeat` that
+ * held the value more than once (`index` is the first); `paste` is several typed or pasted values at once.
+ */
+export type PickerChange =
+    | { type: "add" | "remove" | "remove-all"; id: string; index: number }
+    | { type: "paste"; ids: string[]; index: number }
+    | { type: "clear" };
+
 export interface PickerMultipleProps extends PickerBaseProps {
     /** Several values: chips in the field, and the panel stays open. */
     multiple: true;
     value: string[];
-    onChange: (value: string[]) => void;
+    /** The next values, and what was done to get them. */
+    onChange: (value: string[], change: PickerChange) => void;
     /** Largest number of values. */
     max?: number;
     /**
@@ -392,18 +403,23 @@ function ListPicker(props: PickerProps) {
         && (typeof allowCustom !== "function" || allowCustom(typed));
     const typedWrong = custom && props.validate ? props.validate(typed) || "" : "";
 
-    const emit = (next: string[]) => {
-        if (props.multiple) props.onChange(next);
+    const emit = (next: string[], change: PickerChange) => {
+        if (props.multiple) props.onChange(next, change);
         else props.onChange(next[0] ?? "");
     };
+    const add = (value: string) => emit([...values, value], { type: "add", id: value, index: values.length });
+    const removeAt = (index: number) => emit(values.filter((_, i) => i !== index), { type: "remove", id: values[index], index });
+    const clearAll = () => emit([], { type: "clear" });
     const pick = (value: string) => {
         const option = byValue.get(value);
         if (option && blocked(option)) return;
         if (!multiple) {
-            emit([value]);
+            emit([value], { type: "add", id: value, index: 0 });
             close();
-        } else if (selected.has(value)) emit(values.filter((v) => v !== value));
-        else if (!atMax) emit([...values, value]);
+        } else if (selected.has(value)) {
+            const next = values.filter((v) => v !== value);
+            emit(next, { type: values.length - next.length > 1 ? "remove-all" : "remove", id: value, index: values.indexOf(value) });
+        } else if (!atMax) add(value);
     };
 
     // A list without a search box starts on the current value, as a native select does. With one, nothing is
@@ -467,7 +483,7 @@ function ListPicker(props: PickerProps) {
                 if ((!showSearch || !query) && enabled[cursor]) { e.preventDefault(); pick(enabled[cursor].value); }
                 return;
             case "Backspace":
-                if (multiple && showSearch && !query && values.length) emit(values.slice(0, -1));
+                if (multiple && showSearch && !query && values.length) removeAt(values.length - 1);
                 return;
             case "Tab":
                 // The panel is portalled: with nothing of its own to go to, Tab goes on from the trigger.
@@ -495,7 +511,7 @@ function ListPicker(props: PickerProps) {
                 return (typeof allowCustom === "function" && !allowCustom(value) && L.notAllowed) || props.validate?.(value);
             },
         });
-        if (taken.added.length) emit([...values, ...taken.added]);
+        if (taken.added.length) emit([...values, ...taken.added], { type: "paste", ids: taken.added, index: values.length });
         setQuery(taken.rest);
         setRefused(taken.refused);
     };
@@ -519,7 +535,7 @@ function ListPicker(props: PickerProps) {
 
     // One identity each for the life of the picker: with new ones per render no row could skip a redraw,
     // and every arrow press drew the whole list again.
-    const addAgain = (value: string) => { if (!atMax) emit([...values, value]); };
+    const addAgain = (value: string) => { if (!atMax) add(value); };
     const latest = useRef({ pick, onTogglePin, addAgain });
     useLayoutEffect(() => { latest.current = { pick, onTogglePin, addAgain }; });
     const addRow = useCallback((value: string) => latest.current.addAgain(value), []);
@@ -622,7 +638,7 @@ function ListPicker(props: PickerProps) {
                                     disabled={disabled}
                                     wrong={!o && props.validate?.(value)}
                                     removeLabel={L.removeChip(nth ? `${label} (${nth + 1})` : label)}
-                                    onRemove={() => emit(values.filter((v, i) => (allowRepeat ? i !== index : v !== value)))}
+                                    onRemove={() => (allowRepeat ? removeAt(index) : emit(values.filter((v) => v !== value), { type: "remove", id: value, index }))}
                                     // as wide as its words; only a long one gives way and is cut
                                     className={label.length > 10 ? "min-w-24 shrink" : "shrink-0"}
                                 />
@@ -636,7 +652,7 @@ function ListPicker(props: PickerProps) {
                     </span>
                     {/* The open panel has its own Clear. Hidden, not removed, so the chips do not move. */}
                     {clearable && values.length > 0 && (
-                        <IconAction label={L.clearAll} disabled={disabled} className={cn(isOpen && "invisible")} onClick={(e) => { e.stopPropagation(); emit([]); }}>
+                        <IconAction label={L.clearAll} disabled={disabled} className={cn(isOpen && "invisible")} onClick={(e) => { e.stopPropagation(); clearAll(); }}>
                             <X size={13} aria-hidden />
                         </IconAction>
                     )}
@@ -676,7 +692,7 @@ function ListPicker(props: PickerProps) {
                         </Suspense>
                     ) : null}
                     {canClear && !disabled && (
-                        <IconAction label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <IconAction label={L.clear} onClick={() => { clearAll(); triggerRef.current?.focus(); }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
                             <X size={13} aria-hidden />
                         </IconAction>
                     )}
@@ -797,7 +813,7 @@ function ListPicker(props: PickerProps) {
                             <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>
                             {atMax && <span className="truncate">{L.maxReached}</span>}
                             {values.length > 0 && (
-                                <TextAction onClick={() => emit([])} className="ml-auto">{L.clear}</TextAction>
+                                <TextAction onClick={clearAll} className="ml-auto">{L.clear}</TextAction>
                             )}
                         </div>
                     )}

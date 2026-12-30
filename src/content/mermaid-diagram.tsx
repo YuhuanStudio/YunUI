@@ -1,5 +1,6 @@
 "use client";
 
+import { useHtml } from "../lib/use-html";
 import * as React from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../lib/cn";
@@ -16,6 +17,11 @@ export interface MermaidDiagramProps {
   className?: string;
   /** Click the diagram to open a full-screen zoomable view. @defaultValue true */
   enableZoom?: boolean;
+  /**
+   * What the drawing shows, in words. The drawing is then an image of that name; the zoom button and the viewer are
+   * named after it too.
+   */
+  label?: string;
   /** The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn. */
   intrinsicSize?: { width: number; height: number };
 }
@@ -119,9 +125,11 @@ export function MermaidDiagram({
   className,
   enableZoom = true,
   intrinsicSize,
+  label,
 }: MermaidDiagramProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>("");
+  const drawing = useHtml(svg);
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const pageDark = useContentDarkMode();
@@ -321,22 +329,24 @@ export function MermaidDiagram({
             }
           } : undefined}
           role={enableZoom ? "button" : undefined}
-          aria-label={enableZoom ? t("zoomDiagram", "Zoom diagram") : undefined}
+          aria-label={enableZoom ? `${t("zoomDiagram", "Zoom diagram")}${label ? `: ${label}` : ""}` : undefined}
           tabIndex={enableZoom ? 0 : undefined}
         >
-          <div className="[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" style={{ minWidth: least }} dangerouslySetInnerHTML={{ __html: svg }} />
+          <div role={label ? "img" : undefined} aria-label={label || undefined} className="[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" style={{ minWidth: least }} dangerouslySetInnerHTML={drawing} />
         </ScrollFade>
       </div>
       {enableZoom && (
-        <ImageLightbox isOpen={zoomOpen} onClose={() => setZoomOpen(false)}>
+        <ImageLightbox isOpen={zoomOpen} onClose={() => setZoomOpen(false)} label={label}>
           {/* Theme-matched panel so a light-theme diagram (dark strokes) stays
               readable on the lightbox's dark backdrop, and vice-versa. */}
           <div className="bg-card rounded-2xl p-6 shadow-overlay border border-border w-[86vw] max-w-[1100px]">
             <ScrollFade axis="x">
               <div
+                role={label ? "img" : undefined}
+                aria-label={label || undefined}
                 className="[&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh] [&_svg]:min-w-(--least)"
                 style={{ ["--least" as string]: `${least ?? 0}px` }}
-                dangerouslySetInnerHTML={{ __html: svg }}
+                dangerouslySetInnerHTML={drawing}
               />
             </ScrollFade>
           </div>

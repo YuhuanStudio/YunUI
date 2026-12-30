@@ -44,6 +44,14 @@ const player = useRef<AudioPlayerHandle>(null);
 <button onClick={() => player.current?.seek(segment.start)}>{segment.text}</button>
 ```
 
+## Your own actions
+
+`actions` puts your buttons beside the download, as a list of `MediaAction` (the same type `ImageLightbox` takes).
+
+<ComponentPreview title="Actions">
+  <AudioActionsDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="AudioPlayer" />

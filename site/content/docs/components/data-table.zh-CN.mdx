@@ -78,6 +78,22 @@ const columns: DataTableColumn<Account>[] = [
 
 默认横向滚动。设 `responsive` 后，768px 以下每行变成一个有名称的小区块，本身没有边框。`card` 决定某列放在哪里：`title`（默认第一列）、`aside`（首行末尾，适合状态）、`line`（独占一行）、`meta`（一行弱化的信息）、`field`（左标签右值，默认）或 `none`。`cardCell` 给出卡片上的说法，例如“6 个席位”。
 
+## 就地编辑与行间标题
+
+设了 `edit` 的列可以直接在行里改值：双击单元格，或聚焦后按 Enter。按 Enter 或离开输入框即提交，Escape 放弃。`validate` 不通过或 Promise 被拒绝时，输入框保持打开并说明原因。`divider` 在一组行的开头放一个标题；它不是记录，不能选取，也不计数。`rowHeight` 可以是 `{ base, sm, md, lg }`，按表格自身的宽度取值。
+
+<ComponentPreview title="在表格里改席位">
+  <DataTableEditDemo />
+</ComponentPreview>
+
+## 自己的工具条与多个表格
+
+向下滚动时，表格自带的选取工具条停在顶部；`--yunui-dt-bar-top` 用来避开固定页头，`--yunui-dt-bar-bg` 设置它的底色（默认是页面底色）。设 `bulkBar="none"` 后表格不再画工具条：由你持有 `selected`，自己画一个，例如带 `selection` 的 `ActionBar`。`columnGroup` 相同的表格，`id` 相同的列使用同一宽度。
+
+<ComponentPreview title="两个表格共用一份选取">
+  <DataTableSharedBarDemo />
+</ComponentPreview>
+
 ## 分隔线
 
 行之间没有线，靠指针下的底色区分。密集的数字容易连成一片时，传 `lines`。
@@ -99,6 +115,11 @@ const columns: DataTableColumn<Account>[] = [
     { name: "selectable", type: "boolean | (row) => boolean", defaultValue: "false", description: "可否选取。" },
     { name: "selected / defaultSelected / onSelectedChange", type: "string[]", description: "已选行的 id。" },
     { name: "bulkActions", type: "DataTableAction[]", description: "id、label、icon、disabled、destructive、onSelect(ids, clear)。" },
+    { name: "bulkBar", type: '"own" | "none"', defaultValue: '"own"', description: "选取工具条由谁来画。" },
+    { name: "divider", type: "(row, previous) => ReactNode | null", description: "行间的标题。" },
+    { name: "rowHeight", type: "number | { base, sm?, md?, lg? }", defaultValue: "40", description: "行高（px）。" },
+    { name: "columnGroup", type: "string", description: "同名的表格共享列宽。" },
+    { name: "column.edit", type: "{ value, onCommit, type?, validate?, label? }", description: "单元格可就地修改。" },
     { name: "activeRow / lines", type: "string / boolean", description: "当前打开的行（以左侧短线标示）；行间细线。" },
     { name: "filters / filter / onFilterChange", type: "DataTableFilter<Row>[]", description: "带圆点与数量的筛选标签。match 决定保留哪些行；省略则由宿主筛选。" },
     { name: "hiddenColumns、pinnedColumns、columnWidths", type: "string[] / Record", description: "列的排布，各有默认值与变更回调。" },

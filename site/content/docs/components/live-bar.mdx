@@ -18,6 +18,16 @@ import { LiveBar } from "@yuhuanowo/yunui";
 
 Follows `SegmentedBar`: the same pill track, the same tone roles (`accent`, `success`, `warning`, `error`, `info`, `neutral`) and an 8 px default thickness. The eased glide uses a 60 ms time constant and is skipped under `prefers-reduced-motion`. The console's own version used a `--bg-elevated` track and a 4 px bar; those were dropped.
 
+## Legend
+
+`legend` lists each named part under the bar with a swatch of its own fill and its share. `formatValue` writes the share another way.
+
+<ComponentPreview title="Legend">
+  <div className="w-full max-w-md">
+    <LiveBar label="Prompt" legend live={0.3} liveLabel="Computed" fixed={[{ fraction: 0.5, label: "Cached", tone: "success" }]} />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="LiveBar" />

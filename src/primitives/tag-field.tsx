@@ -1,5 +1,6 @@
 "use client";
 
+import type { PickerChange } from "./picker";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -53,7 +54,7 @@ export function TagReasons({ id, refused }: { id: string; refused: Refused[] }) 
 
 export interface TagFieldProps {
     value: string[];
-    onChange: (value: string[]) => void;
+    onChange: (value: string[], change: PickerChange) => void;
     validate?: TagCheck;
     split?: RegExp | false;
     allow: (text: string) => boolean;
@@ -86,7 +87,7 @@ export function TagField({ value: values, onChange, validate, split = FREE_SPLIT
 
     const add = (from: string) => {
         const taken = takeTags(from, { values, split, validate: check, max, full: labels.maxReached });
-        if (taken.added.length) onChange([...values, ...taken.added]);
+        if (taken.added.length) onChange([...values, ...taken.added], taken.added.length === 1 ? { type: "add", id: taken.added[0], index: values.length } : { type: "paste", ids: taken.added, index: values.length });
         setText(taken.rest);
         setRefused(taken.refused);
     };
@@ -101,7 +102,7 @@ export function TagField({ value: values, onChange, validate, split = FREE_SPLIT
         if (e.key === "Enter" && text.trim()) {
             e.preventDefault();
             add(text);
-        } else if (e.key === "Backspace" && !text && values.length) onChange(values.slice(0, -1));
+        } else if (e.key === "Backspace" && !text && values.length) onChange(values.slice(0, -1), { type: "remove", id: values[values.length - 1], index: values.length - 1 });
     };
     const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
         const pasted = e.clipboardData.getData("text");
@@ -134,7 +135,7 @@ export function TagField({ value: values, onChange, validate, split = FREE_SPLIT
                         disabled={disabled}
                         wrong={check(tag)}
                         removeLabel={labels.removeChip(tag)}
-                        onRemove={() => { onChange(values.filter((_, i) => i !== index)); input.current?.focus(); }}
+                        onRemove={() => { onChange(values.filter((_, i) => i !== index), { type: "remove", id: values[index], index }); input.current?.focus(); }}
                         className="max-w-full min-w-0"
                     />
                 ))}
@@ -167,7 +168,7 @@ export function TagField({ value: values, onChange, validate, split = FREE_SPLIT
                     className={cn("min-w-8 max-w-full flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground md:text-sm", size === "sm" ? "h-5 md:text-xs" : "h-6.5")}
                 />
                 {clearable && values.length > 0 && (
-                    <IconAction label={labels.clearAll} disabled={disabled} onClick={() => { onChange([]); setRefused([]); input.current?.focus(); }} className="absolute right-1.5 top-1">
+                    <IconAction label={labels.clearAll} disabled={disabled} onClick={() => { onChange([], { type: "clear" }); setRefused([]); input.current?.focus(); }} className="absolute right-1.5 top-1">
                         <X size={13} aria-hidden />
                     </IconAction>
                 )}

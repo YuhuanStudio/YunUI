@@ -1,0 +1,21 @@
+import { ImagePreview } from "yunui/patterns";
+
+One picture in a box of its own, as an attachment or a chosen image is shown in a form. For pictures inside written content use [`ContentImage`](/docs/content/content-image).
+
+## Import
+
+```tsx
+import { ImagePreview } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+The box is `maxHeight` tall while loading, loaded and failed, so nothing under it moves. `checkered` shows the transparent parts, `onRemove` draws a remove button (name it with `removeLabel`), and `onOpen` hears a press on the loaded picture, as to open an [`ImageLightbox`](/docs/content/image-lightbox).
+
+<ComponentPreview title="ImagePreview">
+  <ImagePreviewDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="ImagePreview" />

@@ -80,3 +80,5 @@ YunUI follows the reader's system setting for less motion. If your app has a swi
 `formatBytes(1_536_000)` is `1.5 MB`, in steps of 1000 as file managers count. For memory as macOS states it, pass `{ base: 1024 }`: `formatBytes(17_179_869_184, "en-US", { base: 1024 })` is `16 GB`.
 
 `formatDuration(ms, locale)` writes one short reading for a table or a detail panel: `40 ms`, `2.4 s`, `2m 5s`, `1h 6m`, in the locale's unit names.
+
+Both take `digits` for a fixed number of decimals, so a running figure keeps its width: `formatBytes(2_000_000, "en-US", { digits: 2 })` is `2.00 MB`; `formatDuration` uses it under a minute.

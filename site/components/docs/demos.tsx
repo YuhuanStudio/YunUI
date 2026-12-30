@@ -54,6 +54,8 @@ import {
   type SidebarSection,
   PageLayout,
   AudioPlayer,
+  ImagePreview,
+  SectionNav,
   MediaGallery,
   type MediaResult,
   SettingsShell,
@@ -2450,5 +2452,62 @@ export function ToolCallGroupDemo() {
       <ToolCall key="b" title="Read the 2.8 release project" status="success" duration="760ms" />
       <ToolCall key="c" title="Could not query migrations" status="error" reason="Timed out after 5s" onRetry={() => {}} />
     </ToolCallGroup>
+  );
+}
+
+export function ImagePreviewDemo() {
+  const [gone, setGone] = useState(false);
+  const [open, setOpen] = useState(false);
+  // a ring with nothing around or inside it, so the check shows through
+  const src = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><circle cx='80' cy='60' r='40' fill='none' stroke='#71717a' stroke-width='18'/></svg>");
+  return (
+    <div className="flex w-full max-w-md flex-wrap gap-3">
+      <div className="w-48">
+        {gone ? <Button variant="outline" size="sm" onClick={() => setGone(false)}>Restore</Button> : (
+          <ImagePreview src={src} alt="Ring" maxHeight={144} checkered onOpen={() => setOpen(true)} onRemove={() => setGone(true)} />
+        )}
+      </div>
+      <div className="w-48"><ImagePreview src="/__missing__.png" alt="Missing" maxHeight={144} /></div>
+      <ImageLightbox src={src} alt="Ring" isOpen={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+}
+
+export function ToolCallRoundDemo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-1">
+      <ToolCallGroup round="Round 1" usage="1.2k tokens" autoCollapse={false}>
+        <ToolCall key="a" title="Searched issues in acme/web" status="success" />
+        <ToolCall key="b" title="Read the 2.8 release project" status="success" />
+      </ToolCallGroup>
+      <ToolCallGroup round="Round 2" usage="860 tokens" defaultOpen>
+        <ToolCall key="c" title="Querying pending migrations" status="running" />
+      </ToolCallGroup>
+    </div>
+  );
+}
+
+export function SectionNavLevelsDemo() {
+  return (
+    <div className="w-56">
+      <SectionNav
+        label="Contents"
+        hrefFor={(id) => `#${id}`}
+        items={[
+          { id: "levels-models", label: "Models" },
+          { id: "levels-open", label: "Open weights", level: 1 },
+          { id: "levels-closed", label: "Hosted", level: 1 },
+          { id: "levels-tools", label: "Tooling" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function AudioActionsDemo() {
+  return (
+    <div className="w-80">
+      <AudioPlayer src={SAMPLE_AUDIO} downloadName="sample-tone.wav" actions={[{ key: "again", label: "Use again", icon: <RefreshCw />, onSelect: () => {} }]} />
+    </div>
   );
 }

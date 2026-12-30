@@ -39,6 +39,17 @@ import { Coins } from "lucide-react";
 
 Under compact density the sub-line stays on one line so that tiles keep one height. `wrapSubtext` lets it wrap where the whole reading matters more.
 
+## Unit, attributes and a steady height
+
+`unit` is set smaller after the value. `wrapSubtext={2}` keeps the room of two lines, so a sub line that grows moves nothing. `id`, `title`, `data-*` and `aria-*` go to the card.
+
+<ComponentPreview title="Unit">
+  <div className="grid w-full max-w-md grid-cols-2 gap-3">
+    <StatCard label="Decode" value={80.4} unit="tok/s" wrapSubtext={2} subtext="Steady" />
+    <StatCard label="Memory" value="12.4" unit="GB" wrapSubtext={2} />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="StatCard" />

@@ -66,6 +66,15 @@ Pass `items` instead of `src` to page through several images and videos. Previou
   <LightboxLoadDemo />
 </ComponentPreview>
 
+## File name and actions
+
+`downloadName` names the saved file (an item's own wins). `actions` also takes a list of `MediaAction`, the same as `AudioPlayer`: each has `key`, `label`, `icon` and either `onSelect` or `href`.
+
+```tsx
+<ImageLightbox src={url} isOpen={open} onClose={close} downloadName="chart.png"
+  actions={[{ key: "reuse", label: "Use again", icon: <RefreshCw />, onSelect: reuse }]} />
+```
+
 ## Props
 
 <PropsTable name="ImageLightbox" />

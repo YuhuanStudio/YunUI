@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Badge, Button, DropdownMenuItem, DropdownMenuSeparator, Pagination, Segmented } from "yunui";
-import { DataTable, TagList, type DataTableColumn, type DataTableFilter } from "yunui/patterns";
+import { ActionBar, DataTable, TagList, type DataTableColumn, type DataTableFilter } from "yunui/patterns";
 
 interface Account {
   id: string;
@@ -176,6 +176,65 @@ export function DataTableLargeDemo() {
   return (
     <div className={column}>
       <DataTable label="A thousand accounts" columns={columns} rows={rows} rowLabel={(row) => row.name} selectable maxHeight={320} />
+    </div>
+  );
+}
+
+export function DataTableEditDemo() {
+  const [rows, setRows] = useState(() => [...ACCOUNTS.slice(0, 6)].sort((a, b) => a.status.localeCompare(b.status)));
+  const seats: DataTableColumn<Account> = {
+    ...columns[3],
+    edit: {
+      value: (row) => String(row.seats),
+      type: "number",
+      validate: (next) => (Number(next) >= 1 ? null : "At least one seat"),
+      onCommit: (row, next) => setRows((now) => now.map((r) => (r.id === row.id ? { ...r, seats: Number(next) } : r))),
+    },
+  };
+  return (
+    <div className={column}>
+      <DataTable
+        label="Seats by status"
+        columns={[columns[0], seats, columns[5]]}
+        rows={rows}
+        rowLabel={(row) => row.name}
+        columnMenu={false}
+        rowHeight={{ base: 48, md: 40 }}
+        divider={(row, previous) => (row.status === previous?.status ? null : STATUS_WORDS[row.status][1])}
+      />
+    </div>
+  );
+}
+
+export function DataTableSharedBarDemo() {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const groups = [ACCOUNTS.slice(0, 3), ACCOUNTS.slice(3, 6)];
+  const shared: DataTableColumn<Account>[] = [
+    { id: "name", header: "Account", cell: (row) => row.name },
+    { id: "seats", header: "Seats", align: "right", cell: (row) => row.seats },
+    { id: "city", header: "City", cell: (row) => row.city },
+  ];
+  return (
+    <div className={column}>
+      {groups.map((rows, i) => (
+        <DataTable
+          key={i}
+          label={`Accounts, part ${i + 1}`}
+          columns={shared}
+          rows={rows}
+          rowLabel={(row) => row.name}
+          columnGroup="accounts-demo"
+          columnMenu={false}
+          selectable
+          bulkBar="none"
+          selected={chosen}
+          onSelectedChange={setChosen}
+        />
+      ))}
+      <ActionBar
+        selection={{ count: chosen.length, total: 6, onSelectAll: () => setChosen(groups.flat().map((row) => row.id)), onClear: () => setChosen([]) }}
+        actions={<Button type="button" size="sm" onClick={() => setChosen([])}>Export</Button>}
+      />
     </div>
   );
 }

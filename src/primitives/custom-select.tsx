@@ -27,6 +27,8 @@ interface CustomSelectProps {
     /** Show an in-dropdown search box that filters options by label/value. */
     searchable?: boolean;
     className?: string;
+    /** `md` 36px, `sm` 28px, as on `Picker`. @defaultValue "md" */
+    size?: "sm" | "md";
     /** Disable interaction and dim the control. */
     disabled?: boolean;
     /**

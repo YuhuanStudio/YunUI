@@ -1,15 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { watchSizes } from "./quiet-resize";
 
 type Box = { x: number; y: number; w: number; h: number } | null;
 type Pill = { read: () => Box; write: (box: Box, animate: boolean) => void };
 
-// One ResizeObserver for every pill on the page: it reports them together, so all boxes are read before any is written
-// and a page of them costs one layout, not one each.
+// Every pill on the page is reported together, so all boxes are read before any is written and a page of them costs one
+// layout, not one each.
 const pills = new WeakMap<Element, Set<Pill>>();
-let observer: ResizeObserver | undefined;
-let observerType: typeof ResizeObserver | undefined;
 
 function placeAll(entries: ResizeObserverEntry[]) {
     const jobs = entries.flatMap((entry) => Array.from(pills.get(entry.target) ?? [], (pill) => ({ pill, box: pill.read() })));
@@ -17,20 +16,15 @@ function placeAll(entries: ResizeObserverEntry[]) {
 }
 
 function watchSize(element: Element, pill: Pill) {
-    if (observerType !== ResizeObserver) {
-        observerType = ResizeObserver;
-        observer = new ResizeObserver(placeAll);
-    }
     let set = pills.get(element);
     if (!set) pills.set(element, (set = new Set()));
     set.add(pill);
-    const seen = observer!;
-    seen.observe(element);
+    const stop = watchSizes([element], placeAll);
     return () => {
         set.delete(pill);
         if (!set.size) {
             pills.delete(element);
-            seen.unobserve(element);
+            stop();
         }
     };
 }

@@ -29,7 +29,7 @@ describe("motion tokens (YunDesign timings)", () => {
     });
     it("gives buttons hover (+2%) and pressed (+4%) steps", () => {
         expect(css).toMatch(/\.btn:hover:not\(:disabled\):not\(:active\)[^}]*0\.02/);
-        expect(css).toMatch(/\.btn:active:not\(:disabled\)\s*\{[^}]*0\.04/);
+        expect(css).toMatch(/\.btn:active:not\(:disabled\)[^{}]*\{[^}]*0\.04/);
     });
     it("animates collapsible height and turns the mount fade off for reduced motion", () => {
         expect(css).toContain("@keyframes yunui-collapse-down");

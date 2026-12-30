@@ -2,6 +2,7 @@ import * as React from 'react';
 import { CodeBlockEditPayload } from './code.js';
 export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
 export { C as CalloutBlock, a as CalloutBlockProps, b as CalloutType, p as parseCalloutType } from './callout-block-CNi_lZgU.js';
+import { M as MediaAction } from './media-action-DorqQds0.js';
 export { C as CodeLine } from './code-block-CPEYKppD.js';
 
 interface MarkdownRendererProps {
@@ -89,6 +90,11 @@ interface MermaidDiagramProps {
     className?: string;
     /** Click the diagram to open a full-screen zoomable view. @defaultValue true */
     enableZoom?: boolean;
+    /**
+     * What the drawing shows, in words. The drawing is then an image of that name; the zoom button and the viewer are
+     * named after it too.
+     */
+    label?: string;
     /** The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn. */
     intrinsicSize?: {
         width: number;
@@ -100,7 +106,7 @@ interface MermaidDiagramProps {
  * library is loaded on demand the first time a diagram renders, so it never
  * ships in the initial bundle. Re-themes automatically for light/dark.
  */
-declare function MermaidDiagram({ chart, className, enableZoom, intrinsicSize, }: MermaidDiagramProps): React.JSX.Element;
+declare function MermaidDiagram({ chart, className, enableZoom, intrinsicSize, label, }: MermaidDiagramProps): React.JSX.Element;
 
 interface LightboxItem {
     src: string;
@@ -111,6 +117,8 @@ interface LightboxItem {
     poster?: string;
     /** Words under this item. */
     caption?: React.ReactNode;
+    /** The file name this item is saved under; wins over the viewer's `downloadName`. */
+    downloadName?: string;
 }
 interface ImageLightboxProps {
     /** A list to page through, instead of `src`: buttons, arrow keys and "2 of 5". */
@@ -122,9 +130,13 @@ interface ImageLightboxProps {
     onIndexChange?: (index: number) => void;
     /** What `src` is. @defaultValue "image" */
     type?: "image" | "video";
-    /** Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
+    /**
+     * Host buttons in the toolbar: a list of `MediaAction`, or your own nodes; a function gets the item on screen.
+     * Your own nodes stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
      */
-    actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
+    actions?: React.ReactNode | readonly MediaAction[] | ((item: LightboxItem, index: number) => React.ReactNode | readonly MediaAction[]);
+    /** The file name the download is saved under. @defaultValue the `alt`, else "image" or "video" */
+    downloadName?: string;
     /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
     src?: string;
     alt?: string;
@@ -155,7 +167,7 @@ interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-declare function ImageLightbox({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions, loadSrc, preload, download }: ImageLightboxProps): React.JSX.Element | null;
+declare function ImageLightbox({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions, loadSrc, preload, download, downloadName }: ImageLightboxProps): React.JSX.Element | null;
 
 interface ContentImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     /** Open a zoom/rotate/download lightbox on click or keyboard activation. @defaultValue true */
@@ -196,4 +208,4 @@ interface InlineCitationProps {
  */
 declare function InlineCitation({ label, title, meta, description, icon, onOpen, className, }: InlineCitationProps): React.JSX.Element;
 
-export { BlockMath, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, type LightboxItem, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps };
+export { BlockMath, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, type LightboxItem, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MediaAction, MermaidDiagram, type MermaidDiagramProps };

@@ -59,6 +59,17 @@ function Example() {
 
 `allowRepeat` 允许重复选择同一个模型，方便比较它在不同设置下的表现。已选的行会多一个“再加一个”按钮并显示数量；每个标签只移除一个，点击该行则全部移除。`value` 里同一个 id 会出现多次。按钮文案可用 `labels.addAnother` 翻译。
 
+## 发生了什么
+
+`onChange(ids, change)` 还会说明做了什么：`change.type` 为 `add`、`remove` 或 `remove-all`（带模型的 `id` 和它在列表中的 `index`），或 `clear`。开启 `allowRepeat` 时，用 `index` 让各项的设置保持对应。
+
+```tsx
+onChange={(ids, change) => {
+  setValue(ids);
+  if (change.type === "remove") setSettings((all) => all.filter((_, i) => i !== change.index));
+}}
+```
+
 ## 属性
 
 <PropsTable name="ModelMultiSelect" />

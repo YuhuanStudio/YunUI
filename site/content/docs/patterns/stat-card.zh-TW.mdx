@@ -39,6 +39,17 @@ import { Coins } from "lucide-react";
 
 緊湊密度下，副標固定一行，讓各張卡片等高。當完整讀數更重要時，用 `wrapSubtext` 讓它換行。
 
+## 單位、屬性與穩定高度
+
+`unit` 以較小字級接在數值後。`wrapSubtext={2}` 預留兩行，副行變長時版面不動。`id`、`title`、`data-*`、`aria-*` 會傳給卡片本身。
+
+<ComponentPreview title="單位">
+  <div className="grid w-full max-w-md grid-cols-2 gap-3">
+    <StatCard label="Decode" value={80.4} unit="tok/s" wrapSubtext={2} subtext="Steady" />
+    <StatCard label="Memory" value="12.4" unit="GB" wrapSubtext={2} />
+  </div>
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="StatCard" />

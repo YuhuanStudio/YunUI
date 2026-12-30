@@ -5,4 +5,4 @@ export {
     type ModelSelectFilter,
     type ModelSelectLabels,
 } from "./model-select";
-export { ModelMultiSelect, type ModelMultiSelectProps, type ModelMultiSelectLabels } from "./model-multi-select";
+export { ModelMultiSelect, type ModelMultiSelectProps, type ModelMultiSelectLabels, type ModelMultiSelectChange } from "./model-multi-select";

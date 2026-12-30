@@ -25,6 +25,12 @@ import { UnsavedBar, ActionBar } from "@yuhuanowo/yunui/patterns";
 
 下层的通用工具条，用于其他需要停在底部的内容，例如对选中项的操作：文字、状态圆点和按钮。
 
+传入 `selection={{ count, total, onSelectAll, onClear }}` 时，它会说明选了几项，在你的操作之前提供全选与清除，没有选中项时收起。它的 `labels` 与 `DataTable` 用同样的键。
+
+<ComponentPreview title="选取">
+  <ActionBarSelectionDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 行为
 
 - 收起时仍保留位置，出现和离开都不会让页面跳动。

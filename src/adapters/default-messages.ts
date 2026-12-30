@@ -1,7 +1,10 @@
 import type { TranslateFactory, TranslateFn } from "./context";
 
-/** English for the strings components read through `useT`, so a host without translations never shows a key. */
-const ENGLISH: Record<string, Record<string, string>> = {
+/**
+ * English for the strings components read through `useT`, by namespace, so a host without translations never shows a key.
+ * Exported as `yunuiMessages`: what a host has to translate, to copy from and to test its own messages against.
+ */
+export const ENGLISH: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     "common.select": {
         placeholder: "Select…",
         search: "Search…",
@@ -164,6 +167,24 @@ export const englishUseT: TranslateFactory = (namespace = "") => {
     }
     return translate;
 };
+
+/**
+ * The keys of `yunuiMessages` a host's messages do not have, as `namespace.key`; empty when all are there. `messages` may
+ * be nested (`{ common: { select: { search } } }`), flat (`{ "common.select.search": … }`) or a mix. A key that is
+ * missing shows in English without a word, so call this in a test: `expect(missingMessages(zhTW)).toEqual([])`.
+ */
+export function missingMessages(messages: object): string[] {
+    const has = new Set<string>();
+    const walk = (node: object, path: string) => {
+        for (const [key, value] of Object.entries(node)) {
+            const at = path ? `${path}.${key}` : key;
+            if (typeof value === "string") has.add(at);
+            else if (value && typeof value === "object") walk(value, at);
+        }
+    };
+    walk(messages, "");
+    return Object.entries(ENGLISH).flatMap(([namespace, words]) => Object.keys(words).map((key) => `${namespace}.${key}`)).filter((key) => !has.has(key));
+}
 
 /**
  * A host's translator that lacks a key hands the key back (i18next) or `namespace.key` (next-intl). Its users

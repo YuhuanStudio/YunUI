@@ -22,6 +22,17 @@ import { DetailRow, DetailList, Figure } from "@yuhuanowo/yunui/patterns";
   <DetailListDemo />
 </ComponentPreview>
 
+## Figure with a hint
+
+`hint` is a quiet line under the value. `""` or `null` keeps its height for one that comes later; left out, there is no line.
+
+<ComponentPreview title="Figure with a hint">
+  <div className="flex gap-6">
+    <Figure label="Decode" value="80.4" unit="tok/s" hint="Last reply" />
+    <Figure label="Prefill" value="412" unit="tok/s" hint="" />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 ### DetailRow

@@ -82,7 +82,7 @@ export function Steps({ steps, current = 0, orientation = "vertical", onStepChan
                 const inner = (
                     <>
                         <span aria-hidden="true" className="yunui-step-line" data-state={state} data-broken={step.optional && state === "upcoming" ? "" : undefined} style={{ "--step-fill": fill } as React.CSSProperties}>
-                            <span className="yunui-step-fill" />
+                            <span className="yunui-step-line-fill" />
                         </span>
                         <span className={cn("block min-w-0", tight && "sr-only")}>
                             <span aria-current={i === current ? "step" : undefined} className={cn("block text-ui font-medium leading-5", across ? "truncate" : "break-words", state === "upcoming" ? "text-muted-foreground" : state === "done" ? "text-soft" : "text-foreground")}>

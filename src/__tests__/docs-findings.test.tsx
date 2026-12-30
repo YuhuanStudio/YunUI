@@ -97,6 +97,10 @@ describe("StableHeight", () => {
     fireEvent.scroll(window);
     expect(box.style.minHeight).toBe("500px");
     contentBottom = 700;
+    // Safari scrolls the page itself while the panels change: that is not the reader
+    fireEvent.scroll(window);
+    expect(box.style.minHeight).toBe("500px");
+    fireEvent.wheel(window);
     fireEvent.scroll(window);
     expect(box.style.minHeight).toBe("");
   });

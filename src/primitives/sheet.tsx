@@ -8,6 +8,7 @@ import { cn } from "../lib/cn";
 import { ScrollFade } from "./scroll-fade";
 import { dialogClass, IconAction } from "./parts";
 import { bodyTopClass, footerClass, headerClass, scrimClass, subtitleClass, titleClass, underTitleClass, useLayerEscape } from "./modal/anatomy";
+import { useOverDialog } from "./modal/over-slot";
 
 interface SheetProps {
     /** Whether the sheet is open (controlled). */
@@ -73,6 +74,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
     const [scrolled, setScrolled] = useState(false);
     useLayerEscape(open, onClose, panelRef);
     useBodyScrollLock(open);
+    const Over = useOverDialog(open);
     // The trap below keeps Tab inside the drawer and gives the focus back to the opener on close.
     // Presence without a motion library: `present` keeps the portal alive while the
     // exit transition runs, `shown` drives the CSS transition (opacity / translate).
@@ -94,6 +96,66 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
 
     if (!mounted) return null;
 
+    const panel = (
+            <div
+                ref={panelRef}
+                data-state={shown && open ? "open" : "closed"}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                tabIndex={-1}
+                /* A floating, fully-rounded drawer (inset from the
+                   edges) — the dialog surface
+                   instead of a flat edge-to-edge white slab. */
+                className={cn(
+                    "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
+                    dialogClass,
+                    "flex flex-col overflow-hidden outline-none",
+                    "transition-[transform,opacity] motion-reduce:transition-none",
+                    shown && open
+                        ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
+                        : "translate-y-[110%] opacity-0 duration-(--dur-base) ease-(--ease-in) sm:translate-y-0 sm:translate-x-[110%]",
+                    mobileOnly && "lg:hidden",
+                    className,
+                )}
+                style={{ zIndex: 50 }}
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Grabber + header form the swipe-to-close handle on touch. */}
+                <div
+                    className="shrink-0 touch-none"
+                    onPointerDown={onDragStart}
+                    onPointerMove={onDragMove}
+                    onPointerUp={onDragEnd}
+                    onPointerCancel={onDragEnd}
+                >
+                    <div className="sm:hidden flex justify-center pt-2" aria-hidden="true" data-sheet-grabber>
+                        <span className="h-1 w-9 rounded-full bg-border" />
+                    </div>
+                    <div className={headerClass}>
+                        <div className="min-w-0 flex-1">
+                            {title && <h2 id={titleId} className={titleClass}>{title}</h2>}
+                            {description && <p className={subtitleClass}>{description}</p>}
+                        </div>
+                        <IconAction size="md" label={closeLabel ?? "Close"} onClick={onClose} className="-mr-1.5">
+                            <X aria-hidden />
+                        </IconAction>
+                    </div>
+                </div>
+                <ScrollFade
+                    className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!description), underTitleClass(scrolled))}
+                    onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+                >
+                    {children}
+                </ScrollFade>
+                {footer && (
+                    <div data-sheet-footer className={footerClass}>
+                        {footer}
+                    </div>
+                )}
+            </div>
+    );
+
     return createPortal(
         <>
             {present && (
@@ -102,7 +164,8 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                     <div
                         data-state={shown && open ? "open" : "closed"}
                         className={cn(
-                            "fixed inset-0 transition-opacity motion-reduce:transition-none",
+                            // a dialog under it takes the pointer from the rest of the page
+                            "pointer-events-auto fixed inset-0 transition-opacity motion-reduce:transition-none",
                             scrimClass,
                             shown && open ? "duration-(--dur-slow) ease-(--ease-out)" : "duration-(--dur-base) ease-(--ease-in)",
                             shown && open ? "opacity-100" : "opacity-0",
@@ -113,64 +176,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                         onClick={onClose}
                         aria-hidden="true"
                     />
-                    {/* Panel */}
-                    <div
-                        ref={panelRef}
-                        data-state={shown && open ? "open" : "closed"}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby={title ? titleId : undefined}
-                        tabIndex={-1}
-                        /* A floating, fully-rounded drawer (inset from the
-                           edges) — the dialog surface
-                           instead of a flat edge-to-edge white slab. */
-                        className={cn(
-                            "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
-                            dialogClass,
-                            "flex flex-col overflow-hidden outline-none",
-                            "transition-[transform,opacity] motion-reduce:transition-none",
-                            shown && open
-                                ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
-                                : "translate-y-[110%] opacity-0 duration-(--dur-base) ease-(--ease-in) sm:translate-y-0 sm:translate-x-[110%]",
-                            mobileOnly && "lg:hidden",
-                            className,
-                        )}
-                        style={{ zIndex: 50 }}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Grabber + header form the swipe-to-close handle on touch. */}
-                        <div
-                            className="shrink-0 touch-none"
-                            onPointerDown={onDragStart}
-                            onPointerMove={onDragMove}
-                            onPointerUp={onDragEnd}
-                            onPointerCancel={onDragEnd}
-                        >
-                            <div className="sm:hidden flex justify-center pt-2" aria-hidden="true" data-sheet-grabber>
-                                <span className="h-1 w-9 rounded-full bg-border" />
-                            </div>
-                            <div className={headerClass}>
-                                <div className="min-w-0 flex-1">
-                                    {title && <h2 id={titleId} className={titleClass}>{title}</h2>}
-                                    {description && <p className={subtitleClass}>{description}</p>}
-                                </div>
-                                <IconAction size="md" label={closeLabel ?? "Close"} onClick={onClose} className="-mr-1.5">
-                                    <X aria-hidden />
-                                </IconAction>
-                            </div>
-                        </div>
-                        <ScrollFade
-                            className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!description), underTitleClass(scrolled))}
-                            onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
-                        >
-                            {children}
-                        </ScrollFade>
-                        {footer && (
-                            <div data-sheet-footer className={footerClass}>
-                                {footer}
-                            </div>
-                        )}
-                    </div>
+                    {Over ? <Over title={title ?? closeLabel ?? ""} focus={() => panelRef.current?.focus()}>{panel}</Over> : panel}
                 </>
             )}
         </>,

@@ -126,11 +126,13 @@ export interface FigureProps {
     value: ReactNode;
     /** Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned. */
     unit?: ReactNode;
+    /** A quiet line under the value. `""` or `null` keeps the line's height for a hint to come; left out, there is none. */
+    hint?: ReactNode;
     className?: string;
 }
 
 /** A captioned number: caption above, value with a baseline-aligned unit below. */
-export function Figure({ label, value, unit, className }: FigureProps) {
+export function Figure({ label, value, unit, hint, className }: FigureProps) {
     return (
         <div data-yunui="figure" className={cn("flex min-w-0 flex-col gap-0.5", className)}>
             <span className="text-ui leading-snug text-muted-foreground">{label}</span>
@@ -138,6 +140,7 @@ export function Figure({ label, value, unit, className }: FigureProps) {
                 <span className="font-mono text-sm font-medium leading-tight tabular-nums text-foreground">{value}</span>
                 {unit != null ? <span className="yunui-fine-print text-2xs text-muted-foreground">{unit}</span> : null}
             </span>
+            {hint !== undefined && <span data-yunui="figure-hint" className="yunui-fine-print min-h-[1lh] text-2xs leading-snug text-muted-foreground">{hint}</span>}
         </div>
     );
 }

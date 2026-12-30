@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Button, Checkbox, confirm, ConfirmHost, CopyButton, CopyField, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileDropzone, type UploadItem, Input, JsonInput, NavTabs, Picker, RelativeTime, Tabs, TabsContent, TabsList, TabsTrigger } from "yunui";
-import { AudioPlayer, DetailList, DetailRow, UnsavedBar, Waveform } from "yunui/patterns";
+import { ActionBar, AudioPlayer, DetailList, DetailRow, UnsavedBar, Waveform } from "yunui/patterns";
 
 export type DemoLang = "en" | "zh-CN" | "zh-TW";
 const pick = <T,>(lang: DemoLang | undefined, words: Record<DemoLang, T>): T => words[lang ?? "en"];
@@ -91,6 +91,28 @@ export function UnsavedBarDemo({ lang }: { lang?: DemoLang }) {
                 </div>
                 <UnsavedBar changes={changes} saving={saving} error={error || undefined} labels={w.labels} onSave={save} onDiscard={() => { setValues(kept); setError(""); }} actions={<Button type="button" variant="outline" size="sm" onClick={() => setPreview(preview ? "" : changes.join(", "))}>{w.preview}</Button>} />
             </div>
+        </div>
+    );
+}
+
+const SELECTION_WORDS = {
+    en: { add: "Choose one more", remove: "Remove", labels: { selected: (n: number) => `${n} selected`, selectAll: "Select all", clear: "Clear" } },
+    "zh-CN": { add: "再选一个", remove: "移除", labels: { selected: (n: number) => `已选 ${n} 项`, selectAll: "全选", clear: "清除" } },
+    "zh-TW": { add: "再選一個", remove: "移除", labels: { selected: (n: number) => `已選 ${n} 項`, selectAll: "全選", clear: "清除" } },
+};
+
+export function ActionBarSelectionDemo({ lang }: { lang?: DemoLang }) {
+    const w = pick(lang, SELECTION_WORDS);
+    const [count, setCount] = useState(3);
+    return (
+        <div className="flex w-full max-w-md flex-col gap-2">
+            <Button type="button" variant="outline" size="sm" className="self-start" disabled={count >= 8} onClick={() => setCount(count + 1)}>{w.add}</Button>
+            {/* in place here: in a box this short a bar stuck to the window would ride over the button */}
+            <ActionBar
+                className="static"
+                selection={{ count, total: 8, onSelectAll: () => setCount(8), onClear: () => setCount(0), labels: w.labels }}
+                actions={<Button type="button" size="sm" onClick={() => setCount(0)}>{w.remove}</Button>}
+            />
         </div>
     );
 }

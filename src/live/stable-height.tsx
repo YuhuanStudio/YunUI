@@ -2,7 +2,6 @@
 
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -41,17 +40,13 @@ export function StableHeight({
 }: StableHeightProps) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  const [min, setMin] = useState(0);
   const previous = useRef(0);
-  useLayoutEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    // `previous` was captured by the observer before this tab's panel rendered.
-    setMin(previous.current);
-  }, [watch]);
+  // Taken while the new panel is being drawn, so that the hold is on the box in the same change that swaps the panels:
+  // a moment later the page has been short once, and Safari has moved the reader for it.
+  const [held, setHeld] = useState({ watch, min: 0 });
+  // `previous` was measured by the observer while the old panel stood.
+  if (held.watch !== watch) setHeld({ watch, min: previous.current });
+  const min = held.min;
   useEffect(() => {
     const el = outer.current;
     if (!el) return;
@@ -66,20 +61,31 @@ export function StableHeight({
   useEffect(() => {
     if (!min) return;
     const sp = scrollParent(outer.current);
+    // Safari moves the page itself while panels change and says "scroll" for it. Only a scroll that follows the
+    // reader's own hand lets go: the wheel, a finger, a key, or the bar taken hold of.
+    let theirs = false;
+    const hand = () => { theirs = true; };
     const check = () => {
+      if (!theirs) return;
       const natural = inner.current;
       if (!natural) return;
       const viewBottom = sp
         ? sp.getBoundingClientRect().top + sp.clientHeight
         : document.documentElement.clientHeight;
-      if (natural.getBoundingClientRect().bottom >= viewBottom) setMin(0);
+      if (natural.getBoundingClientRect().bottom >= viewBottom) setHeld((now) => ({ ...now, min: 0 }));
     };
     // With no scrolling box of its own the page scrolls; capture also hears a <body> that does.
     const target: HTMLElement | Window = sp ?? window;
     const options = { passive: true, capture: !sp };
     target.addEventListener("scroll", check, options);
-    return () => target.removeEventListener("scroll", check, options);
-  }, [min]);
+    const hands = ["wheel", "touchmove", "keydown", "mousedown"] as const;
+    hands.forEach((kind) => window.addEventListener(kind, hand, { passive: true, capture: true }));
+    return () => {
+      target.removeEventListener("scroll", check, options);
+      hands.forEach((kind) => window.removeEventListener(kind, hand, { capture: true }));
+    };
+    // the whole hold, not its height: another change of the same height must ask for the hand again
+  }, [held]);
   return (
     <div
       ref={outer}

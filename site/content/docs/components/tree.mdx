@@ -29,7 +29,7 @@ Press a row, hold Ctrl or Command and Shift to choose several, double press a na
 />
 ```
 
-A node is `{ id, label, icon, children, hasChildren, meta, disabled }`. A folder that is not loaded yet has `hasChildren` and no `children`: `onLoadChildren` is asked when it opens, and the line breathes until the children arrive. A promise that rejects is shown on the row; opening it again asks again.
+A node is `{ id, label, icon, children, hasChildren, meta, actions, disabled }`. `actions` are buttons at the end of the row: a press on one is not a press on the row. A folder that is not loaded yet has `hasChildren` and no `children`: `onLoadChildren` is asked when it opens, and the line breathes until the children arrive. A promise that rejects is shown on the row; opening it again asks again.
 
 `expanded`, `selected` and `renaming` can be held by the host, each with its `on…Change`.
 

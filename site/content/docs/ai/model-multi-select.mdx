@@ -59,6 +59,17 @@ Set `max` to cap the selection. Once reached, unselected rows become disabled an
 
 `allowRepeat` lets a model be chosen more than once, to compare it at different settings. A chosen row gets an "Add another" button and shows how many there are; each chip removes one, and pressing the row removes them all. `value` then holds the id once for each. `labels.addAnother` words the button.
 
+## What changed
+
+`onChange(ids, change)` also says what was done: `change.type` is `add`, `remove` or `remove-all` with the model's `id` and its `index` in the list, or `clear`. With `allowRepeat`, keep per-entry settings in step by `index`.
+
+```tsx
+onChange={(ids, change) => {
+  setValue(ids);
+  if (change.type === "remove") setSettings((all) => all.filter((_, i) => i !== change.index));
+}}
+```
+
 ## Props
 
 <PropsTable name="ModelMultiSelect" />

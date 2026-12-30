@@ -54,9 +54,10 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
                     <TextAction ref={ref} size={size} tone={tone} className={cn(colour, className)} onClick={press} {...props}>
                         <Glyph aria-hidden />
                         {children ?? (
-                            // every word takes the same cell, so the button is as wide as the longest and never moves its neighbours
+                            // "Copy" and "Copied" share a cell, so the button never moves its neighbours. Room for the words of a
+                            // failure would stand empty for nearly everybody: those widen the button when they come.
                             <span className="grid justify-items-start">
-                                {(["idle", "copied", "failed"] as const).map((each) => (
+                                {(["idle", "copied", ...(state === "failed" ? (["failed"] as const) : [])] as const).map((each) => (
                                     <span key={each} aria-hidden={each !== state || undefined} className={cn("col-start-1 row-start-1", each !== state && "invisible")}>{words[each === "idle" ? "copy" : each]}</span>
                                 ))}
                             </span>

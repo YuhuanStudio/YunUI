@@ -85,6 +85,14 @@ import { Heart, Settings } from "lucide-react";
   <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" />
 </ComponentPreview>
 
+## Disabled with a reason
+
+`disabledReason` makes the button `aria-disabled` instead of `disabled`: it stays in the Tab order, does nothing when pressed, and says why on hover, focus, tap and to screen readers. `IconButton` takes it too.
+
+<ComponentPreview title="Disabled with a reason">
+  <Button variant="primary" disabledReason="Give the project a name first">Create</Button>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="Button" />

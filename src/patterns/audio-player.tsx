@@ -8,6 +8,7 @@ import { Play, Pause, Download } from "lucide-react";
 import { cn } from "../lib/cn";
 import { IconAction } from "../primitives/parts";
 import { Slider } from "../primitives/slider";
+import { MediaActions, type MediaAction } from "../lib/media-action";
 
 // =====================================================
 // AUDIO PLAYER
@@ -43,6 +44,8 @@ export interface AudioPlayerProps {
   title?: string;
   /** Show a download button linking to `src`; the value is the download filename. */
   downloadName?: string;
+  /** The host's own buttons, after the time and before the download. */
+  actions?: readonly MediaAction[];
   /** Begin playing as soon as the source is ready. */
   autoPlay?: boolean;
   /** Localized `aria-label`s for the controls (defaults are English). */
@@ -68,7 +71,7 @@ const fmtTime = (s: number) => {
  * A styled wrapper over `<audio>`: play/pause, a seekable progress bar, time
  * readout, and an optional download button. Presentation only — no fetching.
  */
-export function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, autoPlay = false, labels, peaks, waveform = false, className }: AudioPlayerProps) {
+export function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, actions, autoPlay = false, labels, peaks, waveform = false, className }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -169,6 +172,8 @@ export function AudioPlayer({ ref, onTimeUpdate, src, title, downloadName, autoP
         <span className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
           {fmtTime(current)} / {fmtTime(duration)}
         </span>
+
+        {actions && <MediaActions actions={actions} size="md" />}
 
         {downloadName && (
           <a

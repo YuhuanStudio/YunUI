@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
 import { useYunUI } from "../adapters/context";
 import { ConfirmShell } from "./modal/ConfirmModal";
-import type { ModalLayer } from "./modal/Modal";
+import { overDialogLayer } from "./modal/over-dialog";
 import type { ConfirmModalVariant } from "./modal/types";
 import { FieldError } from "./parts";
 
@@ -85,21 +84,6 @@ export function confirm(question: string | ConfirmOptions): Promise<boolean> {
     });
 }
 
-// The question is often asked from inside a dialog. Without a place on that dialog's stack, its focus trap takes the
-// focus back and a press on an answer closes it. Keys, presses and focus stay the window's own business.
-const stay = (event: Event) => event.preventDefault();
-const layer: ModalLayer = {
-    window: (content, focus) => (
-        <Dialog.Root open>
-            <Dialog.Content asChild onOpenAutoFocus={(event) => { stay(event); focus(); }} onEscapeKeyDown={stay} onInteractOutside={stay}>
-                {content}
-            </Dialog.Content>
-        </Dialog.Root>
-    ),
-    title: (heading) => <Dialog.Title asChild>{heading}</Dialog.Title>,
-    description: (body) => <Dialog.Description asChild>{body}</Dialog.Description>,
-};
-
 function Asked({ request }: { request: Request }) {
     const t = useYunUI().useT("components.confirmModal");
     // a host whose messages predate a key gets English, never the key
@@ -136,7 +120,8 @@ function Asked({ request }: { request: Request }) {
 
     return (
         <ConfirmShell
-            layer={layer}
+            // asked from inside a dialog as often as not
+            layer={overDialogLayer}
             isOpen
             title={title ?? word("confirmTitle", "Are you sure?")}
             message={

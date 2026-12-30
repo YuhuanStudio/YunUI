@@ -463,22 +463,38 @@ const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, 
     </div>
   );
 
+  // In the grid the actions sit on the picture, on their own dark chip so they read over any photo. A pointer
+  // that can hover brings them in; on touch they are simply there.
+  const reveal = "transition-opacity duration-(--dur-fast) motion-reduce:transition-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:has-[[aria-expanded=true]]:opacity-100";
+
   // Audio has no visual thumbnail — always render as a full-width player row
   // (a small thumbnail box would squish the AudioPlayer), in both grid and list.
   if (kind === "audio") {
     return (
-      <div ref={late.hold} data-yunui="media-item" data-selected={selected || undefined} className={view === "list" ? "space-y-2 rounded-xl p-2" : "space-y-2 rounded-2xl border border-border bg-card p-3"}>
-        <div className="flex items-start gap-3">
-          {box && <span className="flex h-5 items-center">{box}</span>}
-          <div className="min-w-0 flex-1">{text}</div>
-          {hasButtons && <div className="-my-1 flex shrink-0 items-center gap-1">{heart(false)}{buttons(false)}</div>}
-        </div>
+      <div ref={late.hold} data-yunui="media-item" data-selected={selected || undefined} className={view === "list" ? "space-y-2 rounded-xl p-2" : "group flex min-w-0 flex-col gap-2 self-start rounded-2xl border border-border bg-card p-3"}>
+        {view === "list" ? (
+          <div className="flex items-start gap-3">
+            {box && <span className="flex h-5 items-center">{box}</span>}
+            <div className="min-w-0 flex-1">{text}</div>
+            {hasButtons && <div className="-my-1 flex shrink-0 items-center gap-1">{heart(false)}{buttons(false)}</div>}
+          </div>
+        ) : (
+          // a tile is narrow: the words have its whole width, and what can be done stands under the player
+          <div className="min-w-0">{text}</div>
+        )}
         {isProcessing ? (
           <StateMessage status="loading" size="line" title={status === "pending" ? labels.starting : labels.processing} />
         ) : failure ? (
           <StateMessage status="error" size="line" title={item.error ? `${failure}: ${item.error}` : failure} action={retry || undefined} />
         ) : (
-          waiting ? <div data-yunui="media-waiting" className="skeleton h-9 rounded-full" /> : <AudioPlayer src={item.url} className="w-full" />
+          waiting ? <div data-yunui="media-waiting" className="skeleton h-9 rounded-full" /> : <AudioPlayer src={item.url} className={view === "list" ? "w-full" : "w-full border-0 bg-transparent p-0"} />
+        )}
+        {view === "grid" && (box || hasButtons) && (
+          <div className="-mb-1 flex min-h-7 items-center gap-1">
+            {/* as on a picture: the box comes with the pointer, and stays once something is chosen */}
+            {box && <span className={cn("flex", !selecting && reveal)}>{box}</span>}
+            <span className="ml-auto flex items-center gap-1">{heart(false)}{buttons(false)}</span>
+          </div>
         )}
       </div>
     );
@@ -521,9 +537,6 @@ const MediaCard = memo(function MediaCard({ item: given, index, view, api, can, 
     );
   }
 
-  // In the grid the actions sit on the picture, on their own dark chip so they read over any photo. A pointer
-  // that can hover brings them in; on touch they are simply there.
-  const reveal = "transition-opacity duration-(--dur-fast) motion-reduce:transition-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:has-[[aria-expanded=true]]:opacity-100";
   const chip = "absolute flex gap-1 rounded-full bg-black/55 p-0.5";
   // a video's own controls run along the bottom: its heart goes with the other buttons
   const heartApart = kind !== "video";

@@ -30,7 +30,7 @@ export {
   type SidebarSection,
   type SidebarNavItem,
 } from "./sidebar";
-export { PageHeader } from "./page-header";
+export { PageHeader, type PageHeaderAction } from "./page-header";
 export { PageLayout, type PageLayoutProps } from "./page-layout";
 // Footer also lives in yunui/ai, but it's a page-level chrome pattern consumers
 // reasonably reach for here too — re-export so both import paths resolve.
@@ -68,6 +68,8 @@ export { NavStateIndicator, type NavStateIndicatorProps } from "./nav-state-indi
 // Metric bar — a labelled row with a proportion bar (spend/usage breakdowns).
 export { MetricBar, type MetricBarProps } from "./metric-bar";
 export { AudioPlayer, type AudioPlayerProps, type AudioPlayerHandle } from "./audio-player";
+export type { MediaAction } from "../lib/media-action";
+export { ImagePreview, type ImagePreviewProps } from "./image-preview";
 export {
   MediaGallery,
   type MediaGalleryProps,
@@ -239,6 +241,9 @@ export {
   sortRows,
   type DataTableProps,
   type DataTableColumn,
+  type DataTableAction,
+  type DataTableRowHeight,
+  type DataTableEdit,
   type DataTableFilter,
   type DataTableSort,
   type DataTableCellState,
@@ -251,6 +256,6 @@ export { InsightCards, type InsightCardsProps, type InsightCardsLabels, type Ins
 export { SplitHandle, type SplitHandleProps } from "../lib/split-handle";
 export { SplitPanes, SplitPane, type SplitPanesProps, type SplitPaneProps } from "./split-panes";
 export { Inspector, InspectorSection, InspectorRow, type InspectorProps, type InspectorSectionProps, type InspectorRowProps } from "./inspector";
-export { ActionBar, UnsavedBar, type ActionBarProps, type ActionBarTone, type UnsavedBarProps, type UnsavedBarLabels } from "./action-bar";
+export { ActionBar, UnsavedBar, type ActionBarProps, type ActionBarSelection, type ActionBarTone, type UnsavedBarProps, type UnsavedBarLabels } from "./action-bar";
 export { Waveform, type WaveformProps } from "./waveform";
 export { audioPeaks, peaksOf } from "../lib/audio-peaks";

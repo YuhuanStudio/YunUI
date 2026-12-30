@@ -45,7 +45,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
 Chip.displayName = "Chip";
 
 interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
-    status?: "online" | "offline" | "busy" | "away" | "neutral";
+    status?: "online" | "offline" | "busy" | "away" | "neutral" | "info";
     /** Add a pulsing halo to signal "live". */
     pulse?: boolean;
     /**
@@ -58,7 +58,7 @@ interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 // the same colours as the dot, for what is drawn in ink
-const INK = { online: "text-(--success)", offline: "text-faint", busy: "text-(--error)", away: "text-(--warning)", neutral: "text-muted-foreground" } as const;
+const INK = { online: "text-(--success)", offline: "text-faint", busy: "text-(--error)", away: "text-(--warning)", neutral: "text-muted-foreground", info: "text-(--info)" } as const;
 
 // drawn on an 8px grid, so that their edges fall on pixels
 const SHAPES = {
@@ -86,6 +86,7 @@ export function StatusIndicator({
         busy: "bg-(--error)",
         away: "bg-(--warning)",
         neutral: "bg-muted-foreground",
+        info: "bg-(--info)",
     }[status];
     const size = shape ? "size-2" : "size-1.5";
     const drawn = (extra: string) =>

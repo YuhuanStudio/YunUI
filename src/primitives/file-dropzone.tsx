@@ -237,7 +237,7 @@ export function FileDropzone({
       >
         {children ?? (
           <>
-            {icon && <span aria-hidden className="flex [&_svg]:size-4">{icon}</span>}
+            {icon && <span aria-hidden className={cn("flex", buttonProps?.size === "xs" ? "[&_svg]:size-3" : buttonProps?.size === "sm" ? "[&_svg]:size-3.5" : "[&_svg]:size-4")}>{icon}</span>}
             {labelProp ?? t(multiple ? "chooseMany" : "choose")}
           </>
         )}
